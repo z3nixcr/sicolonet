@@ -1,0 +1,112 @@
+# Primer backlog atómico
+Secuencia de gestión: fase → módulo → feature → historia → tarea → pruebas → revisión → commit autorizado. Cada épica E00–E17 corresponde al dominio M00–M17 del catálogo. Las historias preparadas se desglosan a continuación. Las tareas de módulos posteriores son ejemplos planificados con prerrequisitos explícitos; el backlog se refina al autorizar cada módulo. P0 = necesaria para validar o entregar el piloto.
+
+## F0-001 · Inventariar el repositorio en una revisión concreta
+
+- **Módulo y prioridad:** M00 · P0.
+- **Épica / feature / historia:** E00 / Inventario / Como responsable quiero conocer la base real.
+- **Descripción y resultado:** Inventariar el repositorio en una revisión concreta. Registrar rama/SHA, versiones declaradas y resueltas, áreas presentes/ausentes, evidencia por ruta, deuda, módulos incompletos y candidatos de reutilización frente a M00–M17.
+- **Dependencias:** Acceso e identidad del repo.
+- **Áreas previstas:** Árbol Git, manifiestos, esquema, pruebas, CI y docs. Informe en docs/DEVELOPMENT_STATUS.md.
+- **Pruebas o verificación:** Contrastar rutas y revisión con Git. Diferenciar inspección estática y pruebas realmente ejecutadas.
+- **Riesgo:** Confundir otro proyecto o rama con SicoloNet.
+- **Estado:** Pendiente de aprobación y acceso.
+- **Commit sugerido:** `docs(discovery): record repository baseline`.
+
+## F0-002 · Documentar el ciclo del centro piloto
+
+- **Módulo y prioridad:** M02 · P0.
+- **Épica / feature / historia:** E02 / Descubrimiento / Como secretaria quiero representar mi año escolar.
+- **Descripción y resultado:** Documentar el ciclo del centro piloto. Un flujo con responsables, calendario, granularidad de asistencia, traslado de grupo y regla de matrícula simultánea validado por el centro.
+- **Dependencias:** Disponibilidad de representante y ejemplos anonimizados.
+- **Áreas previstas:** docs/PRD.md.
+- **Pruebas o verificación:** Recorrer un caso ordinario y dos excepciones con secretaría.
+- **Riesgo:** Imponer reglas de un único centro a todos.
+- **Estado:** Propuesta.
+- **Commit sugerido:** `docs(product): record pilot enrollment rules`.
+
+## F0-003 · Cerrar ADR de aislamiento
+
+- **Módulo y prioridad:** M01 · P0.
+- **Épica / feature / historia:** E01 / Aislamiento / Como titular quiero límites verificables entre centros.
+- **Descripción y resultado:** Cerrar ADR de aislamiento. Registrar alternativas, decisión del promotor, controles, riesgo residual y criterio de viabilidad Prisma/pool.
+- **Dependencias:** F0-001 y requisitos de segregación del centro.
+- **Áreas previstas:** docs/adr/ y docs/SECURITY.md.
+- **Pruebas o verificación:** Revisión de lectura, escritura y restauración para dos centros.
+- **Riesgo:** Seleccionar infraestructura incompatible.
+- **Estado:** Propuesta.
+- **Commit sugerido:** `docs(architecture): record tenant isolation decision`.
+
+## M00-001 · Documentar y verificar el arranque mínimo existente o acordado
+
+- **Módulo y prioridad:** M00 · P0.
+- **Épica / feature / historia:** E00 / Reproducibilidad / Como colaborador quiero arrancar el proyecto.
+- **Descripción y resultado:** Documentar y verificar el arranque mínimo existente o acordado. Un colaborador inicia la base acordada siguiendo los pasos reproducibles sin secretos versionados.
+- **Dependencias:** F0-001 y stack validado.
+- **Áreas previstas:** README y configuración de ejemplo.
+- **Pruebas o verificación:** Repetir en entorno limpio y registrar resultado.
+- **Riesgo:** Diferencias de runtime o versiones sin fijar.
+- **Estado:** Propuesta.
+- **Commit sugerido:** `docs(dev): document verified local startup`.
+
+## M00-002 · Añadir o adaptar la verificación de tipos del PR
+
+- **Módulo y prioridad:** M00 · P0.
+- **Épica / feature / historia:** E00 / CI / Como revisor quiero ver errores de tipos en un PR.
+- **Descripción y resultado:** Añadir o adaptar la verificación de tipos del PR. La verificación usa el archivo de bloqueo y falla ante un error conocido.
+- **Dependencias:** M00-001 y comando local verificado.
+- **Áreas previstas:** Configuración TypeScript y .github/workflows/.
+- **Pruebas o verificación:** Probar una revisión válida y un cambio temporal inválido.
+- **Riesgo:** Duplicar una comprobación existente.
+- **Estado:** Propuesta.
+- **Commit sugerido:** `ci(types): check types on pull requests`.
+
+## M01-001 · Resolver la membresía activa para un centro seleccionado
+
+- **Módulo y prioridad:** M01 · P0.
+- **Épica / feature / historia:** E01 / Acceso / Como usuario quiero cambiar de centro según mi membresía.
+- **Descripción y resultado:** Resolver la membresía activa para un centro seleccionado. La misma cuenta obtiene su rol local correcto en dos centros. Una membresía revocada o inexistente produce denegación.
+- **Dependencias:** F0-003, sesión válida y contrato de membresía disponibles.
+- **Áreas previstas:** src/modules/identity/ y pruebas de integración.
+- **Pruebas o verificación:** Dos centros, cuenta multimiembro, cuenta externa y revocación.
+- **Riesgo:** Reutilizar roles de una sesión anterior.
+- **Estado:** Propuesta.
+- **Commit sugerido:** `feat(identity): resolve active school membership`.
+
+## M01-002 · Validar RLS en una tabla institucional piloto
+
+- **Módulo y prioridad:** M01 · P0.
+- **Épica / feature / historia:** E01 / Persistencia / Como responsable quiero verificar el aislamiento en conexiones reutilizadas.
+- **Descripción y resultado:** Validar RLS en una tabla institucional piloto. Con rol de aplicación y contexto A solo se leen/escriben filas A. Sin contexto la operación queda denegada o no devuelve filas. Una conexión reutilizada no conserva el tenant previo.
+- **Dependencias:** F0-003 y PostgreSQL, rol y tabla de prueba disponibles.
+- **Áreas previstas:** Persistencia institucional y tests/integration/.
+- **Pruebas o verificación:** Lectura y escritura A/B, contexto ausente, rollback, reutilización y rol sin propiedad ni bypass.
+- **Riesgo:** Falso positivo por usar superusuario o una conexión distinta en cada prueba.
+- **Estado:** Propuesta.
+- **Commit sugerido:** `test(tenancy): verify isolation on pooled connections`.
+
+## M03-001 · Formalizar una solicitud aprobada de forma idempotente
+
+- **Módulo y prioridad:** M03 · P0.
+- **Épica / feature / historia:** E03 / Matrícula / Como secretaria quiero formalizar una solicitud una sola vez.
+- **Descripción y resultado:** Formalizar una solicitud aprobada de forma idempotente. Dos confirmaciones simultáneas devuelven una única matrícula con trazabilidad. Otra institución carece de acceso.
+- **Dependencias:** M01, año M02, estudiante M04 y solicitud aprobada disponibles.
+- **Áreas previstas:** src/modules/admissions/ y pruebas de integración.
+- **Pruebas o verificación:** Caso válido, duplicado concurrente, fallo transaccional y usuario sin permiso.
+- **Riesgo:** Duplicados o transición parcial.
+- **Estado:** Propuesta.
+- **Commit sugerido:** `feat(admissions): finalize approved enrollment once`.
+
+## M06-001 · Corregir el estado de una marca existente
+
+- **Módulo y prioridad:** M06 · P0.
+- **Épica / feature / historia:** E06 / Asistencia / Como docente quiero corregir una marca con trazabilidad.
+- **Descripción y resultado:** Corregir el estado de una marca existente. La corrección conserva actor y motivo. Una versión obsoleta informa de conflicto sin sobrescribir.
+- **Dependencias:** Lista y marca M06, colocación y asignación vigentes en M05, auditoría M01.
+- **Áreas previstas:** src/modules/attendance/ y pruebas de integración.
+- **Pruebas o verificación:** Caso válido, edición concurrente, grupo ajeno, tenant ajeno y membresía revocada.
+- **Riesgo:** Pérdida de historial.
+- **Estado:** Propuesta.
+- **Commit sugerido:** `feat(attendance): audit attendance corrections`.
+
+**Primera integración propuesta.** Rama `docs/F0-001-repository-baseline`. PR «F0-001 · Inventario inicial de SicoloNet». Adjuntar evidencia, alcance y verificaciones pendientes. El informe se prepara primero para revisión. Commit y push se aprueban expresamente antes de ejecutarlos.
