@@ -22,7 +22,7 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Áreas previstas:** docs/PRD.md.
 - **Pruebas o verificación:** Recorrer un caso ordinario y dos excepciones con secretaría.
 - **Riesgo:** Imponer reglas de un único centro a todos.
-- **Estado:** En descubrimiento. El promotor define el calendario inicial, la unidad de asistencia y la matrícula con turno único. Aprobados el permiso delegable para altas y traslados, las secciones por turno y la adjudicación FIFO. Falta contrastar los casos y los detalles operativos con secretaría. Ver [PRD.md](PRD.md).
+- **Estado:** En descubrimiento. El promotor define el calendario inicial, la unidad de asistencia y la matrícula con turno único. Aprobados el permiso delegable para altas y traslados, la prioridad inicial de mañana, la elección voluntaria de otro turno, el FIFO por orden de registro y el llenado según el orden de secciones configurado por el centro. Falta recorrer los casos con secretaría. Ver [PRD.md](PRD.md).
 - **Commit sugerido:** `docs(product): record pilot enrollment rules`.
 
 ## F0-003 · Cerrar ADR de aislamiento

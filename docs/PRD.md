@@ -43,7 +43,11 @@ Cada centro configura las secciones de cada curso para el año académico, el tu
 
 La familia elige un turno con plazas. La disponibilidad del turno es la suma de las plazas libres de sus secciones. Si A está llena y B conserva una plaza, mañana sigue disponible. Elegir tarde consume una plaza de tarde aunque mañana tenga huecos. Cuando todas las secciones de un turno están llenas, se ofrecen únicamente los demás turnos con disponibilidad. Si se agotan todos, secretaría ve el estado «sin plazas» y la matrícula queda sin asignar hasta que haya una opción aceptada.
 
-Las plazas en disputa se adjudican por orden de llegada (FIFO) dentro del curso y turno solicitado. Como criterio operativo propuesto, el sistema registra un orden estable al recibir cada solicitud completa y autorizada para adjudicación. La propuesta para distribuir dentro del turno es asignar la primera sección con plaza según el orden configurado por el centro. Ambas reglas operativas se contrastarán con secretaría.
+Si la familia no indica preferencia y hay plazas, el sistema propone mañana. Secretaría o el personal autorizado confirma el turno al registrar la matrícula. Si la familia elige tarde o noche, se confirma ese turno si tiene cupo.
+
+El FIFO se aplica al registrar la matrícula para una misma oferta de curso o programa y turno. Cada petición de matrícula recibe un orden estable en ese momento. Si dos alumnos compiten por la última plaza, la obtiene el primero registrado. Una consulta de disponibilidad o un borrador no reserva plaza.
+
+El centro configura el orden de llenado de las secciones para cada curso y turno del año académico. Al confirmar una matrícula, se asigna la primera sección con plaza en ese orden. Si 4.º de ESBA de mañana tiene el orden A, B, la última plaza de A se ocupa antes de asignar la siguiente matrícula a B.
 
 ### Casos para recorrer con secretaría
 
