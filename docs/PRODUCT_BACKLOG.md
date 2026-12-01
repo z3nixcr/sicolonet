@@ -10,8 +10,8 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Áreas previstas:** Árbol Git, manifiestos, esquema, pruebas, CI y docs. Informe en docs/DEVELOPMENT_STATUS.md.
 - **Pruebas o verificación:** Contrastar rutas y revisión con Git. Diferenciar inspección estática y pruebas realmente ejecutadas.
 - **Riesgo:** Confundir otro proyecto o rama con SicoloNet.
-- **Estado:** Pendiente de aprobación y acceso.
-- **Commit sugerido:** `docs(discovery): record repository baseline`.
+- **Estado:** Inventario preparado para revisión sobre `main@6f471d0`. Evidencia en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md). Integración pendiente de aprobación.
+- **Commit sugerido:** `docs(discovery): verify repository baseline`.
 
 ## F0-002 · Documentar el ciclo del centro piloto
 

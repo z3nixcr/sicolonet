@@ -1,16 +1,46 @@
-# Estado de desarrollo · 1 de diciembre de 2026
-**Fase actual:** descubrimiento y arquitectura. **Entrega:** propuesta documental para revisión. **Tarea candidata:** F0-001 pendiente de autorización y acceso.
+# Estado de desarrollo · 2 de diciembre de 2026
 
-| Objeto | Evidencia disponible | Estado |
+## F0-001 · Inventario de la base existente
+
+**Estado:** inventario estático preparado para revisión. La tarea fue autorizada por el promotor. La integración de los cambios documentales requiere su aprobación.
+
+**Base examinada:** [z3nixcr/sicolonet en la revisión 6f471d0](https://github.com/z3nixcr/sicolonet/tree/6f471d0730b0bc1c08c09b0217d468b32456441a). La rama predeterminada y la única rama anunciada por Git durante la inspección era `main`. El SHA completo es `6f471d0730b0bc1c08c09b0217d468b32456441a`. El árbol contiene 28 archivos rastreados y el historial examinado tiene dos commits. El primero (`695c7aa`) introduce la plantilla de Create Next App. El segundo modifica el README y añade diez documentos de planificación. La comparación entre ambos muestra cambios exclusivamente documentales.
+
+### Base técnica comprobada
+
+| Área | Evidencia en la revisión | Implicación |
 |---|---|---|
-| Copia local | Se inspeccionó el directorio de trabajo y se comprobó si pertenecía a Git | Sin checkout accesible |
-| Repositorio remoto | GitHub devolvió una lista accesible vacía y las búsquedas de SicoloNet no devolvieron coincidencias | URL, identidad de repositorio y revisión pendientes |
-| Implementación y reutilización | Falta árbol, historial y código | Indeterminado. Registrar cada hallazgo con ruta, revisión y evidencia |
-| Esquema, migraciones, versiones y configuración | Falta manifiesto, archivo de bloqueo, esquema e historial | Indeterminado |
-| Deuda técnica, pruebas y documentación existente | Falta el proyecto para inspección y ejecución | Pendiente de verificar |
-| Plan de fase 0 | PRD, arquitectura, modelo, catálogo, roadmap, backlog, calidad y estructura propuestos | Preparado para revisión |
-| Pruebas de producto | Sin ejecución en esta fase. No hubo cambios de código ni migraciones | Sin resultados de validación del software |
+| Aplicación | `app/page.tsx`, `app/layout.tsx`, `app/globals.css`, `public/` | Única página de bienvenida de Create Next App. El layout usa inglés, metadatos de plantilla y Geist de next/font/google. Reutilizar el App Router y la base de estilos. La interfaz institucional en español queda pendiente |
+| Next.js y React | `package.json` y la sección de dependencias del importador raíz en `pnpm-lock.yaml` | Next.js 16.4.6, React y React DOM 19.3.0, declarados y bloqueados |
+| CSS y configuración Next | `next.config.ts`, `app/globals.css` y lockfile | Tailwind CSS y @tailwindcss/turbopack 4.3.3. Configurados cacheComponents y partialPrefetching. Al incorporar datos privados habrá que verificar el alcance de caché por sesión y centro |
+| Tipado y lint | `tsconfig.json`, `eslint.config.mjs`, manifiesto y lockfile | TypeScript ^5 resuelto a 5.9.3, strict activo y alias @/* apuntando a la raíz. ESLint ^9 resuelto a 9.39.5 y eslint-config-next 16.4.6. Conservar estas convenciones al introducir módulos |
+| Gestor y scripts | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | pnpm 12.25.1 fijado. Scripts dev, build, start y lint. No hay script específico de tipos ni de pruebas. No hay versión de Node fijada por el proyecto. @types/node no fija el runtime |
+| Herramientas y operación | Árbol completo y `.gitignore` | Sin Dockerfile, Compose, plantilla de entorno ni workflows versionados. La regla .env* también alcanza un eventual .env.example. No se verificó infraestructura externa |
+| Modelo y seguridad | Árbol completo, dependencias directas, `docs/DATABASE.md`, `docs/SECURITY.md` y `docs/DECISIONS.md` | El modelo es conceptual. No hay esquema Prisma, migraciones, SQL, integración PostgreSQL, autenticación ni políticas de aislamiento en el código versionado. No se inspeccionaron bases externas |
+| Continuidad | `README.md`, `AGENTS.md` y diez archivos bajo `docs/` | Conservar PRD, arquitectura, calidad, seguridad, decisiones, roadmap y backlog. El README sirve de índice y aún describe el paquete original. AGENTS.md contiene instrucciones de Next.js para leer su documentación instalada antes de escribir código |
 
-**Siguiente acción propuesta:** con acceso al repositorio autorizado, registrar rama y SHA y producir el inventario de F0-001. Si el repositorio todavía no existe, el promotor puede confirmarlo expresamente y se cambiará el criterio de salida de esta tarea a proyecto nuevo. No extrapolar de proyectos previos.
+Las demás dependencias directas de desarrollo son tipos. El bloqueo resuelve @types/node ^20 a 20.19.43, @types/react ^19 a 19.3.3 y @types/react-dom ^19 a 19.3.0. Las versiones indicadas proceden de archivos versionados. Falta reproducir instalación, lint y compilación en un entorno limpio.
 
-**Plantilla para próximas sesiones:** fecha, módulo/historia/tarea, rama y SHA, cambios reales, pruebas ejecutadas y resultados, bloqueo o riesgo, ADR, revisión y siguiente acción autorizada.
+### Estado por módulo
+
+| Módulos | Estado en el árbol inspeccionado | Evidencia y diferencia respecto al plan |
+|---|---|---|
+| M00 Fundamentos | Parcial | Aplicación base, tipado, lint, lockfile, AGENTS.md y planificación presentes. Quedan arranque verificado, pruebas, CI y operación reproducible |
+| M01 Identidad y multi-tenancy | Diseño | ADR 002 propuesto en docs/DECISIONS.md. Sin sesión, membresías, RBAC, auditoría ni RLS implementados |
+| M02 Configuración, M03 Admisiones y matrícula, M04 Estudiantes y familias, M05 Docencia | Diseño | docs/PRD.md y docs/DATABASE.md describen entidades y flujos. El árbol no contiene persistencia ni casos de uso de estos dominios |
+| M06 Asistencia, M07 Evaluación, M08 Finanzas escolares | Diseño | Reglas propuestas en docs/DATABASE.md y docs/ROADMAP.md. Sin operaciones ni pantallas ejecutables de estos módulos |
+| M09 Comunicación, M10 Portales | Planificados | La portada de app/page.tsx es genérica. Sin bandeja, destinatarios ni vistas por rol |
+| M11 RR. HH., M12 Biblioteca e inventario, M13 Servicios complementarios, M14 LMS | Planificados | Alcance descrito en docs/ROADMAP.md. Sin implementación versionada |
+| M15 Informes, M16 Administración SaaS, M17 Integraciones | Planificados | Sin resúmenes, aprovisionamiento, planes, API pública ni sincronización en el árbol. El alta asistida de centros y el resumen diario siguen en el corte de piloto propuesto |
+
+### Verificaciones y efecto sobre el plan
+
+- Se contrastaron los metadatos y el SHA de GitHub con las referencias Git. Se enumeraron los archivos del commit y se comparó su árbol con el del commit inicial. Se revisaron manifiesto, bloqueo, scripts, configuración, aplicación y planificación.
+- El árbol carece de suites unitarias, de integración y de extremo a extremo. La consulta de ejecuciones de GitHub Actions asociadas a PR para este SHA devolvió cero resultados. La consulta tiene ese alcance concreto.
+- El inventario fue estático. Las dependencias no estaban instaladas en la copia examinada. No se ejecutaron instalación, lint, build ni pruebas de producto. El funcionamiento de la aplicación y la disponibilidad de las fuentes durante el build quedan pendientes de M00-001.
+- Reutilizar la aplicación existente y su lockfile en M00-001. Documentar qué versión de Node y qué comandos permiten una instalación limpia, ejecutar lint y build y registrar sus resultados. Conservar app/ en la raíz mientras no haya un motivo para moverla. La carpeta src/app/ de docs/REPOSITORY.md es una propuesta.
+- En la fase 0 sigue pendiente F0-002 con el centro piloto, especialmente la unidad de asistencia y las excepciones de matrícula. La decisión arquitectónica F0-003 requiere validar los requisitos de segregación. Ninguna de estas tareas se inicia con la revisión del inventario.
+
+**Integración propuesta.** Rama local `docs/F0-001-repository-baseline`. Commit sugerido `docs(discovery): verify repository baseline` para distinguirlo del anterior. PR propuesto «F0-001 · Inventario verificado de SicoloNet». Cambios previstos en este informe y en el estado de la ficha F0-001.
+
+**Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.
