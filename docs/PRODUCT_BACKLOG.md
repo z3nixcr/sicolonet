@@ -10,7 +10,7 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Áreas previstas:** Árbol Git, manifiestos, esquema, pruebas, CI y docs. Informe en docs/DEVELOPMENT_STATUS.md.
 - **Pruebas o verificación:** Contrastar rutas y revisión con Git. Diferenciar inspección estática y pruebas realmente ejecutadas.
 - **Riesgo:** Confundir otro proyecto o rama con SicoloNet.
-- **Estado:** Inventario preparado para revisión sobre `main@6f471d0`. Evidencia en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md). Integración pendiente de aprobación.
+- **Estado:** Inventario integrado mediante el [PR #1](https://github.com/z3nixcr/sicolonet/pull/1) en `48686f2`. Evidencia en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 - **Commit sugerido:** `docs(discovery): verify repository baseline`.
 
 ## F0-002 · Documentar el ciclo del centro piloto
@@ -22,7 +22,7 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Áreas previstas:** docs/PRD.md.
 - **Pruebas o verificación:** Recorrer un caso ordinario y dos excepciones con secretaría.
 - **Riesgo:** Imponer reglas de un único centro a todos.
-- **Estado:** Propuesta.
+- **Estado:** En descubrimiento. El promotor define el calendario inicial, la unidad de asistencia y la matrícula con turno único. Aprobados el permiso delegable para altas y traslados, las secciones por turno y la adjudicación FIFO. Falta contrastar los casos y los detalles operativos con secretaría. Ver [PRD.md](PRD.md).
 - **Commit sugerido:** `docs(product): record pilot enrollment rules`.
 
 ## F0-003 · Cerrar ADR de aislamiento

@@ -2,7 +2,7 @@
 
 ## F0-001 · Inventario de la base existente
 
-**Estado:** inventario estático preparado para revisión. La tarea fue autorizada por el promotor. La integración de los cambios documentales requiere su aprobación.
+**Estado:** inventario estático integrado en `main` mediante el [PR #1](https://github.com/z3nixcr/sicolonet/pull/1), commit de integración `48686f2`.
 
 **Base examinada:** [z3nixcr/sicolonet en la revisión 6f471d0](https://github.com/z3nixcr/sicolonet/tree/6f471d0730b0bc1c08c09b0217d468b32456441a). La rama predeterminada y la única rama anunciada por Git durante la inspección era `main`. El SHA completo es `6f471d0730b0bc1c08c09b0217d468b32456441a`. El árbol contiene 28 archivos rastreados y el historial examinado tiene dos commits. El primero (`695c7aa`) introduce la plantilla de Create Next App. El segundo modifica el README y añade diez documentos de planificación. La comparación entre ambos muestra cambios exclusivamente documentales.
 
@@ -41,6 +41,10 @@ Las demás dependencias directas de desarrollo son tipos. El bloqueo resuelve @t
 - Reutilizar la aplicación existente y su lockfile en M00-001. Documentar qué versión de Node y qué comandos permiten una instalación limpia, ejecutar lint y build y registrar sus resultados. Conservar app/ en la raíz mientras no haya un motivo para moverla. La carpeta src/app/ de docs/REPOSITORY.md es una propuesta.
 - En la fase 0 sigue pendiente F0-002 con el centro piloto, especialmente la unidad de asistencia y las excepciones de matrícula. La decisión arquitectónica F0-003 requiere validar los requisitos de segregación. Ninguna de estas tareas se inicia con la revisión del inventario.
 
-**Integración propuesta.** Rama local `docs/F0-001-repository-baseline`. Commit sugerido `docs(discovery): verify repository baseline` para distinguirlo del anterior. PR propuesto «F0-001 · Inventario verificado de SicoloNet». Cambios previstos en este informe y en el estado de la ficha F0-001.
+## F0-002 · Descubrimiento con el centro piloto
+
+La sección F0-002 de [PRD.md](PRD.md) recoge el recorrido ordinario y dos excepciones para revisar con secretaría. El promotor ha definido tres trimestres habituales, asistencia por sesión de asignatura y un programa con un único turno elegido por alumno, centro y año. El promotor aprobó delegar los permisos de alta y traslado y definió la adjudicación FIFO con elección de turno y cupos por secciones. El orden entre secciones del mismo turno y el momento de entrada en FIFO son propuestas pendientes de contraste con secretaría, al igual que los casos de aceptación. Estado en [PRODUCT_BACKLOG.md](PRODUCT_BACKLOG.md).
+
+**Versión de la aplicación.** Se conserva `0.1.0` para esta entrega documental. El historial Git identifica la revisión de los documentos. Se reevaluará la versión del producto al preparar una entrega con cambios funcionales.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.
