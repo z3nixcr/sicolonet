@@ -26,7 +26,7 @@ Las demás dependencias directas de desarrollo son tipos. El bloqueo resuelve @t
 | Módulos | Estado en el árbol inspeccionado | Evidencia y diferencia respecto al plan |
 |---|---|---|
 | M00 Fundamentos | Parcial | Aplicación base, tipado, lint, lockfile, AGENTS.md y planificación presentes. Quedan arranque verificado, pruebas, CI y operación reproducible |
-| M01 Identidad y multi-tenancy | Diseño | ADR 002 propuesto en docs/DECISIONS.md. Sin sesión, membresías, RBAC, auditoría ni RLS implementados |
+| M01 Identidad y multi-tenancy | Diseño | El [ADR 002](adr/002-aislamiento-institucional.md) documenta el diseño inicial aprobado, condicionado a los requisitos del colegio piloto. Sin sesión, membresías, RBAC, auditoría ni RLS implementados |
 | M02 Configuración, M03 Admisiones y matrícula, M04 Estudiantes y familias, M05 Docencia | Diseño | docs/PRD.md y docs/DATABASE.md describen entidades y flujos. El árbol no contiene persistencia ni casos de uso de estos dominios |
 | M06 Asistencia, M07 Evaluación, M08 Finanzas escolares | Diseño | Reglas propuestas en docs/DATABASE.md y docs/ROADMAP.md. Sin operaciones ni pantallas ejecutables de estos módulos |
 | M09 Comunicación, M10 Portales | Planificados | La portada de app/page.tsx es genérica. Sin bandeja, destinatarios ni vistas por rol |

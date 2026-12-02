@@ -14,4 +14,6 @@ Propuesta para revisión tras el inventario. Seleccionar una solución de identi
 | Continuidad | Copias cifradas, acceso separado y restauración ensayada en un entorno aislado. Objetivos provisionales de pérdida ≤24 h y recuperación ≤8 h sujetos a coste y aceptación del centro. Verificar integridad y reconstrucción de un centro en presencia del segundo |
 | Datos de menores | Inventariar finalidad, campos mínimos, autorización del tutor, retención y acceso a salud. Validar requisitos jurisdiccionales y contractuales antes del piloto real |
 
+El [ADR 002](adr/002-aislamiento-institucional.md) recoge la decisión de aislamiento aprobada para el diseño inicial y las verificaciones pendientes de lectura, escritura, reutilización de conexión y recuperación selectiva.
+
 Referencias de diseño: [Next.js, Authentication](https://nextjs.org/docs/app/guides/authentication) y [PostgreSQL, Row Security Policies](https://www.postgresql.org/docs/18/ddl-rowsecurity.html).
