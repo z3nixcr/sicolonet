@@ -5,11 +5,11 @@ Confirmado: catálogo M00–M17. Propuestas: prioridades, cortes y dependencias.
 |---|---|---|
 | M00 Fundamentos | P0. Estructura, Docker, configuración, convenciones, pruebas, CI y documentación | Inventario real |
 | M01 Identidad y aislamiento | P0. Cuenta, sesión, invitación, recuperación, institución, membresía, roles, contexto y auditoría | M00 |
-| M02 Configuración | P0. Sede, nivel, año, periodo, zona horaria e idioma. Después calendario avanzado, imagen y políticas | M01 |
-| M03 Admisión y matrícula | P0 matrícula y solicitud interna. P1 admisión pública, espera, revisión documental y renovación | M02 y perfiles de M04 |
+| M02 Configuración | P0. Sede, niveles, cursos y turnos ofrecidos, año con tres trimestres configurables, zona horaria e idioma. Después calendario avanzado, imagen y políticas | M01 |
+| M03 Admisión y matrícula | P0 solicitud interna, elección de turno disponible y matrícula por orden de llegada. P1 admisión pública, espera, revisión documental y renovación | M02 y perfiles de M04. La adjudicación requiere secciones y cupos del corte inicial de M05 |
 | M04 Estudiantes y familias | P0 ficha, vínculos y contactos. P1 documentos, traslados, bajas y consultas históricas | M01 para fichas. Consulta M03/M05 para trayectoria |
-| M05 Organización académica | P0 grupos, perfiles docentes y asignaciones. P1 asignaturas detalladas, aulas, horarios, cargas, planificación y sustituciones | M02 y personas M04. Colocación en grupo requiere matrícula M03 |
-| M06 Asistencia | P0 lista, presentes, ausencias, retrasos, corrección y resumen diario. P1 justificantes y alertas | M03 y M05. Entrega de avisos por M09 |
+| M05 Organización académica | P0 secciones con cupo por turno, asignaturas, perfiles docentes y asignaciones por materia y grupo. P1 planificación detallada de asignaturas, aulas, horarios, cargas, planificación y sustituciones | M02 y personas M04. Colocación en grupo requiere matrícula M03 |
+| M06 Asistencia | P0 lista por sesión de asignatura, presentes, ausencias, retrasos, corrección y resumen por materia y trimestre con consulta diaria. P1 justificantes y alertas | M03 y M05. Entrega de avisos por M09 |
 | M07 Evaluación | P1 políticas versionadas, actividades, pesos, notas, actas, boletines, certificados y recomendación de promoción | M02, M03 y M05. M03 registra matrícula del nuevo año |
 | M08 Finanzas escolares | P1 tarifas, facturas, cobros, recibos, parciales, becas, descuentos, saldos y conciliación | M02, M03 y M04. Proveedor externo por M17 cuando esté autorizado |
 | M09 Comunicación | P1 anuncios, bandeja interna, plantillas, recordatorios y comunicación familiar. Canales externos en otro corte | M01 y destinatarios de M04/M05 |
@@ -26,7 +26,7 @@ Confirmado: catálogo M00–M17. Propuestas: prioridades, cortes y dependencias.
 |---|---|---|---|
 | 0 · Descubrimiento | Plan preliminar → inventario → contraste con colegio → ADR | Estado de cada componente con evidencia, flujo piloto y decisiones aceptadas | Rehacer trabajo existente. Clasificar conservar/adaptar/sustituir |
 | 1 · Base | M00 → M01 → corte de M16 → M02 | Dos centros con administrador, calendarios propios y pruebas de segregación | Omisión de contexto. Validar también en PostgreSQL real |
-| 2 · Registro | M04 → M03 → M05 → vistas mínimas M10 | Secretaría matricula y asigna a grupo; docente autorizado obtiene su lista | Identidad duplicada o cambio de grupo. Validar reintentos e historial |
+| 2 · Registro | M04 y oferta de secciones M05 → matrícula M03 con colocación M05 → vistas mínimas M10 | Secretaría matricula y asigna a grupo; docente autorizado obtiene su lista | Identidad duplicada o cambio de grupo. Validar reintentos e historial |
 | 3 · Piloto | M06 → vistas M10 y resumen M15 | Asistencia móvil, corrección auditada, resumen conciliado, restauración ensayada | Conexión inestable o falta de adopción. Prueba supervisada en el centro |
 | 4 · Ampliación | M07 o M08 según necesidad validada, luego M09, M10 y M15 por caso. M16 comercial antes de vender planes | Boletín reproducible o recibo conciliado. Acceso familiar y derechos del plan comprobados | Mezclar cobros escolares y SaaS. Revisar libros y roles separados |
 | 5 · Extensión | M11, M12, M13, M14 y M17 en cortes autorizados | Cada módulo con institución interesada, criterio de adopción y prueba integral | Coste y alcance. Aprobar cada integración y estimar operación |
