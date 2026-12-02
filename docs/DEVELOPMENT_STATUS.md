@@ -63,4 +63,10 @@ Con Node.js 26.14.0 se repitió la verificación en Linux x86-64 sobre otra copi
 
 Los comandos reproducibles están en el [README](../README.md). El alcance de esta comprobación es la plantilla web actual. Los módulos escolares tienen sus propios criterios de aceptación.
 
+## M00-002 · Verificación de tipos en pull requests
+
+Base: `main@dbef98d`. El script `typecheck` genera los tipos de rutas de Next.js y ejecuta el compilador TypeScript del proyecto. El workflow lo ejecuta en los pull requests con Node.js 26.14.0 y la versión de pnpm declarada en el repositorio.
+
+Verificación local en Linux x86-64 con Node.js 26.14.0 y pnpm 12.25.1. El comando pasó desde una copia sin tipos generados. Una asignación temporal de texto a un número produjo TS2322 y salida 2. Tras retirar el archivo temporal, la comprobación y ESLint volvieron a pasar. El workflow pasó actionlint 1.7.7. La ejecución en GitHub Actions queda pendiente de la apertura del PR.
+
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

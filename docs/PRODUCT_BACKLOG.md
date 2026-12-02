@@ -46,7 +46,7 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Áreas previstas:** README y configuración de ejemplo.
 - **Pruebas o verificación:** Repetir en entorno limpio y registrar resultado.
 - **Riesgo:** Diferencias de runtime o versiones sin fijar.
-- **Estado:** Arranque verificado con Node.js 24.22.3 y 26.14.0 en Linux x86-64, con la incidencia inicial de fuentes registrada en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md). Pendiente de revisión e integración.
+- **Estado:** Arranque verificado con Node.js 24.22.3 y 26.14.0 en Linux x86-64, con la incidencia inicial de fuentes registrada en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md). Integrado mediante el [PR #4](https://github.com/z3nixcr/sicolonet/pull/4).
 - **Commit sugerido:** `docs(dev): document verified local startup`.
 
 ## M00-002 · Añadir o adaptar la verificación de tipos del PR
@@ -58,7 +58,7 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Áreas previstas:** Configuración TypeScript y .github/workflows/.
 - **Pruebas o verificación:** Probar una revisión válida y un cambio temporal inválido.
 - **Riesgo:** Duplicar una comprobación existente.
-- **Estado:** Propuesta.
+- **Estado:** Verificación local completada. Pendientes la publicación del PR y el resultado en GitHub Actions.
 - **Commit sugerido:** `ci(types): check types on pull requests`.
 
 ## M01-001 · Resolver la membresía activa para un centro seleccionado
