@@ -47,4 +47,20 @@ La sección F0-002 de [PRD.md](PRD.md) recoge el recorrido ordinario y dos excep
 
 **Versión de la aplicación.** Se conserva `0.1.0` para esta entrega documental. El historial Git identifica la revisión de los documentos. Se reevaluará la versión del producto al preparar una entrega con cambios funcionales.
 
+## M00-001 · Arranque local verificado
+
+Base examinada: `main@bc2bff3`. Linux x86-64, Node.js 24.22.3, Corepack 0.36.0 y pnpm 12.25.1. Se usaron dos copias del mismo árbol que empezaron sin `node_modules` ni `.next`. La primera instalación descargó los 354 paquetes. La segunda pudo reutilizar el almacén de pnpm.
+
+| Comprobación | Resultado |
+|---|---|
+| Instalación con lockfile congelado | Correcta en ambas copias |
+| Desarrollo, petición a `/` | Primera copia: HTTP 500 al descargar fuentes de Google. Segunda copia: HTTP 200 y contenido de la portada comprobado |
+| ESLint | Salida 0 en ambas copias |
+| Compilación con Next.js 16.4.6 | Correcta en ambas copias, incluida la comprobación TypeScript |
+| Servidor de producción local, petición a `/` | HTTP 200 y contenido de la portada comprobado en ambas copias |
+
+Con Node.js 26.14.0 se repitió la verificación en Linux x86-64 sobre otra copia limpia de la misma revisión, con Corepack 0.36.0 y pnpm 12.25.1. Se comprobó la versión de Node también dentro de pnpm. La instalación con lockfile congelado, ESLint y la compilación con TypeScript finalizaron correctamente. La portada devolvió HTTP 200 en desarrollo y en producción, con el contenido esperado en ambos casos.
+
+Los comandos reproducibles están en el [README](../README.md). El alcance de esta comprobación es la plantilla web actual. Los módulos escolares tienen sus propios criterios de aceptación.
+
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.
