@@ -46,7 +46,7 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Áreas previstas:** README y configuración de ejemplo.
 - **Pruebas o verificación:** Repetir en entorno limpio y registrar resultado.
 - **Riesgo:** Diferencias de runtime o versiones sin fijar.
-- **Estado:** Propuesta.
+- **Estado:** Arranque verificado con Node.js 24.22.3 y 26.14.0 en Linux x86-64, con la incidencia inicial de fuentes registrada en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md). Pendiente de revisión e integración.
 - **Commit sugerido:** `docs(dev): document verified local startup`.
 
 ## M00-002 · Añadir o adaptar la verificación de tipos del PR
