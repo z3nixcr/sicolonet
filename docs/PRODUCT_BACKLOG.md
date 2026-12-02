@@ -34,7 +34,7 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Áreas previstas:** docs/adr/ y docs/SECURITY.md.
 - **Pruebas o verificación:** Revisión de lectura, escritura y restauración para dos centros.
 - **Riesgo:** Seleccionar infraestructura incompatible.
-- **Estado:** Propuesta.
+- **Estado:** Diseño inicial aprobado en el [ADR 002](adr/002-aislamiento-institucional.md). Pendientes los requisitos del colegio y la verificación técnica en M01.
 - **Commit sugerido:** `docs(architecture): record tenant isolation decision`.
 
 ## M00-001 · Documentar y verificar el arranque mínimo existente o acordado
