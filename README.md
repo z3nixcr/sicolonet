@@ -61,10 +61,23 @@ En `.env`, Docker Compose interpreta literalmente los valores entre comillas sim
 docker compose config --quiet
 docker compose up -d --wait db
 docker compose ps
-docker compose exec db psql -h 127.0.0.1 -U postgres -d sicolonet -W -c "SELECT current_database(), current_user;"
+docker compose exec db psql -h db -U postgres -d sicolonet -W -c "SELECT current_database(), current_user;"
 ```
 
-Introduce la contraseña local cuando `psql` la solicite. La consulta debe devolver `sicolonet` y `postgres`. Para conectar el cliente de base de datos de tu IDE, usa esos mismos valores, el host `127.0.0.1` y el puerto `5432`. Si ese puerto está ocupado, cambia `POSTGRES_PORT` en `.env`, repite `docker compose up -d --wait db` y usa el nuevo puerto en el IDE. El usuario `postgres` administra esta instancia local. `POSTGRES_PASSWORD` solo se aplica al inicializar un volumen vacío. Editar `.env` después no cambia la contraseña en PostgreSQL. Para cambiarla, usa `\password postgres` en una sesión interactiva de `psql` y actualiza `.env`.
+El estado `healthy` indica que PostgreSQL acepta conexiones. Para comprobar la contraseña, la consulta usa `-h db`, ya que la imagen permite conexiones locales dentro del contenedor sin verificarla. Introduce el valor de `POSTGRES_PASSWORD` cuando `psql` lo solicite. La consulta debe devolver `sicolonet` y `postgres`. Para conectar el cliente de base de datos de tu IDE, usa esos mismos valores, el host `127.0.0.1` y el puerto `5432`. Si ese puerto está ocupado, cambia `POSTGRES_PORT` en `.env`, repite `docker compose up -d --wait db` y usa el nuevo puerto en el IDE. El usuario `postgres` administra esta instancia local. `POSTGRES_PASSWORD` solo se aplica al inicializar un volumen vacío. Editar `.env` después no cambia la contraseña en PostgreSQL.
+
+### Cambiar o recuperar la contraseña local
+
+Si se interrumpió el cambio y conoces la contraseña activa, actualiza `.env` y la credencial guardada en el IDE. Si la perdiste o quieres cambiarla, sigue estos pasos en tu instancia de desarrollo. Conserva el volumen y evita `docker compose down --volumes`.
+
+1. Con `db` en marcha y `POSTGRES_PASSWORD` definido en `.env`, abre una sesión por el socket local del contenedor.
+
+   ```sh
+   docker compose exec --user postgres db psql -X -w -h /var/run/postgresql -U postgres -d sicolonet
+   ```
+
+2. En `psql`, ejecuta `\password postgres`, introduce dos veces la nueva contraseña y sal con `\q`. Si la configuración del volumen impide el acceso por el socket, solicita el cambio a un administrador con acceso vigente.
+3. Actualiza `POSTGRES_PASSWORD` en `.env` y la contraseña guardada en el IDE. Repite la consulta con `-h db` y abre una conexión nueva desde el IDE por el puerto publicado.
 
 ### Comprobar que se conservan los datos
 
