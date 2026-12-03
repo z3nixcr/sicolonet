@@ -1,4 +1,4 @@
-# Estado de desarrollo · 2 de diciembre de 2026
+# Estado de desarrollo · 3 de diciembre de 2026
 
 ## F0-001 · Inventario de la base existente
 
@@ -77,6 +77,12 @@ Base `main@965e71d`. La rama `chore/M00-003-local-postgres` incorpora PostgreSQL
 |---|---|
 | Configuración con Compose v2.39.4 | Con la contraseña vacía, Compose rechazó la configuración. Con una contraseña de prueba, resolvió el volumen y el enlace a `127.0.0.1` tanto en el puerto predeterminado 5432 como en el alternativo 55432. |
 | PostgreSQL 17.12 en Linux, ejecución nativa | Se rechazó una contraseña incorrecta. La conexión TCP autenticada a `sicolonet` permitió insertar una fila y recuperarla tras detener y arrancar el servidor sobre el mismo directorio de datos. |
-| Persistencia del volumen con Docker | Pendiente en GitHub Actions. El entorno de preparación carece de motor Docker. El workflow del PR crea una base desechable, inserta una fila por el puerto publicado, recrea el contenedor y comprueba el valor recuperado. |
+| Persistencia del volumen con Docker | La fila se conservó al recrear el contenedor. Pasaron las comprobaciones de [PostgreSQL](https://github.com/z3nixcr/sicolonet/actions/runs/47065478713) y [TypeScript](https://github.com/z3nixcr/sicolonet/actions/runs/47065478725) en el último commit del [PR #6](https://github.com/z3nixcr/sicolonet/pull/6), integrado en `4b81056`. |
+
+## M00-004 · Recuperación de la contraseña local en CI
+
+Base `main@4b81056`, rama `test/M00-004-password-recovery`. El workflow simula una contraseña desactualizada y prueba el restablecimiento por el socket del contenedor. Usa dos contraseñas efímeras y comprueba el acceso por TCP y la conservación de la fila.
+
+En Linux pasaron actionlint 1.7.7 y la validación de sintaxis de Bash. Con PostgreSQL 17.12 nativo se probaron ambas contraseñas y la lectura tras el reinicio y el cambio. En esa ejecución se usaron `pg_ctl` y una sesión TCP autenticada para el cambio. La ejecución por socket con Docker queda pendiente de GitHub Actions.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.
