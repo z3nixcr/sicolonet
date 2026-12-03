@@ -71,8 +71,19 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Criterios de aceptación** El servicio alcanza el estado saludable con una contraseña local, permite una consulta autenticada por el puerto de loopback configurado y recupera una fila después de recrear el contenedor.
 - **Pruebas** Validar la configuración con y sin contraseña, conectar por TCP y consultar la fila antes y después de reiniciar o recrear el servicio.
 - **Riesgos** Puerto ocupado, cambio de contraseña en un volumen existente o eliminación accidental del volumen.
-- **Estado** Preparado para revisión. Pendiente la prueba con el motor Docker en el PR. Evidencia en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+- **Estado** Integrado mediante el [PR #6](https://github.com/z3nixcr/sicolonet/pull/6) en `4b81056`. Persistencia y tipos verificados en CI. Evidencia en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 - **Commit sugerido** `chore(dev): add local PostgreSQL with Docker Compose`.
+
+## M00-004 · Probar la recuperación de la contraseña local en CI
+
+- **Módulo y prioridad** M00 · P1.
+- **Épica / feature / historia** E00 / Entorno local / Como desarrollador quiero recuperar el acceso a mi base sin perder datos.
+- **Descripción y dependencias** Ampliar la prueba de M00-003 con el procedimiento del README sobre el volumen desechable del runner.
+- **Áreas** Workflow `postgres-local.yml`, backlog y estado de desarrollo.
+- **Aceptación y pruebas** Tras recrear el contenedor con otra contraseña configurada, solo funciona la anterior. Tras el cambio por socket, la anterior falla por autenticación y la nueva permite recuperar la misma fila por TCP.
+- **Riesgo** Confundir un fallo de red con un rechazo de contraseña. La prueba exige el mensaje de autenticación de la imagen configurada.
+- **Estado** Preparado para revisión local. La ejecución completa requiere Docker.
+- **Commit sugerido** `test(dev): verify PostgreSQL password recovery in CI`.
 
 ## M01-001 · Resolver la membresía activa para un centro seleccionado
 
