@@ -55,6 +55,8 @@ if (!(Test-Path .env)) { Copy-Item .env.example .env }
 
 En Bash o Zsh puedes usar `test -e .env || cp .env.example .env`. Edita `.env` y asigna a `POSTGRES_PASSWORD` una contraseña exclusiva de desarrollo. Si ya tenías ese archivo, añade las claves de la plantilla que falten. Puedes generar una contraseña hexadecimal en tu terminal con `node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))"`. Git ignora el archivo `.env`.
 
+En `.env`, Docker Compose interpreta literalmente los valores entre comillas simples, incluso si contienen `$`. Para incluir una comilla simple en la contraseña, escribe `\'`. Por ejemplo, `POSTGRES_PASSWORD='a$b\'c'` representa la contraseña `a$b'c`.
+
 ```sh
 docker compose config --quiet
 docker compose up -d --wait db
@@ -62,7 +64,7 @@ docker compose ps
 docker compose exec db psql -h 127.0.0.1 -U postgres -d sicolonet -W -c "SELECT current_database(), current_user;"
 ```
 
-Introduce la contraseña local cuando `psql` la solicite. La consulta debe devolver `sicolonet` y `postgres`. Para conectar el cliente de base de datos de tu IDE, usa esos mismos valores, el host `127.0.0.1` y el puerto `5432`. Si ese puerto está ocupado, cambia `POSTGRES_PORT` en `.env`, repite `docker compose up -d --wait db` y usa el nuevo puerto en el IDE. El usuario `postgres` administra esta instancia local. La contraseña de la plantilla se aplica al inicializar un volumen vacío. Para cambiarla después, usa `\password postgres` en una sesión interactiva de `psql` y actualiza `.env`.
+Introduce la contraseña local cuando `psql` la solicite. La consulta debe devolver `sicolonet` y `postgres`. Para conectar el cliente de base de datos de tu IDE, usa esos mismos valores, el host `127.0.0.1` y el puerto `5432`. Si ese puerto está ocupado, cambia `POSTGRES_PORT` en `.env`, repite `docker compose up -d --wait db` y usa el nuevo puerto en el IDE. El usuario `postgres` administra esta instancia local. `POSTGRES_PASSWORD` solo se aplica al inicializar un volumen vacío. Editar `.env` después no cambia la contraseña en PostgreSQL. Para cambiarla, usa `\password postgres` en una sesión interactiva de `psql` y actualiza `.env`.
 
 ### Comprobar que se conservan los datos
 
