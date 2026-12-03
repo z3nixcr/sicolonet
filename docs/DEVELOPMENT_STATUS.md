@@ -67,6 +67,16 @@ Los comandos reproducibles están en el [README](../README.md). El alcance de es
 
 Base: `main@dbef98d`. El script `typecheck` genera los tipos de rutas de Next.js y ejecuta el compilador TypeScript del proyecto. El workflow lo ejecuta en los pull requests con Node.js 26.14.0 y la versión de pnpm declarada en el repositorio.
 
-Verificación local en Linux x86-64 con Node.js 26.14.0 y pnpm 12.25.1. El comando pasó desde una copia sin tipos generados. Una asignación temporal de texto a un número produjo TS2322 y salida 2. Tras retirar el archivo temporal, la comprobación y ESLint volvieron a pasar. El workflow pasó actionlint 1.7.7. La ejecución en GitHub Actions queda pendiente de la apertura del PR.
+Verificación local en Linux x86-64 con Node.js 26.14.0 y pnpm 12.25.1. El comando pasó desde una copia sin tipos generados. Una asignación temporal de texto a un número produjo TS2322 y salida 2. Tras retirar el archivo temporal, la comprobación y ESLint volvieron a pasar. El workflow pasó actionlint 1.7.7. La verificación de tipos pasó en GitHub Actions y el [PR #5](https://github.com/z3nixcr/sicolonet/pull/5) se integró en `965e71d`.
+
+## M00-003 · PostgreSQL local con Docker Compose
+
+Base `main@965e71d`. La rama `chore/M00-003-local-postgres` incorpora PostgreSQL 17.12, el volumen de desarrollo, la plantilla de variables locales y las instrucciones de conexión desde la terminal o el IDE.
+
+| Comprobación | Resultado |
+|---|---|
+| Configuración con Compose v2.39.4 | Con la contraseña vacía, Compose rechazó la configuración. Con una contraseña de prueba, resolvió el volumen y el enlace a `127.0.0.1` tanto en el puerto predeterminado 5432 como en el alternativo 55432. |
+| PostgreSQL 17.12 en Linux, ejecución nativa | Se rechazó una contraseña incorrecta. La conexión TCP autenticada a `sicolonet` permitió insertar una fila y recuperarla tras detener y arrancar el servidor sobre el mismo directorio de datos. |
+| Persistencia del volumen con Docker | Pendiente en GitHub Actions. El entorno de preparación carece de motor Docker. El workflow del PR crea una base desechable, inserta una fila por el puerto publicado, recrea el contenedor y comprueba el valor recuperado. |
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

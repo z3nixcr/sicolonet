@@ -43,6 +43,40 @@ El último comando sirve la compilación local. Abre la dirección que aparece e
 
 **Fuentes de la portada.** El layout carga Geist y Geist Mono mediante `next/font/google`. La primera carga en desarrollo y una compilación limpia pueden necesitar acceso a `fonts.googleapis.com` y `fonts.gstatic.com`. Si la terminal informa de un fallo al descargar una fuente, comprueba la conexión y vuelve a intentar la carga o compilación.
 
+## PostgreSQL para desarrollo local
+
+Para trabajar con la base de datos, inicia Docker Desktop con contenedores Linux en Windows o un motor Docker con Compose v2 en Linux. Abre la raíz del repositorio en VS Code o en tu IDE y comprueba en la terminal integrada que `docker compose version` responde.
+
+En PowerShell, crea la configuración local si aún no existe.
+
+```powershell
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+En Bash o Zsh puedes usar `test -e .env || cp .env.example .env`. Edita `.env` y asigna a `POSTGRES_PASSWORD` una contraseña exclusiva de desarrollo. Si ya tenías ese archivo, añade las claves de la plantilla que falten. Puedes generar una contraseña hexadecimal en tu terminal con `node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))"`. Git ignora el archivo `.env`.
+
+```sh
+docker compose config --quiet
+docker compose up -d --wait db
+docker compose ps
+docker compose exec db psql -h 127.0.0.1 -U postgres -d sicolonet -W -c "SELECT current_database(), current_user;"
+```
+
+Introduce la contraseña local cuando `psql` la solicite. La consulta debe devolver `sicolonet` y `postgres`. Para conectar el cliente de base de datos de tu IDE, usa esos mismos valores, el host `127.0.0.1` y el puerto `5432`. Si ese puerto está ocupado, cambia `POSTGRES_PORT` en `.env`, repite `docker compose up -d --wait db` y usa el nuevo puerto en el IDE. El usuario `postgres` administra esta instancia local. La contraseña de la plantilla se aplica al inicializar un volumen vacío. Para cambiarla después, usa `\password postgres` en una sesión interactiva de `psql` y actualiza `.env`.
+
+### Comprobar que se conservan los datos
+
+En tu base de desarrollo, ejecuta los cuatro comandos desde la misma carpeta. El primero escribe un dato de prueba. El segundo retira el contenedor y conserva su volumen. Al volver a levantar el servicio, la consulta debe devolver `17`.
+
+```sh
+docker compose exec db psql -h 127.0.0.1 -U postgres -d sicolonet -W -v ON_ERROR_STOP=1 -c "CREATE TABLE IF NOT EXISTS m00_003_probe (id integer PRIMARY KEY); INSERT INTO m00_003_probe VALUES (17) ON CONFLICT DO NOTHING;"
+docker compose down
+docker compose up -d --wait db
+docker compose exec db psql -h 127.0.0.1 -U postgres -d sicolonet -W -c "SELECT id FROM m00_003_probe WHERE id = 17;"
+```
+
+Al terminar, `docker compose down` conserva tus datos para la siguiente sesión. La opción `--volumes` eliminaría el volumen del proyecto.
+
 ## Documentación
 
 - Producto y planificación: [PRD](docs/PRD.md), [roadmap](docs/ROADMAP.md) y [backlog](docs/PRODUCT_BACKLOG.md).
