@@ -58,8 +58,21 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Áreas previstas:** Configuración TypeScript y .github/workflows/.
 - **Pruebas o verificación:** Probar una revisión válida y un cambio temporal inválido.
 - **Riesgo:** Duplicar una comprobación existente.
-- **Estado:** Verificación local completada. Pendientes la publicación del PR y el resultado en GitHub Actions.
+- **Estado:** Integrado en el [PR #5](https://github.com/z3nixcr/sicolonet/pull/5) con la comprobación de tipos superada.
 - **Commit sugerido:** `ci(types): check types on pull requests`.
+
+## M00-003 · Levantar PostgreSQL local con Docker Compose
+
+- **Módulo y prioridad** M00 · P0.
+- **Épica / feature / historia** E00 / Entorno local / Como desarrollador quiero conectar mi IDE a una base local y conservar mis datos entre sesiones.
+- **Descripción** Proporcionar una instancia PostgreSQL de desarrollo, una plantilla de configuración y comandos reproducibles.
+- **Dependencias** M00-001, un motor Docker y Compose v2.
+- **Áreas previstas** `compose.yaml`, `.env.example`, `.gitignore`, README, workflow de persistencia y documentación de seguimiento.
+- **Criterios de aceptación** El servicio alcanza el estado saludable con una contraseña local, permite una consulta autenticada por el puerto de loopback configurado y recupera una fila después de recrear el contenedor.
+- **Pruebas** Validar la configuración con y sin contraseña, conectar por TCP y consultar la fila antes y después de reiniciar o recrear el servicio.
+- **Riesgos** Puerto ocupado, cambio de contraseña en un volumen existente o eliminación accidental del volumen.
+- **Estado** Preparado para revisión. Pendiente la prueba con el motor Docker en el PR. Evidencia en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+- **Commit sugerido** `chore(dev): add local PostgreSQL with Docker Compose`.
 
 ## M01-001 · Resolver la membresía activa para un centro seleccionado
 

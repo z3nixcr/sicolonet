@@ -43,6 +43,55 @@ El último comando sirve la compilación local. Abre la dirección que aparece e
 
 **Fuentes de la portada.** El layout carga Geist y Geist Mono mediante `next/font/google`. La primera carga en desarrollo y una compilación limpia pueden necesitar acceso a `fonts.googleapis.com` y `fonts.gstatic.com`. Si la terminal informa de un fallo al descargar una fuente, comprueba la conexión y vuelve a intentar la carga o compilación.
 
+## PostgreSQL para desarrollo local
+
+Para trabajar con la base de datos, inicia Docker Desktop con contenedores Linux en Windows o un motor Docker con Compose v2 en Linux. Abre la raíz del repositorio en VS Code o en tu IDE y comprueba en la terminal integrada que `docker compose version` responde.
+
+En PowerShell, crea la configuración local si aún no existe.
+
+```powershell
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+En Bash o Zsh puedes usar `test -e .env || cp .env.example .env`. Edita `.env` y asigna a `POSTGRES_PASSWORD` una contraseña exclusiva de desarrollo. Si ya tenías ese archivo, añade las claves de la plantilla que falten. Puedes generar una contraseña hexadecimal en tu terminal con `node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))"`. Git ignora el archivo `.env`.
+
+En `.env`, Docker Compose interpreta literalmente los valores entre comillas simples, incluso si contienen `$`. Para incluir una comilla simple en la contraseña, escribe `\'`. Por ejemplo, `POSTGRES_PASSWORD='a$b\'c'` representa la contraseña `a$b'c`.
+
+```sh
+docker compose config --quiet
+docker compose up -d --wait db
+docker compose ps
+docker compose exec db psql -h db -U postgres -d sicolonet -W -c "SELECT current_database(), current_user;"
+```
+
+El estado `healthy` indica que PostgreSQL acepta conexiones. Para comprobar la contraseña, la consulta usa `-h db`, ya que la imagen permite conexiones locales dentro del contenedor sin verificarla. Introduce el valor de `POSTGRES_PASSWORD` cuando `psql` lo solicite. La consulta debe devolver `sicolonet` y `postgres`. Para conectar el cliente de base de datos de tu IDE, usa esos mismos valores, el host `127.0.0.1` y el puerto `5432`. Si ese puerto está ocupado, cambia `POSTGRES_PORT` en `.env`, repite `docker compose up -d --wait db` y usa el nuevo puerto en el IDE. El usuario `postgres` administra esta instancia local. `POSTGRES_PASSWORD` solo se aplica al inicializar un volumen vacío. Editar `.env` después no cambia la contraseña en PostgreSQL.
+
+### Cambiar o recuperar la contraseña local
+
+Si se interrumpió el cambio y conoces la contraseña activa, actualiza `.env` y la credencial guardada en el IDE. Si la perdiste o quieres cambiarla, sigue estos pasos en tu instancia de desarrollo. Conserva el volumen y evita `docker compose down --volumes`.
+
+1. Con `db` en marcha y `POSTGRES_PASSWORD` definido en `.env`, abre una sesión por el socket local del contenedor.
+
+   ```sh
+   docker compose exec --user postgres db psql -X -w -h /var/run/postgresql -U postgres -d sicolonet
+   ```
+
+2. En `psql`, ejecuta `\password postgres`, introduce dos veces la nueva contraseña y sal con `\q`. Si la configuración del volumen impide el acceso por el socket, solicita el cambio a un administrador con acceso vigente.
+3. Actualiza `POSTGRES_PASSWORD` en `.env` y la contraseña guardada en el IDE. Repite la consulta con `-h db` y abre una conexión nueva desde el IDE por el puerto publicado.
+
+### Comprobar que se conservan los datos
+
+En tu base de desarrollo, ejecuta los cuatro comandos desde la misma carpeta. El primero escribe un dato de prueba. El segundo retira el contenedor y conserva su volumen. Al volver a levantar el servicio, la consulta debe devolver `17`.
+
+```sh
+docker compose exec db psql -h 127.0.0.1 -U postgres -d sicolonet -W -v ON_ERROR_STOP=1 -c "CREATE TABLE IF NOT EXISTS m00_003_probe (id integer PRIMARY KEY); INSERT INTO m00_003_probe VALUES (17) ON CONFLICT DO NOTHING;"
+docker compose down
+docker compose up -d --wait db
+docker compose exec db psql -h 127.0.0.1 -U postgres -d sicolonet -W -c "SELECT id FROM m00_003_probe WHERE id = 17;"
+```
+
+Al terminar, `docker compose down` conserva tus datos para la siguiente sesión. La opción `--volumes` eliminaría el volumen del proyecto.
+
 ## Documentación
 
 - Producto y planificación: [PRD](docs/PRD.md), [roadmap](docs/ROADMAP.md) y [backlog](docs/PRODUCT_BACKLOG.md).

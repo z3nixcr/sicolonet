@@ -1,0 +1,37 @@
+name: PostgreSQL local
+
+on:
+  pull_request:
+    paths:
+      - compose.yaml
+      - .env.example
+      - .github/workflows/postgres-local.yml
+
+permissions:
+  contents: read
+
+jobs:
+  persistence:
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE_PROJECT_NAME: sicolonet-smoke
+      POSTGRES_PORT: '55432'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Comprobar conexión y persistencia
+        shell: bash
+        run: |
+          POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+          export POSTGRES_PASSWORD
+          export PGPASSWORD="$POSTGRES_PASSWORD"
+          export PGHOST=127.0.0.1 PGPORT="$POSTGRES_PORT" PGDATABASE=sicolonet PGUSER=postgres
+          trap 'docker compose down --volumes' EXIT
+
+          docker compose up -d --wait --wait-timeout 120 db
+          psql -X -v ON_ERROR_STOP=1 -c "CREATE TABLE smoke_probe (id integer PRIMARY KEY)"
+          psql -X -v ON_ERROR_STOP=1 -c "INSERT INTO smoke_probe VALUES (17)"
+
+          test "$(psql -X -At -c 'SELECT id FROM smoke_probe')" = 17
+          docker compose down
+          docker compose up -d --wait --wait-timeout 120 db
+          test "$(psql -X -At -c 'SELECT id FROM smoke_probe')" = 17
