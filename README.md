@@ -111,7 +111,9 @@ docker compose exec db psql -X -h db -U postgres -d sicolonet -W -f /tmp/local-r
 
 Introduce primero la contraseña de `postgres`. Después elige y confirma una contraseña distinta para cada cuenta, primero `sicolonet_app` y luego `sicolonet_migrator`. Guárdalas en tu gestor de contraseñas. `POSTGRES_PASSWORD` corresponde exclusivamente a `postgres`.
 
-El resultado esperado es `COMMIT`. Si un rol ya existe, la transacción se cancela y conserva ambas cuentas tal como estaban. Revisa los roles con `\du` en una sesión de administración. Si el error señala permisos de `PUBLIC`, revisa los permisos compartidos de la base y sus esquemas antes de repetir el alta.
+El resultado esperado es `COMMIT`. Si un rol ya existe, la transacción se cancela y conserva ambas cuentas tal como estaban. Revisa los roles con `\du` en una sesión de administración.
+
+El alta también se cancela si `sicolonet_app` recibe permisos de creación en la base o en esquemas permanentes, o permisos sobre tablas, columnas, vistas o secuencias existentes en esquemas de usuario. La comprobación incluye objetos con seguridad por filas (RLS) y conserva los permisos compartidos. Si el error identifica un objeto, consulta sus permisos con `\dp esquema.objeto` en `psql`. Antes de repetir el alta, acuerda con el administrador qué cuentas necesitan esos permisos y cómo sustituir la concesión a `PUBLIC`. Revisa por separado las concesiones posteriores al alta.
 
 Comprueba cada contraseña con una conexión nueva. La última columna debe indicar `f` para la aplicación y `t` para migraciones.
 

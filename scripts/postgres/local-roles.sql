@@ -36,12 +36,31 @@ END $$;
 \password sicolonet_migrator
 
 DO $$
+DECLARE
+  exposed_object text;
 BEGIN
   IF EXISTS (
     SELECT FROM pg_authid
     WHERE rolname IN ('sicolonet_app', 'sicolonet_migrator') AND rolpassword IS NULL
   ) THEN
     RAISE EXCEPTION 'Ambos roles requieren una contraseña';
+  END IF;
+
+  SELECT format('%I.%I', n.nspname, c.relname) INTO exposed_object
+  FROM pg_class c
+  JOIN pg_namespace n ON n.oid = c.relnamespace
+  WHERE n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
+    AND CASE
+      WHEN c.relkind = 'S' THEN
+        has_sequence_privilege('sicolonet_app', c.oid, 'USAGE, SELECT, UPDATE')
+      WHEN c.relkind IN ('r', 'p', 'v', 'm', 'f') THEN
+        has_any_column_privilege('sicolonet_app', c.oid, 'SELECT, INSERT, UPDATE, REFERENCES')
+        OR has_table_privilege('sicolonet_app', c.oid, 'DELETE, TRUNCATE, TRIGGER, MAINTAIN')
+      ELSE false
+    END
+  LIMIT 1;
+  IF FOUND THEN
+    RAISE EXCEPTION 'sicolonet_app ya tendría permisos sobre %. Revisa los permisos de PUBLIC.', exposed_object;
   END IF;
 END $$;
 COMMIT;

@@ -3,8 +3,23 @@
 set -euo pipefail
 app_password=$(openssl rand -hex 32)
 migration_password=$(openssl rand -hex 32)
-printf '%s\n' "$app_password" "$app_password" "$migration_password" "$migration_password" |
-  psql -Xw -f scripts/postgres/local-roles.sql
+provision_roles() {
+  printf '%s\n' "$app_password" "$app_password" "$migration_password" "$migration_password" |
+    psql -Xw -f scripts/postgres/local-roles.sql
+}
+
+psql -Xw -v ON_ERROR_STOP=1 -c 'CREATE TABLE public.shared_probe (id integer);
+  GRANT SELECT ON public.shared_probe TO PUBLIC;'
+if result=$(provision_roles 2>&1); then
+  echo "El alta permitió acceso a una tabla existente." >&2
+  exit 1
+fi
+grep -Fq 'public.shared_probe' <<< "$result"
+test "$(psql -XwAt -c "SELECT count(*) FROM pg_roles
+  WHERE rolname IN ('sicolonet_app', 'sicolonet_migrator')")" = 0
+test "$(psql -XwAt -c "SELECT has_table_privilege('public', 'public.shared_probe', 'SELECT')")" = t
+psql -Xw -c 'REVOKE SELECT ON public.shared_probe FROM PUBLIC'
+provision_roles
 
 PGPASSWORD="$migration_password" psql -Xw -U sicolonet_migrator -v ON_ERROR_STOP=1 <<'SQL'
 CREATE TABLE public.role_probe (id integer PRIMARY KEY);
