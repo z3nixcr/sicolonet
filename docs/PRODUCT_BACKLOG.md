@@ -82,8 +82,19 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Áreas** Workflow `postgres-local.yml`, backlog y estado de desarrollo.
 - **Aceptación y pruebas** Tras recrear el contenedor con otra contraseña configurada, solo funciona la anterior. Tras el cambio por socket, la anterior falla por autenticación y la nueva permite recuperar la misma fila por TCP.
 - **Riesgo** Confundir un fallo de red con un rechazo de contraseña. La prueba exige el mensaje de autenticación de la imagen configurada.
-- **Estado** Preparado para revisión local. La ejecución completa requiere Docker.
+- **Estado** Integrado en `bf2d5f0` mediante el [PR #7](https://github.com/z3nixcr/sicolonet/pull/7). Recuperación por socket verificada en CI.
 - **Commit sugerido** `test(dev): verify PostgreSQL password recovery in CI`.
+
+## M00-005 · Separar las cuentas locales de aplicación y migraciones
+
+- **Módulo y prioridad** M00 · P0.
+- **Épica / feature / historia** E00 / Permisos de PostgreSQL / Como desarrollador quiero probar la aplicación con una cuenta limitada y administrar el esquema con otra.
+- **Dependencias y alcance** M00-003, M00-004 y ADR 002. Alta transaccional en el volumen local existente.
+- **Áreas** `scripts/postgres/`, workflow de PostgreSQL, README y seguimiento.
+- **Aceptación y pruebas** El migrador crea una tabla. La aplicación lee solo la fila permitida y recibe denegación al crear tablas en `public`, desactivar RLS, asumir el rol del migrador o insertar sin permiso. Un alta fallida conserva el estado anterior.
+- **Riesgos** Nombres de rol ya ocupados o privilegios compartidos excesivos en volúmenes personalizados.
+- **Estado de preparación** Validado en PostgreSQL nativo. Evidencia y alcance en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+- **Commit sugerido** `feat(db): separate local application and migration roles`.
 
 ## M01-001 · Resolver la membresía activa para un centro seleccionado
 

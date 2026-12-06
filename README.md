@@ -92,6 +92,38 @@ docker compose exec db psql -h 127.0.0.1 -U postgres -d sicolonet -W -c "SELECT 
 
 Al terminar, `docker compose down` conserva tus datos para la siguiente sesión. La opción `--volumes` eliminaría el volumen del proyecto.
 
+### Crear las cuentas locales de aplicación y migraciones
+
+Ejecuta el alta una sola vez en el contenedor de desarrollo de SicoloNet. Funciona también si el volumen ya contiene datos. Los nombres de rol son compartidos por todas las bases de la instancia.
+
+| Cuenta | Uso en la base `sicolonet` |
+|---|---|
+| `postgres` | Administración local y alta de cuentas |
+| `sicolonet_migrator` | Crear objetos en `public` y administrar los que le pertenecen |
+| `sicolonet_app` | Conectar y usar `public`. Cada migración deberá conceder los permisos necesarios sobre sus tablas |
+
+Desde la raíz del proyecto, con `db` en marcha, ejecuta cada línea por separado en PowerShell o Bash. Si falla la copia, detente.
+
+```sh
+docker compose cp scripts/postgres/local-roles.sql db:/tmp/local-roles.sql
+docker compose exec db psql -X -h db -U postgres -d sicolonet -W -f /tmp/local-roles.sql
+```
+
+Introduce primero la contraseña de `postgres`. Después elige y confirma una contraseña distinta para cada cuenta, primero `sicolonet_app` y luego `sicolonet_migrator`. Guárdalas en tu gestor de contraseñas. `POSTGRES_PASSWORD` corresponde exclusivamente a `postgres`.
+
+El resultado esperado es `COMMIT`. Si un rol ya existe, la transacción se cancela y conserva ambas cuentas tal como estaban. Revisa los roles con `\du` en una sesión de administración.
+
+El alta también se cancela si `sicolonet_app` recibe permisos de creación en la base o en esquemas permanentes, o permisos sobre tablas, columnas, vistas o secuencias existentes en esquemas de usuario. La comprobación incluye objetos con seguridad por filas (RLS) y conserva los permisos compartidos. Si el error identifica un objeto, consulta sus permisos con `\dp esquema.objeto` en `psql`. Antes de repetir el alta, acuerda con el administrador qué cuentas necesitan esos permisos y cómo sustituir la concesión a `PUBLIC`. Revisa por separado las concesiones posteriores al alta.
+
+Comprueba cada contraseña con una conexión nueva. La última columna debe indicar `f` para la aplicación y `t` para migraciones.
+
+```sh
+docker compose exec db psql -X -h db -U sicolonet_app -d sicolonet -W -c "SELECT current_user, has_schema_privilege('public', 'CREATE');"
+docker compose exec db psql -X -h db -U sicolonet_migrator -d sicolonet -W -c "SELECT current_user, has_schema_privilege('public', 'CREATE');"
+```
+
+Para guardar estas conexiones en VS Code, utiliza `127.0.0.1`, el puerto publicado y las credenciales de cada rol. Ambos conservan los permisos comunes de `PUBLIC`, incluido el de crear tablas temporales en la configuración predeterminada. La integración con Prisma y las políticas por institución se abordarán en tareas posteriores.
+
 ## Documentación
 
 - Producto y planificación: [PRD](docs/PRD.md), [roadmap](docs/ROADMAP.md) y [backlog](docs/PRODUCT_BACKLOG.md).
