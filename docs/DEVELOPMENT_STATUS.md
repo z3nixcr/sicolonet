@@ -1,4 +1,4 @@
-# Estado de desarrollo · 3 de diciembre de 2026
+# Estado de desarrollo · 6 de diciembre de 2026
 
 ## F0-001 · Inventario de la base existente
 
@@ -83,6 +83,14 @@ Base `main@965e71d`. La rama `chore/M00-003-local-postgres` incorpora PostgreSQL
 
 Base `main@4b81056`, rama `test/M00-004-password-recovery`. El workflow simula una contraseña desactualizada y prueba el restablecimiento por el socket del contenedor. Usa dos contraseñas efímeras y comprueba el acceso por TCP y la conservación de la fila.
 
-En Linux pasaron actionlint 1.7.7 y la validación de sintaxis de Bash. Con PostgreSQL 17.12 nativo se probaron ambas contraseñas y la lectura tras el reinicio y el cambio. En esa ejecución se usaron `pg_ctl` y una sesión TCP autenticada para el cambio. La ejecución por socket con Docker queda pendiente de GitHub Actions.
+En Linux pasaron actionlint 1.7.7 y la validación de sintaxis de Bash. Con PostgreSQL 17.12 nativo se probaron ambas contraseñas y la lectura tras el reinicio y el cambio. En esa ejecución se usaron `pg_ctl` y una sesión TCP autenticada para el cambio. La recuperación por socket y la conservación de la fila pasaron en [GitHub Actions](https://github.com/z3nixcr/sicolonet/actions/runs/47068532525). También pasó [TypeScript](https://github.com/z3nixcr/sicolonet/actions/runs/47068532396). El [PR #7](https://github.com/z3nixcr/sicolonet/pull/7) se integró en `bf2d5f0`.
+
+## M00-005 · Permisos locales de PostgreSQL
+
+Base `main@bf2d5f0`, rama `feat/M00-005-postgres-roles`. El alta manual crea dos roles en una transacción. El migrador administra los objetos que crea en `public`. Los permisos sobre cada tabla se conceden expresamente. La prueba de CI utiliza una tabla y una política de lectura en la instancia desechable.
+
+En Linux con PostgreSQL 17.12 nativo pasaron las conexiones TCP de ambos roles, la lectura filtrada y las cuatro denegaciones esperadas. Se rechazaron el alta en otra base, las contraseñas vacías, el permiso compartido de creación y el alta repetida. Se conservó una fila anterior al alta. Pasaron actionlint y la validación de sintaxis de Bash.
+
+La preparación local se hizo sin motor Docker. El workflow del PR comprueba los permisos contra el contenedor. La prueba de dos centros con Prisma y conexiones reutilizadas corresponde a M01-002 según el [ADR 002](adr/002-aislamiento-institucional.md).
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.
