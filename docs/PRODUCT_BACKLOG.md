@@ -132,6 +132,18 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Estado** Evaluación concluida. Actualización aplazada por los rangos de ESLint declarados por los plugins de importaciones, accesibilidad y React. Repetir la resolución estricta cuando cambien esos rangos o la configuración de Next.js. Ver [evidencia y criterios de reanudación](DEVELOPMENT_STATUS.md).
 - **Commit de evaluación sugerido** `docs(lint): record ESLint 10 compatibility findings`.
 
+## M00-009 · Automatizar ESLint y la compilación de producción en CI
+
+- **Módulo y prioridad** M00 · P0.
+- **Épica / feature / historia** E00 / Calidad / Como desarrollador quiero detectar errores de lint y compilación en cada PR antes de integrar cambios en `main`.
+- **Dependencias** M00-002, M00-007 y evaluación M00-008.
+- **Descripción y áreas** Añadir dos pasos al trabajo `Typecheck` de `.github/workflows/typecheck.yml` y documentar la secuencia en el README y el estado de desarrollo.
+- **Aceptación** Una instalación con lockfile congelado, seguida de tipos, lint y compilación en pasos separados. Un error en cualquiera de los pasos marca el trabajo como fallido. Mantener el workflow de PostgreSQL independiente y compilar sin credenciales de base de datos.
+- **Pruebas** Revisar el diff y comprobar en la PR los resultados de `pnpm install --frozen-lockfile`, `pnpm run typecheck`, `pnpm run lint` y `pnpm run build`, incluida la generación de Prisma Client.
+- **Riesgo** La compilación limpia puede fallar si el runner no consigue descargar las fuentes de Google.
+- **Estado** Implementación preparada. Pendiente de ejecución en GitHub Actions y revisión.
+- **Commit sugerido** `ci: automate lint and production build checks`.
+
 ## M01-001 · Resolver la membresía activa para un centro seleccionado
 
 - **Módulo y prioridad:** M01 · P0.
