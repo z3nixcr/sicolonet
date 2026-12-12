@@ -105,8 +105,32 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Aceptación** En Node.js 24.22.3 y 26.14.0, generar el cliente en una carpeta temporal y confirmar la identidad de cada sesión. La aplicación lee el valor 1 y el migrador ve 1 y 2.
 - **Pruebas** Consultar por Prisma en cada proceso, comprobar el usuario efectivo y comparar todos los identificadores ordenados.
 - **Riesgos** Compatibilidad de Node.js 26 con Prisma 7 y variación de dependencias transitivas en el ensayo. La incorporación a la aplicación requerirá el lockfile de pnpm.
-- **Estado** Ensayo de compatibilidad. Verificar los resultados de la matriz en el PR.
+- **Estado** Integrado en [PR #9](https://github.com/z3nixcr/sicolonet/pull/9). Pasaron ambas versiones de Node.js.
 - **Commit sugerido** `test(db): verify Prisma access with both PostgreSQL roles`.
+
+## M00-007 · Integrar Prisma ORM con PostgreSQL
+
+- **Módulo y prioridad** M00 · P0.
+- **Épica / feature / historia** E00 / Persistencia / Como desarrollador quiero instalar y generar Prisma de forma reproducible y comprobar los permisos de cada cuenta antes de trabajar con datos institucionales.
+- **Dependencias** M00-005, M00-006 y ADR 002.
+- **Descripción y áreas** Integrar el esquema en `prisma/`, configurar la CLI y el cliente de servidor en `src/lib/db/`, separar credenciales y adaptar `scripts/postgres/`, CI y la guía de desarrollo.
+- **Aceptación** Instalación congelada, generación sin conexión, cliente reutilizable, roles separados, rechazo de URL inválidas y conservación de las pruebas de permisos y persistencia. Sin migraciones de negocio.
+- **Pruebas** `pnpm run test:db`, tipos, lint, compilación y PostgreSQL desechable en Node.js 24.22.3 y 26.14.0.
+- **Riesgos** Exposición de credenciales de administración y divergencia entre las dependencias de desarrollo y CI. Usar archivos separados y el mismo lockfile.
+- **Estado** Validado en Windows y en CI sobre `323ea87`. [PR #10](https://github.com/z3nixcr/sicolonet/pull/10) pendiente de revisión e integración.
+- **Commit sugerido** `feat(db): configure Prisma ORM for PostgreSQL`.
+
+## M00-008 · Evaluar la actualización de ESLint
+
+- **Módulo y prioridad** M00 · P1.
+- **Épica / feature / historia** E00 / Calidad / Como desarrollador quiero conservar las reglas del proyecto con una versión mantenida de ESLint.
+- **Dependencias** M00-007 y revisión de compatibilidad con Next.js, TypeScript y los plugins instalados.
+- **Descripción y áreas** Evaluar y, si resulta compatible, actualizar el manifiesto, el lockfile y la configuración de ESLint.
+- **Aceptación** Resolver la instalación sin forzar dependencias y conservar la cobertura de las reglas activas.
+- **Pruebas** Instalación congelada, lint, tipos y compilación.
+- **Riesgos** Cambios de reglas o incompatibilidades de plugins.
+- **Estado** Propuesta independiente, pendiente de autorización.
+- **Commit sugerido** `chore(lint): update ESLint tooling`.
 
 ## M01-001 · Resolver la membresía activa para un centro seleccionado
 
