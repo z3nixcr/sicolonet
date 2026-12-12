@@ -125,8 +125,25 @@ El trabajo `Typecheck` conserva Node.js 26.14.0 y la instalación con lockfile c
 
 ## M00-010 · Base auxiliar de Prisma
 
-**Fase 1 · E00 / Persistencia · 13 de diciembre de 2026.** Rama propuesta `feat/M00-010-prisma-shadow`, base `main@8b1ebd4`. Se reserva `sicolonet_shadow` en la misma instancia local. Su propietario es `sicolonet_migrator` sin `CREATEDB`. La aplicación sigue limitada a la URL principal y se comprueba que no pueda conectar a la auxiliar. La activación requiere el nombre exacto en la misma fuente que la URL del migrador. El [README](../README.md) explica el alta opcional y cómo desactivarla.
+**Fase 1 · E00 / Persistencia · 13 de diciembre de 2026.** Rama `feat/M00-010-prisma-shadow`, base `main@8b1ebd4`. Se reserva `sicolonet_shadow` en la misma instancia local. Su propietario es `sicolonet_migrator` sin `CREATEDB`. La aplicación sigue limitada a la URL principal y se comprueba que no pueda conectar a la auxiliar. La activación requiere el nombre exacto en la misma fuente que la URL del migrador. El [README](../README.md) explica el alta opcional y cómo desactivarla.
 
-**Verificación prevista.** La matriz de PostgreSQL debe rechazar el alta duplicada y el acceso de la aplicación, repetir dos veces `prisma migrate diff` sobre una migración temporal y comprobar los registros originales con ambos roles. Las pruebas de configuración cubren también la generación sin credenciales. Se mantienen el esquema y el historial de la aplicación sin cambios. Pendientes la ejecución en CI y la comprobación local del promotor.
+**Integración.** La [PR #13](https://github.com/z3nixcr/sicolonet/pull/13) se integró en `9915b6c`. Sobre `a64e647` pasaron [tipos, lint y compilación](https://github.com/z3nixcr/sicolonet/actions/runs/49004479189) y [PostgreSQL](https://github.com/z3nixcr/sicolonet/actions/runs/49004479198). En Node.js 24.22.3 y 26.14.0 pasaron las 17 pruebas de configuración, el rechazo del alta duplicada y la denegación de acceso de la aplicación. En cada versión, las dos comparaciones del historial ficticio con Prisma terminaron sin diferencias. Después se verificaron los registros de la base principal con ambos roles.
+
+**Verificación local aportada por el promotor.** Windows, Node.js 26.14.0, pnpm 12.25.1 y PostgreSQL 17.12. El alta creó la base auxiliar. El migrador se conectó y PostgreSQL rechazó al rol de aplicación por falta de `CONNECT`. Los atributos `SUPERUSER`, `CREATEDB`, `CREATEROLE` y `BYPASSRLS` estaban desactivados en ambas cuentas. Pasaron la instalación con lockfile congelado, `test:db` (17/17), tipos, lint y compilación.
+
+**Activación local.** Al cargar `prisma.config.ts` con `node --import tsx`, el promotor verificó las dos URL efectivas. La principal apunta a `sicolonet` y la auxiliar a `sicolonet_shadow`. Ambas conexiones de la CLI usan `sicolonet_migrator` en el mismo host y puerto. Las cinco comprobaciones pasaron con código de salida `0`. La comparación del historial sintético se limitó a CI.
+
+## Cierre técnico de M00 · Alcance de desarrollo
+
+Las tareas M00-001 a M00-010 dejan verificados el arranque, la instalación reproducible, los controles de PR, la persistencia local, la separación de roles y la configuración de Prisma. El cierre cubre el entorno de desarrollo.
+
+| Seguimiento | Cuándo retomarlo |
+|---|---|
+| Actualizar ESLint 9.39.5, fuera de soporte | Cuando la configuración admita una versión mantenida sin forzar dependencias. Ver M00-008. |
+| Automatizar las copias de seguridad y ensayar la restauración | Antes del piloto con datos reales. La recuperación de contraseñas y la persistencia del volumen cubren escenarios distintos. |
+| Evaluar fuentes locales | Al consolidar la interfaz, para reducir la dependencia de la red durante la compilación. |
+| Preparar staging y producción | Antes del primer despliegue en cada entorno. |
+
+La prueba de aislamiento entre centros con conexiones reutilizadas corresponde a M01-002 según el [ADR 002](adr/002-aislamiento-institucional.md). El inicio de M01 requiere autorización del promotor.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.
