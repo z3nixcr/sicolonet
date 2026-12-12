@@ -50,7 +50,20 @@ expect_denied 'SET ROLE sicolonet_migrator'
 expect_denied 'INSERT INTO public.role_probe VALUES (3)'
 
 if [[ -n ${1:-} ]]; then
+  (
+    unset PGUSER PGPASSWORD POSTGRES_PASSWORD
+
+    DATABASE_URL="postgresql://sicolonet_app:$app_password@$PGHOST:$PGPORT/$PGDATABASE" \
+      pnpm run db:check
+
+    MIGRATION_DATABASE_URL="postgresql://sicolonet_migrator:$migration_password@$PGHOST:$PGPORT/$PGDATABASE" \
+      pnpm run db:check:migrator
+  )
+
   cd "$1"
+
   node --import tsx check.mjs
-  PGUSER=sicolonet_migrator PGPASSWORD="$migration_password" node --import tsx check.mjs
+
+  PGUSER=sicolonet_migrator PGPASSWORD="$migration_password" \
+    node --import tsx check.mjs
 fi

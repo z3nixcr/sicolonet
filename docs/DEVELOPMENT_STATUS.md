@@ -97,6 +97,14 @@ El [PR #8](https://github.com/z3nixcr/sicolonet/pull/8) se integró en `0fe48d2`
 
 Base `main@0fe48d2`. El ensayo genera Prisma Client 7.10.1 en el espacio temporal del runner y utiliza las credenciales efímeras del test de roles. Las consultas sobre `role_probe` comprueban identidad y visibilidad con un proceso por cuenta. El ensayo cubre una política de lectura fija. El aislamiento entre centros en conexiones reutilizadas corresponde a M01-002.
 
-La [matriz publicada de Prisma 7](https://www.prisma.io/docs/orm/v7/reference/system-requirements) incluye Node.js 24. La ejecución con 26.14.0 contrasta el entorno local del promotor. Al preparar el cambio el entorno de ejecución estaba fuera de línea. Comprobar la generación, las consultas reales y los permisos en GitHub Actions.
+La [matriz publicada de Prisma 7](https://www.prisma.io/docs/orm/v7/reference/system-requirements) incluye Node.js 24. La ejecución con 26.14.0 contrasta el entorno local del promotor. Se integró el [PR #9](https://github.com/z3nixcr/sicolonet/pull/9) en `6e9019f`. Pasaron [PostgreSQL](https://github.com/z3nixcr/sicolonet/actions/runs/48951626615) y [TypeScript](https://github.com/z3nixcr/sicolonet/actions/runs/48951626617).
+
+## M00-007 · Integración de Prisma ORM
+
+**Fase 1 · E00 / Persistencia · 12 de diciembre de 2026.** Rama `feat/M00-007-prisma-setup`, base `main@6e9019f`. Implementación [`323ea87`](https://github.com/z3nixcr/sicolonet/commit/323ea87b922145dcc9d8cf76ef172a931225d4a3) en la [PR #10](https://github.com/z3nixcr/sicolonet/pull/10). Prisma 7.10.1 genera el cliente en `src/generated/prisma/`. Docker, la aplicación y la CLI usan archivos locales separados. Se mantienen los roles de M00-005 y las pruebas de visibilidad de M00-006. El esquema inicial carece de modelos escolares.
+
+**Resultados locales aportados por el promotor.** Windows x64, Node.js 26.14.0, pnpm 12.25.1 y PostgreSQL 17.12. Pasaron `pnpm install --frozen-lockfile`, `pnpm run test:db`, `pnpm run typecheck`, `pnpm run lint` y `pnpm run build`. Las 12 pruebas de configuración finalizaron sin fallos ni omisiones. La aplicación reutilizó el cliente y carecía de `CREATE` en `public`. El migrador superó la prueba de identidad y privilegios. Tras actualizar tsx a 4.23.15 y esbuild a 0.28.2, la comprobación dejó de mostrar DEP0205.
+
+**Revisión.** Se restauraron checkout y setup-node y se eliminó una generación redundante del cliente temporal. La matriz de PostgreSQL usa el lockfile de la aplicación y credenciales efímeras. En `323ea87` pasaron [PostgreSQL con Node.js 24.22.3 y 26.14.0](https://github.com/z3nixcr/sicolonet/actions/runs/48972414904) y [TypeScript](https://github.com/z3nixcr/sicolonet/actions/runs/48972414908). Quedan pendientes la revisión y la integración por el promotor. La política de lectura fija no acredita aislamiento entre centros en conexiones reutilizadas. Esa prueba corresponde a M01-002 según el [ADR 002](adr/002-aislamiento-institucional.md).
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

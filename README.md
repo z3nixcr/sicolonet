@@ -1,6 +1,6 @@
 # SicoloNet
 
-Plataforma de gestión escolar para múltiples instituciones. La aplicación actual muestra la portada inicial de Next.js. Esta versión arranca sin base de datos, archivo `.env` ni credenciales.
+Plataforma de gestión escolar para múltiples instituciones. La aplicación actual muestra la portada inicial de Next.js. La portada se puede abrir sin una base activa ni credenciales.
 
 ## Arranque local
 
@@ -27,7 +27,7 @@ node --version
 corepack pnpm run typecheck
 ```
 
-La primera línea muestra qué Node.js utiliza esa terminal. GitHub Actions utiliza Node.js `26.14.0` y ejecuta el mismo script en cada pull request. El script genera los tipos de rutas de Next.js y comprueba el proyecto con TypeScript.
+La primera línea muestra qué Node.js utiliza esa terminal. GitHub Actions utiliza Node.js `26.14.0` y ejecuta el mismo script en cada pull request. El script genera Prisma Client y los tipos de rutas de Next.js y comprueba el proyecto con TypeScript.
 
 En VS Code, abre un archivo `.ts` o `.tsx`. En la paleta de comandos, elige **TypeScript: Select TypeScript Version** → **Use Workspace Version** para obtener diagnósticos con la versión instalada en el proyecto. En otros IDE, selecciona `node_modules/typescript` si el editor permite elegir el paquete TypeScript.
 
@@ -47,50 +47,62 @@ El último comando sirve la compilación local. Abre la dirección que aparece e
 
 Para trabajar con la base de datos, inicia Docker Desktop con contenedores Linux en Windows o un motor Docker con Compose v2 en Linux. Abre la raíz del repositorio en VS Code o en tu IDE y comprueba en la terminal integrada que `docker compose version` responde.
 
-En PowerShell, crea la configuración local si aún no existe.
+### Separar las credenciales
+
+Si ya tenías una base local, conserva el volumen y las cuentas. Pasa `POSTGRES_PASSWORD` y `POSTGRES_PORT` de `.env` a `.env.docker`. Si son las únicas claves y aún no existe el destino, puedes renombrar el archivo. En caso contrario, mueve solo esas claves. Reinicia los procesos de desarrollo que hayan cargado la configuración anterior.
+
+| Archivo local | Uso |
+|---|---|
+| `.env.docker` | Docker Compose usa `POSTGRES_PASSWORD` para el administrador y `POSTGRES_PORT` para el puerto local. |
+| `.env.local` | Next.js y `db:check` usan `DATABASE_URL` con `sicolonet_app`. |
+| `.env.migrate` | Prisma CLI usa `MIGRATION_DATABASE_URL` con `sicolonet_migrator`. |
+
+Git ignora estos tres archivos. Conserva solo ejemplos en `.env.example`. Evita exportar contraseñas de administración o migraciones a la terminal desde la que arrancas Next.js.
+
+Para una instalación nueva, crea la configuración de Docker en PowerShell si aún no existe.
 
 ```powershell
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
+if (!(Test-Path .env.docker)) { Copy-Item .env.example .env.docker }
 ```
 
-En Bash o Zsh puedes usar `test -e .env || cp .env.example .env`. Edita `.env` y asigna a `POSTGRES_PASSWORD` una contraseña exclusiva de desarrollo. Si ya tenías ese archivo, añade las claves de la plantilla que falten. Puedes generar una contraseña hexadecimal en tu terminal con `node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))"`. Git ignora el archivo `.env`.
+En Bash o Zsh puedes usar `test -e .env.docker || cp .env.example .env.docker`. Edita `.env.docker` y asigna a `POSTGRES_PASSWORD` una contraseña exclusiva de desarrollo. Si ya tenías ese archivo, añade las claves de la plantilla que falten. Puedes generar una contraseña hexadecimal en tu terminal con `node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))"`. Git ignora el archivo `.env.docker`.
 
-En `.env`, Docker Compose interpreta literalmente los valores entre comillas simples, incluso si contienen `$`. Para incluir una comilla simple en la contraseña, escribe `\'`. Por ejemplo, `POSTGRES_PASSWORD='a$b\'c'` representa la contraseña `a$b'c`.
+En `.env.docker`, Docker Compose interpreta literalmente los valores entre comillas simples, incluso si contienen `$`. Para incluir una comilla simple en la contraseña, escribe `\'`. Por ejemplo, `POSTGRES_PASSWORD='a$b\'c'` representa la contraseña `a$b'c`.
 
 ```sh
-docker compose config --quiet
-docker compose up -d --wait db
-docker compose ps
-docker compose exec db psql -h db -U postgres -d sicolonet -W -c "SELECT current_database(), current_user;"
+docker compose --env-file .env.docker config --quiet
+docker compose --env-file .env.docker up -d --wait db
+docker compose --env-file .env.docker ps
+docker compose --env-file .env.docker exec db psql -h db -U postgres -d sicolonet -W -c "SELECT current_database(), current_user;"
 ```
 
-El estado `healthy` indica que PostgreSQL acepta conexiones. Para comprobar la contraseña, la consulta usa `-h db`, ya que la imagen permite conexiones locales dentro del contenedor sin verificarla. Introduce el valor de `POSTGRES_PASSWORD` cuando `psql` lo solicite. La consulta debe devolver `sicolonet` y `postgres`. Para conectar el cliente de base de datos de tu IDE, usa esos mismos valores, el host `127.0.0.1` y el puerto `5432`. Si ese puerto está ocupado, cambia `POSTGRES_PORT` en `.env`, repite `docker compose up -d --wait db` y usa el nuevo puerto en el IDE. El usuario `postgres` administra esta instancia local. `POSTGRES_PASSWORD` solo se aplica al inicializar un volumen vacío. Editar `.env` después no cambia la contraseña en PostgreSQL.
+El estado `healthy` indica que PostgreSQL acepta conexiones. Para comprobar la contraseña, la consulta usa `-h db`, ya que la imagen permite conexiones locales dentro del contenedor sin verificarla. Introduce el valor de `POSTGRES_PASSWORD` cuando `psql` lo solicite. La consulta debe devolver `sicolonet` y `postgres`. Para conectar el cliente de base de datos de tu IDE, usa esos mismos valores, el host `127.0.0.1` y el puerto `5432`. Si ese puerto está ocupado, cambia `POSTGRES_PORT` en `.env.docker`, repite `docker compose --env-file .env.docker up -d --wait db` y usa el nuevo puerto en el IDE. El usuario `postgres` administra esta instancia local. `POSTGRES_PASSWORD` solo se aplica al inicializar un volumen vacío. Editar `.env.docker` después no cambia la contraseña en PostgreSQL.
 
 ### Cambiar o recuperar la contraseña local
 
-Si se interrumpió el cambio y conoces la contraseña activa, actualiza `.env` y la credencial guardada en el IDE. Si la perdiste o quieres cambiarla, sigue estos pasos en tu instancia de desarrollo. Conserva el volumen y evita `docker compose down --volumes`.
+Si se interrumpió el cambio y conoces la contraseña activa, actualiza `.env.docker` y la credencial guardada en el IDE. Si la perdiste o quieres cambiarla, sigue estos pasos en tu instancia de desarrollo. Conserva el volumen y evita `docker compose --env-file .env.docker down --volumes`.
 
-1. Con `db` en marcha y `POSTGRES_PASSWORD` definido en `.env`, abre una sesión por el socket local del contenedor.
+1. Con `db` en marcha y `POSTGRES_PASSWORD` definido en `.env.docker`, abre una sesión por el socket local del contenedor.
 
    ```sh
-   docker compose exec --user postgres db psql -X -w -h /var/run/postgresql -U postgres -d sicolonet
+   docker compose --env-file .env.docker exec --user postgres db psql -X -w -h /var/run/postgresql -U postgres -d sicolonet
    ```
 
 2. En `psql`, ejecuta `\password postgres`, introduce dos veces la nueva contraseña y sal con `\q`. Si la configuración del volumen impide el acceso por el socket, solicita el cambio a un administrador con acceso vigente.
-3. Actualiza `POSTGRES_PASSWORD` en `.env` y la contraseña guardada en el IDE. Repite la consulta con `-h db` y abre una conexión nueva desde el IDE por el puerto publicado.
+3. Actualiza `POSTGRES_PASSWORD` en `.env.docker` y la contraseña guardada en el IDE. Repite la consulta con `-h db` y abre una conexión nueva desde el IDE por el puerto publicado.
 
 ### Comprobar que se conservan los datos
 
 En tu base de desarrollo, ejecuta los cuatro comandos desde la misma carpeta. El primero escribe un dato de prueba. El segundo retira el contenedor y conserva su volumen. Al volver a levantar el servicio, la consulta debe devolver `17`.
 
 ```sh
-docker compose exec db psql -h 127.0.0.1 -U postgres -d sicolonet -W -v ON_ERROR_STOP=1 -c "CREATE TABLE IF NOT EXISTS m00_003_probe (id integer PRIMARY KEY); INSERT INTO m00_003_probe VALUES (17) ON CONFLICT DO NOTHING;"
-docker compose down
-docker compose up -d --wait db
-docker compose exec db psql -h 127.0.0.1 -U postgres -d sicolonet -W -c "SELECT id FROM m00_003_probe WHERE id = 17;"
+docker compose --env-file .env.docker exec db psql -h 127.0.0.1 -U postgres -d sicolonet -W -v ON_ERROR_STOP=1 -c "CREATE TABLE IF NOT EXISTS m00_003_probe (id integer PRIMARY KEY); INSERT INTO m00_003_probe VALUES (17) ON CONFLICT DO NOTHING;"
+docker compose --env-file .env.docker down
+docker compose --env-file .env.docker up -d --wait db
+docker compose --env-file .env.docker exec db psql -h 127.0.0.1 -U postgres -d sicolonet -W -c "SELECT id FROM m00_003_probe WHERE id = 17;"
 ```
 
-Al terminar, `docker compose down` conserva tus datos para la siguiente sesión. La opción `--volumes` eliminaría el volumen del proyecto.
+Al terminar, `docker compose --env-file .env.docker down` conserva tus datos para la siguiente sesión. La opción `--volumes` eliminaría el volumen del proyecto.
 
 ### Crear las cuentas locales de aplicación y migraciones
 
@@ -105,8 +117,8 @@ Ejecuta el alta una sola vez en el contenedor de desarrollo de SicoloNet. Funcio
 Desde la raíz del proyecto, con `db` en marcha, ejecuta cada línea por separado en PowerShell o Bash. Si falla la copia, detente.
 
 ```sh
-docker compose cp scripts/postgres/local-roles.sql db:/tmp/local-roles.sql
-docker compose exec db psql -X -h db -U postgres -d sicolonet -W -f /tmp/local-roles.sql
+docker compose --env-file .env.docker cp scripts/postgres/local-roles.sql db:/tmp/local-roles.sql
+docker compose --env-file .env.docker exec db psql -X -h db -U postgres -d sicolonet -W -f /tmp/local-roles.sql
 ```
 
 Introduce primero la contraseña de `postgres`. Después elige y confirma una contraseña distinta para cada cuenta, primero `sicolonet_app` y luego `sicolonet_migrator`. Guárdalas en tu gestor de contraseñas. `POSTGRES_PASSWORD` corresponde exclusivamente a `postgres`.
@@ -118,11 +130,48 @@ El alta también se cancela si `sicolonet_app` recibe permisos de creación en l
 Comprueba cada contraseña con una conexión nueva. La última columna debe indicar `f` para la aplicación y `t` para migraciones.
 
 ```sh
-docker compose exec db psql -X -h db -U sicolonet_app -d sicolonet -W -c "SELECT current_user, has_schema_privilege('public', 'CREATE');"
-docker compose exec db psql -X -h db -U sicolonet_migrator -d sicolonet -W -c "SELECT current_user, has_schema_privilege('public', 'CREATE');"
+docker compose --env-file .env.docker exec db psql -X -h db -U sicolonet_app -d sicolonet -W -c "SELECT current_user, has_schema_privilege('public', 'CREATE');"
+docker compose --env-file .env.docker exec db psql -X -h db -U sicolonet_migrator -d sicolonet -W -c "SELECT current_user, has_schema_privilege('public', 'CREATE');"
 ```
 
-Para guardar estas conexiones en VS Code, utiliza `127.0.0.1`, el puerto publicado y las credenciales de cada rol. Ambos conservan los permisos comunes de `PUBLIC`, incluido el de crear tablas temporales en la configuración predeterminada. La integración con Prisma y las políticas por institución se abordarán en tareas posteriores.
+Para guardar estas conexiones en VS Code, utiliza `127.0.0.1`, el puerto publicado y las credenciales de cada rol. Ambos conservan los permisos comunes de `PUBLIC`, incluido el de crear tablas temporales en la configuración predeterminada.
+
+## Prisma 7.10.1
+
+### Generar y validar sin PostgreSQL
+
+Desde la raíz, después de instalar las dependencias, ejecuta en PowerShell o Bash los mismos comandos que usarías en la terminal integrada de VS Code.
+
+```sh
+corepack pnpm run db:validate
+corepack pnpm run db:generate
+corepack pnpm run test:db:config
+```
+
+Los scripts `dev`, `typecheck` y `build` también generan el cliente. Si modificas `prisma/schema.prisma` con el servidor abierto, vuelve a ejecutar `db:generate`. El directorio `src/generated/prisma/` se regenera localmente y queda fuera de Git. Las 12 pruebas de configuración usan URL ficticias.
+
+### Comprobar la base local
+
+1. Crea las cuentas una sola vez siguiendo el apartado anterior. Si ya existen, conserva sus contraseñas.
+2. En la raíz, copia de `.env.example` la línea `DATABASE_URL` a `.env.local` y la línea `MIGRATION_DATABASE_URL` a `.env.migrate`. Descomenta cada línea y sustituye los marcadores por las contraseñas de sus respectivos roles.
+3. Usa el esquema `postgresql://`, el host `127.0.0.1` o `localhost`, el puerto publicado y la base `sicolonet`, sin parámetros. Si cambias `POSTGRES_PORT`, ajusta ambas URL. Codifica los caracteres reservados de cada contraseña una sola vez. Por ejemplo, escribe `%40` para `@`, `%24` para `$`, `%23` para `#` y `%25` para `%`.
+4. Comprueba los roles sin aplicar migraciones.
+
+```sh
+docker compose --env-file .env.docker up -d --wait db
+corepack pnpm run test:db
+```
+
+`test:db` valida el esquema, genera el cliente, ejecuta las pruebas de configuración y comprueba ambas conexiones. Para diagnosticar un fallo después de generar el cliente puedes probar cada cuenta por separado.
+
+| Comando | Resultado esperado |
+|---|---|
+| `pnpm run db:check` | La aplicación reutiliza la instancia del cliente y se conecta como `sicolonet_app` sin `CREATE` en `public`. |
+| `pnpm run db:check:migrator` | La CLI se conecta como `sicolonet_migrator` con `CREATE` en `public` y sin los atributos administrativos comprobados en `scripts/postgres/check-migrator.sql`. |
+
+Si falla una conexión, revisa el rol, el puerto y las variables de la terminal, que tienen prioridad sobre los archivos. Evita compartir URL con contraseñas.
+
+Usa `scripts/postgres/test-local-roles.sh` exclusivamente en la instancia desechable del workflow de PostgreSQL. Allí se crean objetos de prueba y se comprueba la visibilidad por rol con una política de lectura fija. El aislamiento entre centros en conexiones reutilizadas se verificará en M01-002.
 
 ## Documentación
 
