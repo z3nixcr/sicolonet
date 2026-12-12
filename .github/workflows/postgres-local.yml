@@ -3,7 +3,13 @@ name: PostgreSQL local
 on:
   pull_request:
     paths:
-      - 'scripts/postgres/**'
+      - "scripts/postgres/**"
+      - "src/lib/db/**"
+      - "prisma/**"
+      - prisma.config.ts
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - compose.yaml
       - .env.example
       - .github/workflows/postgres-local.yml
@@ -16,26 +22,47 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: ['24.22.3', '26.14.0']
+        node: ["24.22.3", "26.14.0"]
+
     runs-on: ubuntu-latest
+
     env:
       COMPOSE_PROJECT_NAME: sicolonet-smoke
-      POSTGRES_PORT: '55432'
+      POSTGRES_PORT: "55432"
+
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
+
+      - uses: pnpm/action-setup@f53f5227a9e83886ab598c617f3c170fab62f0d3 # v6
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Validar el esquema de Prisma
+        run: pnpm run db:validate
+
+      - name: Generar Prisma Client
+        run: pnpm run db:generate
+
+      - name: Ejecutar pruebas de configuración
+        run: pnpm run test:db:config
+
       - name: Generar el cliente de prueba fuera de la aplicación
         shell: bash
         run: |
           mkdir "$RUNNER_TEMP/prisma-probe"
           cp scripts/postgres/prisma-probe/* "$RUNNER_TEMP/prisma-probe/"
-          cd "$RUNNER_TEMP/prisma-probe"
-          printf '%s\n' '{"private":true,"type":"module"}' > package.json
-          npm install --no-audit --no-fund --save-exact prisma@7.10.1 @prisma/client@7.10.1 @prisma/adapter-pg@7.10.1 pg@8.16.3 tsx@4.20.6
-          ./node_modules/.bin/prisma generate --schema schema.prisma
+
+          printf '%s\n' '{"private":true,"type":"module"}' > "$RUNNER_TEMP/prisma-probe/package.json"
+
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/prisma-probe/node_modules"
+
+          pnpm exec prisma generate --schema "$RUNNER_TEMP/prisma-probe/schema.prisma"
       - name: Comprobar persistencia, recuperación de contraseña y permisos
         shell: bash
         run: |
