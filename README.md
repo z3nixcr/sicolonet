@@ -27,7 +27,7 @@ node --version
 corepack pnpm run typecheck
 ```
 
-La primera línea muestra qué Node.js utiliza esa terminal. GitHub Actions utiliza Node.js `26.14.0` y ejecuta el mismo script en cada pull request. El script genera Prisma Client y los tipos de rutas de Next.js y comprueba el proyecto con TypeScript.
+La primera línea muestra qué Node.js utiliza esa terminal. El script `typecheck` genera Prisma Client y los tipos de rutas de Next.js y comprueba el proyecto con TypeScript.
 
 En VS Code, abre un archivo `.ts` o `.tsx`. En la paleta de comandos, elige **TypeScript: Select TypeScript Version** → **Use Workspace Version** para obtener diagnósticos con la versión instalada en el proyecto. En otros IDE, selecciona `node_modules/typescript` si el editor permite elegir el paquete TypeScript.
 
@@ -39,7 +39,9 @@ corepack pnpm run build
 corepack pnpm run start
 ```
 
-El último comando sirve la compilación local. Abre la dirección que aparece en la terminal y comprueba la portada.
+En cada PR, el trabajo [Typecheck](.github/workflows/typecheck.yml) usa Node.js `26.14.0`, instala las dependencias una vez con `pnpm install --frozen-lockfile` y ejecuta `typecheck`, `lint` y `build` en ese orden. Si falla un paso, el trabajo falla y omite los pasos de verificación restantes. Puedes reproducir la secuencia en la terminal del IDE sin iniciar PostgreSQL ni configurar credenciales de base de datos.
+
+El comando `start` sirve la compilación local. Abre la dirección que aparece en la terminal y comprueba la portada.
 
 **Fuentes de la portada.** El layout carga Geist y Geist Mono mediante `next/font/google`. La primera carga en desarrollo y una compilación limpia pueden necesitar acceso a `fonts.googleapis.com` y `fonts.gstatic.com`. Si la terminal informa de un fallo al descargar una fuente, comprueba la conexión y vuelve a intentar la carga o compilación.
 

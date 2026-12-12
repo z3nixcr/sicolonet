@@ -115,4 +115,12 @@ La [matriz publicada de Prisma 7](https://www.prisma.io/docs/orm/v7/reference/sy
 
 **Deuda técnica y seguimiento.** Se conserva temporalmente ESLint 9.39.5, [fuera de soporte](https://eslint.org/version-support/). La prueba terminó en la resolución de dependencias. Quedan sin comprobar la ejecución de ESLint 10, los tipos y la compilación con esa versión. Cuando cambien los rangos de los plugins o su composición en Next.js, repetir la resolución estricta sin excepciones de compatibilidad. Si pasa, ejecutar `pnpm install --frozen-lockfile`, comparar las reglas activas en TS y TSX, verificar la exclusión del cliente generado de Prisma y ejecutar lint, tipos y compilación con Node.js 24 y 26.
 
+## M00-009 · ESLint y compilación de producción en CI
+
+**Fase 1 · E00 / Calidad · 13 de diciembre de 2026.** Rama `ci/M00-009-lint-build` a partir de `main@8315c57`, que integra la [evaluación de ESLint 10](https://github.com/z3nixcr/sicolonet/pull/11).
+
+El trabajo `Typecheck` conserva Node.js 26.14.0 y la instalación con lockfile congelado. Después de comprobar tipos, ejecuta `pnpm run lint` y `pnpm run build` en pasos separados. Ambos reutilizan las dependencias instaladas. La compilación genera Prisma Client mediante el script del proyecto. Se conserva el workflow independiente de PostgreSQL.
+
+**Verificación.** Se contrastaron los pasos con `package.json` y el workflow anterior. Queda pendiente comprobar la ejecución en la PR, incluida la descarga de fuentes en un entorno limpio y la compilación sin credenciales de base de datos.
+
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.
