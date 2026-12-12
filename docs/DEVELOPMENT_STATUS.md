@@ -1,4 +1,4 @@
-# Estado de desarrollo · 6 de diciembre de 2026
+# Estado de desarrollo · 12 de diciembre de 2026
 
 ## F0-001 · Inventario de la base existente
 
@@ -91,6 +91,12 @@ Base `main@bf2d5f0`, rama `feat/M00-005-postgres-roles`. El alta manual crea dos
 
 En Linux con PostgreSQL 17.12 nativo pasaron las conexiones TCP de ambos roles, la lectura filtrada y las cuatro denegaciones esperadas. Se rechazaron el alta en otra base, las contraseñas vacías, el permiso compartido de creación y el alta repetida. Se conservó una fila anterior al alta. Pasaron actionlint y la validación de sintaxis de Bash.
 
-La preparación local se hizo sin motor Docker. El workflow del PR comprueba los permisos contra el contenedor. La prueba de dos centros con Prisma y conexiones reutilizadas corresponde a M01-002 según el [ADR 002](adr/002-aislamiento-institucional.md).
+El [PR #8](https://github.com/z3nixcr/sicolonet/pull/8) se integró en `0fe48d2`. Pasaron las pruebas de [PostgreSQL](https://github.com/z3nixcr/sicolonet/actions/runs/47631229099) y [TypeScript](https://github.com/z3nixcr/sicolonet/actions/runs/47631229026). El promotor confirmó `COMMIT` y los permisos CREATE esperados en su equipo. La prueba de dos centros con Prisma y conexiones reutilizadas corresponde a M01-002 según el [ADR 002](adr/002-aislamiento-institucional.md).
+
+## M00-006 · Compatibilidad de Prisma con PostgreSQL
+
+Base `main@0fe48d2`. El ensayo genera Prisma Client 7.10.1 en el espacio temporal del runner y utiliza las credenciales efímeras del test de roles. Las consultas sobre `role_probe` comprueban identidad y visibilidad con un proceso por cuenta. El ensayo cubre una política de lectura fija. El aislamiento entre centros en conexiones reutilizadas corresponde a M01-002.
+
+La [matriz publicada de Prisma 7](https://www.prisma.io/docs/orm/v7/reference/system-requirements) incluye Node.js 24. La ejecución con 26.14.0 contrasta el entorno local del promotor. Al preparar el cambio el entorno de ejecución estaba fuera de línea. Comprobar la generación, las consultas reales y los permisos en GitHub Actions.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.
