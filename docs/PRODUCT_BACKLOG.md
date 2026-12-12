@@ -141,8 +141,20 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Aceptación** Una instalación con lockfile congelado, seguida de tipos, lint y compilación en pasos separados. Un error en cualquiera de los pasos marca el trabajo como fallido. Mantener el workflow de PostgreSQL independiente y compilar sin credenciales de base de datos.
 - **Pruebas** Revisar el diff y comprobar en la PR los resultados de `pnpm install --frozen-lockfile`, `pnpm run typecheck`, `pnpm run lint` y `pnpm run build`, incluida la generación de Prisma Client.
 - **Riesgo** La compilación limpia puede fallar si el runner no consigue descargar las fuentes de Google.
-- **Estado** Implementación preparada. Pendiente de ejecución en GitHub Actions y revisión.
+- **Estado** Integrado en `8b1ebd4` mediante la [PR #12](https://github.com/z3nixcr/sicolonet/pull/12). Pasaron tipos, lint y compilación en CI.
 - **Commit sugerido** `ci: automate lint and production build checks`.
+
+## M00-010 · Configurar la base auxiliar de Prisma
+
+- **Módulo y prioridad** M00 · P0.
+- **Épica / feature / historia** E00 / Persistencia / Como desarrollador quiero ensayar migraciones con Prisma en una base auxiliar desechable y mantener separados los datos locales.
+- **Dependencias** M00-005, M00-007 y M00-009.
+- **Descripción y áreas** Alta explícita en `scripts/postgres/`, configuración en `prisma.config.ts` y `src/lib/db/connection.ts`, pruebas, plantilla de entorno y documentación.
+- **Aceptación** Conservar los privilegios globales del migrador, impedir el acceso de la aplicación a la auxiliar, rechazar el alta sobre una base existente y admitir solo el nombre reservado. Mantener la generación sin credenciales.
+- **Pruebas** Validación de configuración, doble comparación de un historial sintético con Prisma en PostgreSQL desechable y comprobación posterior de los datos y permisos de la base principal. Tipos, lint y compilación sin PostgreSQL.
+- **Riesgo** Prisma puede reiniciar la auxiliar. Exigir alta separada y activación explícita. El script debe detenerse ante una colisión de nombre.
+- **Estado** Preparada para revisión. Pendiente de CI y alta local voluntaria.
+- **Commit sugerido** `feat(db): configure a dedicated local Prisma shadow database`.
 
 ## M01-001 · Resolver la membresía activa para un centro seleccionado
 

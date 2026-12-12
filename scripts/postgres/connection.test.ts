@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { localDatabaseUrl } from "../../src/lib/db/connection";
+import {
+  localDatabaseUrl,
+  localMigrationDatasource,
+} from "../../src/lib/db/connection";
 
 const app = "sicolonet_app";
 const migrator = "sicolonet_migrator";
@@ -57,3 +60,43 @@ for (const [name, url, role] of invalid) {
     });
   });
 }
+
+test("allows generation without database credentials", () => {
+  assert.equal(localMigrationDatasource(undefined, undefined), undefined);
+});
+
+test("keeps the migration connection without shadow opt-in", () => {
+  assert.deepEqual(localMigrationDatasource(migratorUrl, undefined), {
+    url: migratorUrl,
+  });
+});
+
+test("changes only the database name for the shadow connection", () => {
+  const url =
+    "postgresql://sicolonet_migrator:p%40ss%23@localhost:55432/sicolonet";
+  assert.deepEqual(localMigrationDatasource(url, "sicolonet_shadow"), {
+    url,
+    shadowDatabaseUrl: url + "_shadow",
+  });
+});
+
+test("rejects any shadow target except the reserved name", () => {
+  for (const name of ["", "sicolonet", "other", "sicolonet_shadow?x=1", appUrl]) {
+    assert.throws(() => localMigrationDatasource(migratorUrl, name), {
+      message: "Invalid local shadow database name.",
+    });
+  }
+});
+
+test("requires a valid local migrator URL before enabling the shadow", () => {
+  for (const url of [
+    undefined,
+    appUrl,
+    migratorUrl + "_shadow",
+    migratorUrl + "?user=postgres",
+  ]) {
+    assert.throws(() => localMigrationDatasource(url, "sicolonet_shadow"), {
+      message: "Invalid PostgreSQL configuration for sicolonet_migrator.",
+    });
+  }
+});

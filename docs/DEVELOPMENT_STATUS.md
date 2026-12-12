@@ -121,6 +121,12 @@ La [matriz publicada de Prisma 7](https://www.prisma.io/docs/orm/v7/reference/sy
 
 El trabajo `Typecheck` conserva Node.js 26.14.0 y la instalación con lockfile congelado. Después de comprobar tipos, ejecuta `pnpm run lint` y `pnpm run build` en pasos separados. Ambos reutilizan las dependencias instaladas. La compilación genera Prisma Client mediante el script del proyecto. Se conserva el workflow independiente de PostgreSQL.
 
-**Verificación.** Se contrastaron los pasos con `package.json` y el workflow anterior. Queda pendiente comprobar la ejecución en la PR, incluida la descarga de fuentes en un entorno limpio y la compilación sin credenciales de base de datos.
+**Verificación.** Se contrastaron los pasos con `package.json` y el workflow anterior. Pasaron la instalación, los tipos, ESLint y la compilación en [GitHub Actions](https://github.com/z3nixcr/sicolonet/actions/runs/49002750279) sobre `7baabbb`. La [PR #12](https://github.com/z3nixcr/sicolonet/pull/12) se integró en `8b1ebd4`.
+
+## M00-010 · Base auxiliar de Prisma
+
+**Fase 1 · E00 / Persistencia · 13 de diciembre de 2026.** Rama propuesta `feat/M00-010-prisma-shadow`, base `main@8b1ebd4`. Se reserva `sicolonet_shadow` en la misma instancia local. Su propietario es `sicolonet_migrator` sin `CREATEDB`. La aplicación sigue limitada a la URL principal y se comprueba que no pueda conectar a la auxiliar. La activación requiere el nombre exacto en la misma fuente que la URL del migrador. El [README](../README.md) explica el alta opcional y cómo desactivarla.
+
+**Verificación prevista.** La matriz de PostgreSQL debe rechazar el alta duplicada y el acceso de la aplicación, repetir dos veces `prisma migrate diff` sobre una migración temporal y comprobar los registros originales con ambos roles. Las pruebas de configuración cubren también la generación sin credenciales. Se mantienen el esquema y el historial de la aplicación sin cambios. Pendientes la ejecución en CI y la comprobación local del promotor.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

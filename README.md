@@ -150,7 +150,7 @@ corepack pnpm run db:generate
 corepack pnpm run test:db:config
 ```
 
-Los scripts `dev`, `typecheck` y `build` también generan el cliente. Si modificas `prisma/schema.prisma` con el servidor abierto, vuelve a ejecutar `db:generate`. El directorio `src/generated/prisma/` se regenera localmente y queda fuera de Git. Las 12 pruebas de configuración usan URL ficticias.
+Los scripts `dev`, `typecheck` y `build` también generan el cliente. Si modificas `prisma/schema.prisma` con el servidor abierto, vuelve a ejecutar `db:generate`. El directorio `src/generated/prisma/` se regenera localmente y queda fuera de Git. Las pruebas de configuración usan URL ficticias.
 
 ### Comprobar la base local
 
@@ -174,6 +174,31 @@ corepack pnpm run test:db
 Si falla una conexión, revisa el rol, el puerto y las variables de la terminal, que tienen prioridad sobre los archivos. Evita compartir URL con contraseñas.
 
 Usa `scripts/postgres/test-local-roles.sh` exclusivamente en la instancia desechable del workflow de PostgreSQL. Allí se crean objetos de prueba y se comprueba la visibilidad por rol con una política de lectura fija. El aislamiento entre centros en conexiones reutilizadas se verificará en M01-002.
+
+### Base auxiliar de Prisma para desarrollo
+
+La base auxiliar solo se necesita para preparar migraciones y comparar un historial de migraciones. Puedes seguir usando la aplicación, `test:db` y `build` sin crearla. [Prisma puede reiniciar su contenido](https://www.prisma.io/docs/orm/v7/prisma-migrate/understanding-prisma-migrate/shadow-database). Reserva `sicolonet_shadow` exclusivamente para ese uso en el PostgreSQL local. Nunca guardes datos de trabajo en ella.
+
+Con las cuentas locales ya creadas, ejecuta una sola vez desde la raíz en PowerShell o Bash. Verifica primero que la instancia sea la de desarrollo. El segundo comando solicita la contraseña de administración.
+
+```sh
+docker compose --env-file .env.docker cp scripts/postgres/local-shadow.sql db:/tmp/local-shadow.sql
+docker compose --env-file .env.docker exec db psql -X -h db -U postgres -d sicolonet -W -f /tmp/local-shadow.sql
+```
+
+El alta crea la base con las conexiones cerradas y asigna la propiedad a `sicolonet_migrator`. Retira los permisos de `PUBLIC` solo en la base nueva y comprueba los permisos antes de abrirla. El migrador sigue sin el privilegio global `CREATEDB`.
+
+**Si hay un error, detente.** El script se detiene si el nombre ya existe. Una interrupción tras crear la base puede dejarla cerrada. Revisa el propietario, los permisos y el origen de esa base con el administrador antes de activarla. Evita reutilizar o borrar una base de origen desconocido.
+
+Tras un alta correcta, verifica la conexión con la contraseña del migrador.
+
+```sh
+docker compose --env-file .env.docker exec db psql -X -h db -U sicolonet_migrator -d sicolonet_shadow -W -c "SELECT current_database(), current_user, has_database_privilege('sicolonet_app', current_database(), 'CONNECT');"
+```
+
+El resultado esperado es `sicolonet_shadow`, `sicolonet_migrator` y `f`. Solo entonces añade `PRISMA_SHADOW_DATABASE=sicolonet_shadow` junto a `MIGRATION_DATABASE_URL` en `.env.migrate`. La URL principal debe seguir apuntando a `sicolonet`. La CLI deriva la conexión auxiliar cambiando únicamente el nombre de la base. Si defines `MIGRATION_DATABASE_URL` en la terminal, define allí también la opción auxiliar, ya que la configuración toma ambas de la misma fuente. Verifica de nuevo el destino si cambias de puerto o de instancia.
+
+Para desactivar la opción, elimina la línea `PRISMA_SHADOW_DATABASE` de la fuente activa. Esto conserva las dos bases. La prueba con historial ficticio se ejecuta únicamente en la instancia desechable de CI.
 
 ## Documentación
 
