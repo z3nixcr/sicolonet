@@ -13,12 +13,29 @@ permissions:
 
 jobs:
   persistence:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['24.22.3', '26.14.0']
     runs-on: ubuntu-latest
     env:
       COMPOSE_PROJECT_NAME: sicolonet-smoke
       POSTGRES_PORT: '55432'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Generar el cliente de prueba fuera de la aplicación
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/prisma-probe"
+          cp scripts/postgres/prisma-probe/* "$RUNNER_TEMP/prisma-probe/"
+          cd "$RUNNER_TEMP/prisma-probe"
+          printf '%s\n' '{"private":true,"type":"module"}' > package.json
+          npm install --no-audit --no-fund --save-exact prisma@7.10.1 @prisma/client@7.10.1 @prisma/adapter-pg@7.10.1 pg@8.16.3 tsx@4.20.6
+          ./node_modules/.bin/prisma generate --schema schema.prisma
       - name: Comprobar persistencia, recuperación de contraseña y permisos
         shell: bash
         run: |
@@ -56,4 +73,4 @@ jobs:
           export PGPASSWORD="$POSTGRES_PASSWORD"
           test "$(psql -XwAt -c 'SELECT id FROM smoke_probe')" = 17
 
-          bash scripts/postgres/test-local-roles.sh
+          bash scripts/postgres/test-local-roles.sh "$RUNNER_TEMP/prisma-probe"

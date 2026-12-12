@@ -93,8 +93,20 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Áreas** `scripts/postgres/`, workflow de PostgreSQL, README y seguimiento.
 - **Aceptación y pruebas** El migrador crea una tabla. La aplicación lee solo la fila permitida y recibe denegación al crear tablas en `public`, desactivar RLS, asumir el rol del migrador o insertar sin permiso. Un alta fallida conserva el estado anterior.
 - **Riesgos** Nombres de rol ya ocupados o privilegios compartidos excesivos en volúmenes personalizados.
-- **Estado de preparación** Validado en PostgreSQL nativo. Evidencia y alcance en [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+- **Estado de preparación** Integrado en [PR #8](https://github.com/z3nixcr/sicolonet/pull/8). El promotor confirmó el alta local y los permisos de ambos roles.
 - **Commit sugerido** `feat(db): separate local application and migration roles`.
+
+## M00-006 · Probar Prisma con las cuentas de desarrollo
+
+- **Módulo y prioridad** M00 · P0.
+- **Épica / feature / historia** E00 / Persistencia / Como desarrollador quiero verificar que Prisma utiliza la cuenta prevista y respeta las filas que PostgreSQL le permite consultar.
+- **Dependencias** M00-005 y ADR 002. Reutiliza la tabla desechable del workflow de PostgreSQL.
+- **Áreas** `scripts/postgres/`, workflow de PostgreSQL y seguimiento.
+- **Aceptación** En Node.js 24.22.3 y 26.14.0, generar el cliente en una carpeta temporal y confirmar la identidad de cada sesión. La aplicación lee el valor 1 y el migrador ve 1 y 2.
+- **Pruebas** Consultar por Prisma en cada proceso, comprobar el usuario efectivo y comparar todos los identificadores ordenados.
+- **Riesgos** Compatibilidad de Node.js 26 con Prisma 7 y variación de dependencias transitivas en el ensayo. La incorporación a la aplicación requerirá el lockfile de pnpm.
+- **Estado** Ensayo de compatibilidad. Verificar los resultados de la matriz en el PR.
+- **Commit sugerido** `test(db): verify Prisma access with both PostgreSQL roles`.
 
 ## M01-001 · Resolver la membresía activa para un centro seleccionado
 

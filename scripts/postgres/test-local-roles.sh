@@ -48,3 +48,9 @@ expect_denied 'CREATE TABLE public.forbidden_probe (id integer)'
 expect_denied 'ALTER TABLE public.role_probe DISABLE ROW LEVEL SECURITY'
 expect_denied 'SET ROLE sicolonet_migrator'
 expect_denied 'INSERT INTO public.role_probe VALUES (3)'
+
+if [[ -n ${1:-} ]]; then
+  cd "$1"
+  node --import tsx check.mjs
+  PGUSER=sicolonet_migrator PGPASSWORD="$migration_password" node --import tsx check.mjs
+fi
