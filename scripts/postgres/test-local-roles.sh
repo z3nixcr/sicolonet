@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 # Solo para la instancia desechable del workflow.
 set -euo pipefail
+if [[ -n ${1:-} ]]; then
+  # Exercise the shadow only in the disposable PostgreSQL workflow.
+  [[ ${GITHUB_ACTIONS:-} == true && ${COMPOSE_PROJECT_NAME:-} == sicolonet-smoke ]]
+  [[ $PGHOST == 127.0.0.1 && $PGDATABASE == sicolonet && $PGPORT == 55432 ]]
+fi
+
 app_password=$(openssl rand -hex 32)
 migration_password=$(openssl rand -hex 32)
 provision_roles() {
@@ -29,6 +35,15 @@ CREATE POLICY visible ON public.role_probe FOR SELECT TO sicolonet_app USING (id
 GRANT SELECT ON public.role_probe TO sicolonet_app;
 SQL
 
+if [[ -n ${1:-} ]]; then
+  psql -Xw -f scripts/postgres/local-shadow.sql
+  if result=$(psql -Xw -v VERBOSITY=sqlstate -f scripts/postgres/local-shadow.sql 2>&1); then
+    echo "Se aceptó una base auxiliar preexistente." >&2
+    exit 1
+  fi
+  grep -qw 42P04 <<< "$result"
+fi
+
 export PGPASSWORD="$app_password" PGUSER=sicolonet_app
 test "$(psql -XwAt -c 'SELECT id FROM public.role_probe')" = 1
 test "$(psql -XwAt -c "SELECT count(*) FROM pg_roles
@@ -50,14 +65,40 @@ expect_denied 'SET ROLE sicolonet_migrator'
 expect_denied 'INSERT INTO public.role_probe VALUES (3)'
 
 if [[ -n ${1:-} ]]; then
+  test "$(psql -XwAt -c "SELECT has_database_privilege(current_user, 'sicolonet_shadow', 'CONNECT')")" = f
+  if result=$(psql -Xw -d sicolonet_shadow -c 'SELECT 1' 2>&1); then
+    echo "La aplicación consiguió acceder a la base auxiliar." >&2
+    exit 1
+  fi
+  grep -Fq 'permission denied for database' <<< "$result"
   (
     unset PGUSER PGPASSWORD POSTGRES_PASSWORD
 
     DATABASE_URL="postgresql://sicolonet_app:$app_password@$PGHOST:$PGPORT/$PGDATABASE" \
       pnpm run db:check
 
-    MIGRATION_DATABASE_URL="postgresql://sicolonet_migrator:$migration_password@$PGHOST:$PGPORT/$PGDATABASE" \
-      pnpm run db:check:migrator
+    export MIGRATION_DATABASE_URL="postgresql://sicolonet_migrator:$migration_password@$PGHOST:$PGPORT/$PGDATABASE"
+    pnpm run db:check:migrator
+
+    # Replay a disposable migration twice and compare with the existing probe.
+    export PRISMA_SHADOW_DATABASE=sicolonet_shadow
+    mkdir -p "$1/migrations/0001_probe"
+    printf '%s\n' 'provider = "postgresql"' > "$1/migrations/migration_lock.toml"
+    cat > "$1/migrations/0001_probe/migration.sql" <<'SQL'
+DO $check$
+BEGIN
+  IF current_database() <> 'sicolonet_shadow' OR current_user <> 'sicolonet_migrator' THEN
+    RAISE EXCEPTION 'Destino o cuenta inesperados para la prueba';
+  END IF;
+END;
+$check$;
+CREATE TABLE public.role_probe (id integer PRIMARY KEY);
+SQL
+    for attempt in 1 2; do
+      echo "Verificación de la base auxiliar $attempt/2"
+      pnpm exec prisma migrate diff \
+        --from-migrations "$1/migrations" --to-schema "$1/schema.prisma" --exit-code
+    done
   )
 
   cd "$1"

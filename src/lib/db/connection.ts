@@ -30,3 +30,25 @@ export function localDatabaseUrl(
 
   return url.href;
 }
+
+export function localMigrationDatasource(
+  value: string | undefined,
+  shadowName: string | undefined,
+) {
+  if (!value && shadowName === undefined) {
+    return undefined;
+  }
+
+  const url = localDatabaseUrl(value, "sicolonet_migrator");
+  if (shadowName === undefined) {
+    return { url };
+  }
+
+  if (shadowName !== "sicolonet_shadow") {
+    throw new Error("Invalid local shadow database name.");
+  }
+
+  const shadow = new URL(url);
+  shadow.pathname = "/sicolonet_shadow";
+  return { url, shadowDatabaseUrl: shadow.href };
+}

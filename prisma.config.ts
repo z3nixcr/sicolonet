@@ -2,26 +2,20 @@ import { existsSync, readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 import { defineConfig } from "prisma/config";
 
-import { localDatabaseUrl } from "./src/lib/db/connection";
+import { localMigrationDatasource } from "./src/lib/db/connection";
 
-const migrationUrl =
-  process.env.MIGRATION_DATABASE_URL ??
-  (existsSync(".env.migrate")
+// Keep the URL and the shadow opt-in together when the shell overrides the file.
+const migrationEnv =
+  process.env.MIGRATION_DATABASE_URL === undefined && existsSync(".env.migrate")
     ? parseEnv(readFileSync(".env.migrate", "utf8"))
-        .MIGRATION_DATABASE_URL
-    : undefined);
+    : process.env;
+
+const datasource = localMigrationDatasource(
+  migrationEnv.MIGRATION_DATABASE_URL,
+  migrationEnv.PRISMA_SHADOW_DATABASE,
+);
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
-
-  ...(migrationUrl
-    ? {
-        datasource: {
-          url: localDatabaseUrl(
-            migrationUrl,
-            "sicolonet_migrator",
-          ),
-        },
-      }
-    : {}),
+  ...(datasource ? { datasource } : {}),
 });
