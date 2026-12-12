@@ -117,7 +117,7 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Aceptación** Instalación congelada, generación sin conexión, cliente reutilizable, roles separados, rechazo de URL inválidas y conservación de las pruebas de permisos y persistencia. Sin migraciones de negocio.
 - **Pruebas** `pnpm run test:db`, tipos, lint, compilación y PostgreSQL desechable en Node.js 24.22.3 y 26.14.0.
 - **Riesgos** Exposición de credenciales de administración y divergencia entre las dependencias de desarrollo y CI. Usar archivos separados y el mismo lockfile.
-- **Estado** Validado en Windows y en CI sobre `323ea87`. [PR #10](https://github.com/z3nixcr/sicolonet/pull/10) pendiente de revisión e integración.
+- **Estado** Integrado en `361cecf` mediante la [PR #10](https://github.com/z3nixcr/sicolonet/pull/10). Pasaron PostgreSQL y TypeScript en la revisión final `2ee22de`.
 - **Commit sugerido** `feat(db): configure Prisma ORM for PostgreSQL`.
 
 ## M00-008 · Evaluar la actualización de ESLint
@@ -129,8 +129,8 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Aceptación** Resolver la instalación sin forzar dependencias y conservar la cobertura de las reglas activas.
 - **Pruebas** Instalación congelada, lint, tipos y compilación.
 - **Riesgos** Cambios de reglas o incompatibilidades de plugins.
-- **Estado** Propuesta independiente, pendiente de autorización.
-- **Commit sugerido** `chore(lint): update ESLint tooling`.
+- **Estado** Evaluación concluida. Actualización aplazada por los rangos de ESLint declarados por los plugins de importaciones, accesibilidad y React. Repetir la resolución estricta cuando cambien esos rangos o la configuración de Next.js. Ver [evidencia y criterios de reanudación](DEVELOPMENT_STATUS.md).
+- **Commit de evaluación sugerido** `docs(lint): record ESLint 10 compatibility findings`.
 
 ## M01-001 · Resolver la membresía activa para un centro seleccionado
 
