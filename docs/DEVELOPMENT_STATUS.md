@@ -1,4 +1,4 @@
-# Estado de desarrollo · 12 de diciembre de 2026
+# Estado de desarrollo · 13 de diciembre de 2026
 
 ## F0-001 · Inventario de la base existente
 
@@ -105,6 +105,14 @@ La [matriz publicada de Prisma 7](https://www.prisma.io/docs/orm/v7/reference/sy
 
 **Resultados locales aportados por el promotor.** Windows x64, Node.js 26.14.0, pnpm 12.25.1 y PostgreSQL 17.12. Pasaron `pnpm install --frozen-lockfile`, `pnpm run test:db`, `pnpm run typecheck`, `pnpm run lint` y `pnpm run build`. Las 12 pruebas de configuración finalizaron sin fallos ni omisiones. La aplicación reutilizó el cliente y carecía de `CREATE` en `public`. El migrador superó la prueba de identidad y privilegios. Tras actualizar tsx a 4.23.15 y esbuild a 0.28.2, la comprobación dejó de mostrar DEP0205.
 
-**Revisión.** Se restauraron checkout y setup-node y se eliminó una generación redundante del cliente temporal. La matriz de PostgreSQL usa el lockfile de la aplicación y credenciales efímeras. En `323ea87` pasaron [PostgreSQL con Node.js 24.22.3 y 26.14.0](https://github.com/z3nixcr/sicolonet/actions/runs/48972414904) y [TypeScript](https://github.com/z3nixcr/sicolonet/actions/runs/48972414908). Quedan pendientes la revisión y la integración por el promotor. La política de lectura fija no acredita aislamiento entre centros en conexiones reutilizadas. Esa prueba corresponde a M01-002 según el [ADR 002](adr/002-aislamiento-institucional.md).
+**Revisión.** Se restauraron checkout y setup-node y se eliminó una generación redundante del cliente temporal. La matriz de PostgreSQL usa el lockfile de la aplicación y credenciales efímeras. En `323ea87` pasaron [PostgreSQL con Node.js 24.22.3 y 26.14.0](https://github.com/z3nixcr/sicolonet/actions/runs/48972414904) y [TypeScript](https://github.com/z3nixcr/sicolonet/actions/runs/48972414908). En la revisión final `2ee22de` pasaron [PostgreSQL](https://github.com/z3nixcr/sicolonet/actions/runs/48972677399) y [TypeScript](https://github.com/z3nixcr/sicolonet/actions/runs/48972677401). La PR se integró en `main` mediante [`361cecf`](https://github.com/z3nixcr/sicolonet/commit/361cecfe7caa8dcca59fdac5fb436fdf9d060512). La política de lectura fija no acredita aislamiento entre centros en conexiones reutilizadas. Esa prueba corresponde a M01-002 según el [ADR 002](adr/002-aislamiento-institucional.md).
+
+## M00-008 · Evaluación de ESLint 10
+
+**Fase 1 · E00 / Calidad · 13 de diciembre de 2026.** El promotor verificó en Windows con Node.js 26.14.0 que `main` y `origin/main` apuntaban a `361cecf`. La ejecución previa de `pnpm run lint` con ESLint 9.39.5 terminó sin diagnósticos en `2ee22de`, cuyo contenido coincide con el de la integración.
+
+**Prueba aislada.** Se copiaron `package.json`, `pnpm-lock.yaml` y `pnpm-workspace.yaml` a una carpeta temporal y se activó allí [strictPeerDependencies](https://pnpm.io/settings/peer-dependencies#strictpeerdependencies). El comando `pnpm add --save-dev --save-exact --lockfile-only --ignore-scripts eslint@10.17.0` devolvió `ERR_PNPM_PEER_DEP_ISSUES` y código 1. Los plugins `eslint-plugin-import@2.32.0`, `eslint-plugin-jsx-a11y@6.10.2` y `eslint-plugin-react@7.37.5` excluyen ESLint 10 de sus rangos declarados. pnpm añadió `eslint-scope@9.1.3` y `eslint@10.17.0` a `minimumReleaseAgeExclude` solo en la copia temporal. Git no mostró cambios en archivos rastreados del proyecto.
+
+**Deuda técnica y seguimiento.** Se conserva temporalmente ESLint 9.39.5, [fuera de soporte](https://eslint.org/version-support/). La prueba terminó en la resolución de dependencias. Quedan sin comprobar la ejecución de ESLint 10, los tipos y la compilación con esa versión. Cuando cambien los rangos de los plugins o su composición en Next.js, repetir la resolución estricta sin excepciones de compatibilidad. Si pasa, ejecutar `pnpm install --frozen-lockfile`, comparar las reglas activas en TS y TSX, verificar la exclusión del cliente generado de Prisma y ejecutar lint, tipos y compilación con Node.js 24 y 26.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.
