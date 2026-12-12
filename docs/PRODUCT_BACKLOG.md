@@ -153,7 +153,7 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Aceptación** Conservar los privilegios globales del migrador, impedir el acceso de la aplicación a la auxiliar, rechazar el alta sobre una base existente y admitir solo el nombre reservado. Mantener la generación sin credenciales.
 - **Pruebas** Validación de configuración, doble comparación de un historial sintético con Prisma en PostgreSQL desechable y comprobación posterior de los datos y permisos de la base principal. Tipos, lint y compilación sin PostgreSQL.
 - **Riesgo** Prisma puede reiniciar la auxiliar. Exigir alta separada y activación explícita. El script debe detenerse ante una colisión de nombre.
-- **Estado** Preparada para revisión. Pendiente de CI y alta local voluntaria.
+- **Estado** Integrada mediante la [PR #13](https://github.com/z3nixcr/sicolonet/pull/13) en `9915b6c`. CI superada en ambas versiones de Node.js. Alta, permisos y activación efectiva de la base auxiliar comprobados en Windows. Ver [estado de desarrollo](DEVELOPMENT_STATUS.md).
 - **Commit sugerido** `feat(db): configure a dedicated local Prisma shadow database`.
 
 ## M01-001 · Resolver la membresía activa para un centro seleccionado
