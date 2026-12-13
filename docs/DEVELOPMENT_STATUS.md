@@ -162,6 +162,12 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 | Centro B | Ve sus datos originales. La reversión deliberada deshace su alta y su baja sin afectar a los cambios confirmados de A. |
 | Sin centro o con contexto inválido | No se ven alumnos ni matrículas. Se rechaza el alta. El contexto queda limpio tras confirmar y revertir. |
 
-**Verificación pendiente.** Revisar la matriz de PostgreSQL con Node.js 24.22.3 y 26.14.0, las pruebas previas de M00 y el trabajo de tipos, lint y compilación. El aislamiento de filas presupone que el servidor elige un centro autorizado. Las comprobaciones de membresías, permisos sobre recursos y revocación requieren pruebas adicionales.
+**Integrada el 13 de diciembre de 2026** mediante la [PR #15](https://github.com/z3nixcr/sicolonet/pull/15) en `b5a3710`. La [matriz PostgreSQL](https://github.com/z3nixcr/sicolonet/actions/runs/49119178129) superó 17 comprobaciones de configuración y las nueve transacciones de aislamiento en cada versión de Node.js (24.22.3 y 26.14.0). Se verificó el mismo PID dentro de cada ejecución. [Tipos, lint y compilación](https://github.com/z3nixcr/sicolonet/actions/runs/49119178158) superados. El aislamiento de filas presupone que el servidor elige un centro autorizado. Las comprobaciones de membresías, permisos sobre recursos y revocación requieren pruebas adicionales.
+
+### M01-003 · Compatibilidad declarada de Better Auth
+
+**Fase 1 · E01 / Autenticación · 13 de diciembre de 2026.** Sobre `main` en `b5a3710`, las seis dependencias compartidas satisfacen los ocho rangos comprobados en Better Auth 1.7.30 y su adaptador Prisma. El [ADR 006](adr/006-autenticacion-del-piloto.md) recoge las alternativas y las pruebas propuestas. El adaptador requiere activar explícitamente las transacciones para probar la recuperación y la revocación conjunta.
+
+**Pendiente de revisión.** Evaluación documental sin instalación, cambios de esquema ni envío de correos. La prueba desechable con pnpm, Next.js y PostgreSQL queda pendiente de autorización. M01-001 sigue dependiendo de una sesión validada y un contrato de membresía.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.
