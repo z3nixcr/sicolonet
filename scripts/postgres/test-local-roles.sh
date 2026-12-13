@@ -2,7 +2,7 @@
 # Solo para la instancia desechable del workflow.
 set -euo pipefail
 if [[ -n ${1:-} ]]; then
-  # Exercise the shadow only in the disposable PostgreSQL workflow.
+  # Run Prisma fixtures only in the disposable PostgreSQL workflow.
   [[ ${GITHUB_ACTIONS:-} == true && ${COMPOSE_PROJECT_NAME:-} == sicolonet-smoke ]]
   [[ $PGHOST == 127.0.0.1 && $PGDATABASE == sicolonet && $PGPORT == 55432 ]]
 fi
@@ -36,6 +36,9 @@ GRANT SELECT ON public.role_probe TO sicolonet_app;
 SQL
 
 if [[ -n ${1:-} ]]; then
+  PGPASSWORD="$migration_password" psql -Xw -U sicolonet_migrator \
+    -v ON_ERROR_STOP=1 -f "$1/tenant-isolation.sql"
+
   psql -Xw -f scripts/postgres/local-shadow.sql
   if result=$(psql -Xw -v VERBOSITY=sqlstate -f scripts/postgres/local-shadow.sql 2>&1); then
     echo "Se aceptó una base auxiliar preexistente." >&2

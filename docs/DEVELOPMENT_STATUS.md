@@ -144,6 +144,24 @@ Las tareas M00-001 a M00-010 dejan verificados el arranque, la instalación repr
 | Evaluar fuentes locales | Al consolidar la interfaz, para reducir la dependencia de la red durante la compilación. |
 | Preparar staging y producción | Antes del primer despliegue en cada entorno. |
 
-La prueba de aislamiento entre centros con conexiones reutilizadas corresponde a M01-002 según el [ADR 002](adr/002-aislamiento-institucional.md). El inicio de M01 requiere autorización del promotor.
+La prueba de aislamiento entre centros con conexiones reutilizadas corresponde a M01-002 según el [ADR 002](adr/002-aislamiento-institucional.md). El promotor autorizó iniciar M01 tras integrar el cierre.
+
+## M01 · Identidad y aislamiento institucional
+
+**Inicio autorizado el 13 de diciembre de 2026.** La [PR #14](https://github.com/z3nixcr/sicolonet/pull/14) cerró M00 en `da9ed7b`. El promotor confirmó que el personal de administración, secretaría y docencia del piloto dispondrá de correo individual verificable. Better Auth es el candidato principal aprobado para evaluar. Quedan pendientes la prueba de compatibilidad, la selección definitiva y el canal de correo.
+
+### M01-002 · Aislamiento en una conexión reutilizada
+
+**Fase 1 · E01 / Persistencia.** La prueba precede a M01-001 porque usa datos ficticios y los roles de M00. La resolución de membresías requiere una sesión válida. El [ADR 002](adr/002-aislamiento-institucional.md) sigue condicionado a los requisitos del centro piloto.
+
+La instancia desechable de CI contiene dos centros con el código `EST-001`. El migrador crea las tablas de prueba y el cliente de Prisma usa `sicolonet_app` con un máximo de una conexión. En cada transacción se comprueban el PID, la identidad, la aplicación de RLS y la ausencia de contexto heredado antes de fijar el centro. La prueba conserva el esquema de Prisma de la aplicación y el historial de comprobación de la base auxiliar.
+
+| Escenario | Resultado exigido |
+|---|---|
+| Centro A | Lee sus filas, confirma un alta y una edición propias y matricula a su alumno. No puede escribir para B, trasladar una fila a B, modificar o borrar filas de B ni matricular a un alumno exclusivo de B. |
+| Centro B | Ve sus datos originales. La reversión deliberada deshace su alta y su baja sin afectar a los cambios confirmados de A. |
+| Sin centro o con contexto inválido | No se ven alumnos ni matrículas. Se rechaza el alta. El contexto queda limpio tras confirmar y revertir. |
+
+**Verificación pendiente.** Revisar la matriz de PostgreSQL con Node.js 24.22.3 y 26.14.0, las pruebas previas de M00 y el trabajo de tipos, lint y compilación. El aislamiento de filas presupone que el servidor elige un centro autorizado. Las comprobaciones de membresías, permisos sobre recursos y revocación requieren pruebas adicionales.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

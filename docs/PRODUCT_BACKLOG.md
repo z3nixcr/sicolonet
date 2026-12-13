@@ -173,11 +173,11 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Módulo y prioridad:** M01 · P0.
 - **Épica / feature / historia:** E01 / Persistencia / Como responsable quiero verificar el aislamiento en conexiones reutilizadas.
 - **Descripción y resultado:** Validar RLS en una tabla institucional piloto. Con rol de aplicación y contexto A solo se leen/escriben filas A. Sin contexto la operación queda denegada o no devuelve filas. Una conexión reutilizada no conserva el tenant previo.
-- **Dependencias:** F0-003 y PostgreSQL, rol y tabla de prueba disponibles.
-- **Áreas previstas:** Persistencia institucional y tests/integration/.
-- **Pruebas o verificación:** Lectura y escritura A/B, contexto ausente, rollback, reutilización y rol sin propiedad ni bypass.
-- **Riesgo:** Falso positivo por usar superusuario o una conexión distinta en cada prueba.
-- **Estado:** Propuesta.
+- **Dependencias:** Diseño inicial de F0-003, roles de M00-005, Prisma de M00-007 y entorno desechable de M00-010.
+- **Áreas previstas:** `scripts/postgres/test-local-roles.sh` y `scripts/postgres/prisma-probe/`. Reutilizar la matriz de CI sin migraciones escolares.
+- **Pruebas o verificación:** Dos centros con el mismo código de alumno. Verificar lecturas, altas, cambios, bajas, clave foránea compuesta y ausencia de acceso sin contexto válido. Comprobar el mismo PID y la limpieza del contexto tras confirmar y revertir.
+- **Riesgo:** Falso positivo si cambia la conexión, el rol elude RLS o se confunde un error inesperado con una denegación.
+- **Estado:** Implementación preparada. Pendiente de verificación con PostgreSQL en CI y revisión. La autorización del centro solicitado corresponde a M01-001.
 - **Commit sugerido:** `test(tenancy): verify isolation on pooled connections`.
 
 ## M03-001 · Formalizar una solicitud aprobada de forma idempotente
