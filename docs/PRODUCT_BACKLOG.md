@@ -156,6 +156,24 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Estado** Integrada mediante la [PR #13](https://github.com/z3nixcr/sicolonet/pull/13) en `9915b6c`. CI superada en ambas versiones de Node.js. Alta, permisos y activación efectiva de la base auxiliar comprobados en Windows. Ver [estado de desarrollo](DEVELOPMENT_STATUS.md).
 - **Commit sugerido** `feat(db): configure a dedicated local Prisma shadow database`.
 
+## M00-012 · Revisar el aviso de Effect en Prisma
+
+- **Módulo y prioridad** M00 · P0. **Estado** Propuesta para una PR independiente.
+- **Épica / feature / historia** E00 / Dependencias / Como responsable de CI quiero usar Prisma sin la versión vulnerable de Effect.
+- **Descripción y áreas** Revisar [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw) en `@prisma/config@7.10.1` → `effect@3.20.0`. Evaluar primero una versión estable compatible de Prisma. Revisar manifiesto y lockfile.
+- **Dependencias y riesgo** M00-007 y M01-004. Forzar una versión fuera de la fijada por el proveedor puede afectar a la CLI.
+- **Aceptación y pruebas** Confirmar con `pnpm why effect` y auditoría completa que desaparece el aviso sin excepciones. Validar instalación congelada, cliente, roles, base auxiliar y ensayo de autenticación.
+- **Commit sugerido** `fix(deps): address Effect advisory in Prisma tooling`.
+
+## M00-013 · Actualizar minimatch en las herramientas de lint
+
+- **Módulo y prioridad** M00 · P1. **Estado** Propuesta para una PR independiente.
+- **Épica / feature / historia** E00 / Dependencias / Como desarrollador quiero mantener las reglas de lint con dependencias corregidas.
+- **Descripción y áreas** Revisar [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w) en `@typescript-eslint/typescript-estree` → `minimatch@11.0.9`. Probar una actualización selectiva del lockfile a una versión corregida del rango actual.
+- **Dependencias y riesgo** M00-008 y M01-004. Evitar cambios de versión mayor y modificaciones de otras ramas del árbol.
+- **Aceptación y pruebas** Revisar el diff, `pnpm why minimatch` y auditoría completa. El aviso debe desaparecer sin excepciones. Verificar instalación congelada, lint, tipos y compilación.
+- **Commit sugerido** `fix(deps): update minimatch in lint tooling`.
+
 ## M01-001 · Resolver la membresía activa para un centro seleccionado
 
 - **Módulo y prioridad:** M01 · P0.
@@ -190,8 +208,20 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Aceptación** Trazar las versiones a los manifiestos, identificar incompatibilidades o riesgos y definir pruebas de alta, revocación y recuperación sin cambiar dependencias, esquema ni datos.
 - **Pruebas** Contrastar ambos manifiestos con el lockfile, revisar exportaciones y valores por defecto y comprobar enlaces y alcance del cambio.
 - **Riesgo** Confundir los rangos declarados con compatibilidad en ejecución. La prueba desechable y la adopción requieren decisiones posteriores.
-- **Estado** Evaluación estática realizada. Propuesta de ADR pendiente de revisión.
+- **Estado** Integrada mediante la [PR #16](https://github.com/z3nixcr/sicolonet/pull/16) en `fd4a516`.
 - **Commit sugerido** `docs(identity): assess Better Auth compatibility for the pilot`.
+
+## M01-004 · Comprobar sesiones y recuperación con Better Auth
+
+- **Módulo y prioridad** M01 · P0.
+- **Épica / feature / historia** E01 / Autenticación / Como responsable del piloto quiero comprobar que la revocación y la recuperación funcionan incluso si falla la escritura de contraseña.
+- **Dependencias** M01-003, roles de M00-005 y cliente de M00-007.
+- **Descripción y áreas** Reproducir la prueba en `scripts/auth-probe/` y [GitHub Actions](../.github/workflows/auth-probe.yml). Registrar la elección en el [ADR 006](adr/006-autenticacion-del-piloto.md).
+- **Aceptación** Compilar con las dos versiones de Node de CI, respetar permisos y políticas de instalación, superar los 14 escenarios por versión y eliminar el entorno de prueba sin modificar la aplicación.
+- **Pruebas** Alta pública bloqueada, cuenta sintética, verificación, contraseña incorrecta, cookie HttpOnly, cierre, caducidad, revocación selectiva, respuesta uniforme, enlace vencido, reversión, reintento, revocación total y rechazo de reutilización.
+- **Riesgos** Confundir el alta sintética con una invitación real o la identidad validada con permiso de acceso institucional. Las alertas anteriores se siguen en M00-012 y M00-013.
+- **Estado** Selección aprobada y prueba local superada. Automatización en revisión.
+- **Commit sugerido** `test(auth): verify Better Auth compatibility and session recovery`.
 
 ## M03-001 · Formalizar una solicitud aprobada de forma idempotente
 

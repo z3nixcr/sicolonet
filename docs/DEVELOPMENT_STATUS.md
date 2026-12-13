@@ -1,4 +1,4 @@
-# Estado de desarrollo · 13 de diciembre de 2026
+# Estado de desarrollo · 14 de diciembre de 2026
 
 ## F0-001 · Inventario de la base existente
 
@@ -148,7 +148,7 @@ La prueba de aislamiento entre centros con conexiones reutilizadas corresponde a
 
 ## M01 · Identidad y aislamiento institucional
 
-**Inicio autorizado el 13 de diciembre de 2026.** La [PR #14](https://github.com/z3nixcr/sicolonet/pull/14) cerró M00 en `da9ed7b`. El promotor confirmó que el personal de administración, secretaría y docencia del piloto dispondrá de correo individual verificable. Better Auth es el candidato principal aprobado para evaluar. Quedan pendientes la prueba de compatibilidad, la selección definitiva y el canal de correo.
+**Inicio autorizado el 13 de diciembre de 2026.** La [PR #14](https://github.com/z3nixcr/sicolonet/pull/14) cerró M00 en `da9ed7b`. El promotor confirmó que el personal de administración, secretaría y docencia del piloto dispondrá de correo individual verificable. La selección de Better Auth se aprobó en M01-004. Falta integrar la biblioteca y elegir el canal de correo.
 
 ### M01-002 · Aislamiento en una conexión reutilizada
 
@@ -168,6 +168,15 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 **Fase 1 · E01 / Autenticación · 13 de diciembre de 2026.** Sobre `main` en `b5a3710`, las seis dependencias compartidas satisfacen los ocho rangos comprobados en Better Auth 1.7.30 y su adaptador Prisma. El [ADR 006](adr/006-autenticacion-del-piloto.md) recoge las alternativas y las pruebas propuestas. El adaptador requiere activar explícitamente las transacciones para probar la recuperación y la revocación conjunta.
 
-**Pendiente de revisión.** Evaluación documental sin instalación, cambios de esquema ni envío de correos. La prueba desechable con pnpm, Next.js y PostgreSQL queda pendiente de autorización. M01-001 sigue dependiendo de una sesión validada y un contrato de membresía.
+**Integrada** mediante la [PR #16](https://github.com/z3nixcr/sicolonet/pull/16) en `fd4a516`.
+
+### M01-004 · Sesiones y recuperación con Better Auth
+
+**Fase 1 · E01 / Autenticación · 14 de diciembre de 2026.** Rama `test/M01-004-better-auth-probe`, base `main@fd4a516`. El promotor aprobó la elección para el piloto. El [ADR 006](adr/006-autenticacion-del-piloto.md) distingue esa decisión de la futura integración.
+
+- En la copia local de Windows pasaron 14 escenarios por versión de Node.js (24.22.3 y 26.14.0). Se verificó la eliminación de los contenedores. El fallo deliberado del primer cambio de contraseña permitió comprobar la reversión. Tipos, lint y build locales pasaron en 26.14.0.
+- En la copia temporal, `pnpm audit --prod` terminó con 0 y la auditoría completa con 1. El lockfile original ya contenía las versiones afectadas de Effect y minimatch. M00-012 y M00-013 registran su seguimiento por separado. La obsolescencia de ESLint se trata en M00-008.
+- El [workflow de la PR](../.github/workflows/auth-probe.yml) repite compilación y pruebas en Linux con ambas versiones. Consultar los trabajos de cada revisión para conocer su resultado. El lockfile temporal se resuelve en cada ejecución y puede cambiar al publicarse nuevas dependencias transitivas.
+- Pendiente de revisión e integración de la prueba. El proyecto principal conserva su esquema y sus dependencias. Antes de incorporar la biblioteca hay que revisar las alertas. M01-001 sigue dependiendo de una sesión validada y un contrato de membresía.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

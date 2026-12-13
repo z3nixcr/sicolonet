@@ -1,0 +1,13 @@
+import { toNextJsHandler } from "better-auth/next-js";
+import { getAuth, origin } from "../../../../probe-auth";
+
+export const { GET, POST } = toNextJsHandler(async (req: Request) => {
+  if (
+    process.env.SICOLONET_AUTH_PROBE !== "1" ||
+    new URL(req.url).origin !== origin
+  ) {
+    return new Response(null, { status: 404 });
+  }
+
+  return getAuth().handler(req);
+});

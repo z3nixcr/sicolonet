@@ -1,10 +1,12 @@
 # ADR 006 · Autenticación del personal del piloto
 
-**Propuesta de M01-003 · 13 de diciembre de 2026.** El promotor confirmó que cada integrante de administración, secretaría y docencia tendrá un correo individual verificable. Autorizó evaluar Better Auth. La selección de la biblioteca y del canal de entrega sigue abierta.
+**Aceptado para el piloto por el responsable de SicoloNet el 14 de diciembre de 2026.** M01-003 evaluó la compatibilidad declarada. M01-004 aporta evidencia de ejecución con datos sintéticos. El personal de administración, secretaría y docencia tendrá correo individual verificable.
 
-## Decisión propuesta
+## Decisión
 
-Probar Better Auth 1.7.30 con el adaptador de Prisma, sesiones en PostgreSQL y el App Router de Next.js. Empezar con cuentas de personal por invitación y probar correo verificado y contraseña. La prueba usará buzones simulados. El envío real exige acordar canal, coste, tratamiento de datos y recuperación antes del piloto.
+Adoptar Better Auth con el adaptador de Prisma, sesiones en PostgreSQL y el App Router de Next.js. La versión ensayada es 1.7.30. Mantener el registro público cerrado, exigir correo verificado y contraseña y reservar las altas para invitaciones autorizadas. Desactivar la caché de sesión en cookie para consultar la sesión persistida en la siguiente petición.
+
+La integración de la aplicación y las invitaciones siguen pendientes. Antes del envío real hay que acordar canal, coste, tratamiento de datos y recuperación.
 
 | Alternativa | Beneficio | Coste o límite |
 |---|---|---|
@@ -23,7 +25,7 @@ Base [SicoloNet b5a3710](https://github.com/z3nixcr/sicolonet/tree/b5a3710488560
 | pg 8.16.3 | `^8.0.0` | Biblioteca |
 | Prisma y @prisma/client 7.10.1 | `^7.0.0` | Biblioteca y adaptador |
 
-Las ocho comparaciones coinciden. El paquete declara las exportaciones `better-auth/next-js` y `better-auth/adapters/prisma`. Quedan por demostrar la resolución transitiva, el cliente generado de SicoloNet, los permisos SQL y el funcionamiento en Node.js 24.22.3 y 26.14.0. El esquema actual carece de modelos de identidad.
+Las ocho comparaciones coinciden. El paquete declara las exportaciones `better-auth/next-js` y `better-auth/adapters/prisma`. La prueba de ejecución se documenta a continuación.
 
 ## Límites entre sesión y centro
 
@@ -31,7 +33,7 @@ Las ocho comparaciones coinciden. El paquete declara las exportaciones `better-a
 2. El centro de la ruta sirve para solicitar acceso. M01-001 resolverá la membresía activa por usuario y centro, con sus roles locales vigentes. La consulta inicial necesita un acceso restringido por identidad antes de fijar el contexto institucional. El diseño de ese acceso queda pendiente. Una invitación debe fijar destinatario, centro y roles, caducar y consumirse una sola vez.
 3. Tras autorizar la acción, el servidor fija el contexto local de la transacción y aplica los permisos del recurso. Véase [ADR 002](002-aislamiento-institucional.md). Suspender la membresía en A debe impedir la siguiente operación en A y conservar el acceso válido en B. Revocar la sesión debe bloquear ambos centros para esa sesión.
 
-## Prueba necesaria antes de adoptar la biblioteca
+## Criterios de validación y alcance
 
 Usar un proyecto desechable y datos sintéticos, sin copiar archivos de entorno ni acceder a bases persistentes. Mantener el cliente de la aplicación y sus migraciones intactos. Registrar versiones, resultados y errores saneados. Omitir cookies, tokens, contraseñas y enlaces de recuperación.
 
@@ -43,6 +45,14 @@ Usar un proyecto desechable y datos sintéticos, sin copiar archivos de entorno 
 | Recuperación | Simular entrega, rechazar enlaces caducados y reutilizados, evitar revelar cuentas existentes y comprobar que el cambio de contraseña invalida las sesiones previas. Ante un fallo simulado al guardar la contraseña, comprobar que el enlace no se consume, la contraseña anterior sigue vigente y las sesiones conservan su estado previo. |
 | Separación institucional | La sesión identifica a la persona. Las pruebas de M01-001 deberán denegar una membresía ausente o revocada aunque la sesión siga vigente. M01-002 cubre las filas de prueba tras elegir el contexto. |
 
-El [adaptador de esta versión](https://github.com/better-auth/better-auth/blob/v1.7.30/packages/prisma-adapter/src/prisma-adapter.ts) desactiva las transacciones por defecto. La [rutina de recuperación](https://github.com/better-auth/better-auth/blob/v1.7.30/packages/better-auth/src/utils/password.ts) agrupa el consumo del enlace, la revocación opcional y la escritura de la contraseña. En la prueba se propone habilitar `transaction: true` y `revokeSessionsOnPasswordReset: true` y comprobar el resultado en PostgreSQL. Reconsiderar la elección si requiere privilegios amplios, excepciones de instalación o impide revocar de inmediato. El responsable del proyecto decidirá la adopción con los resultados.
+El [adaptador de esta versión](https://github.com/better-auth/better-auth/blob/v1.7.30/packages/prisma-adapter/src/prisma-adapter.ts) desactiva las transacciones por defecto. La [rutina de recuperación](https://github.com/better-auth/better-auth/blob/v1.7.30/packages/better-auth/src/utils/password.ts) agrupa el consumo del enlace, la revocación opcional y la escritura de la contraseña. Mantener `transaction: true` y `revokeSessionsOnPasswordReset: true` juntos. Reconsiderar la elección si requiere privilegios amplios, excepciones de instalación o impide revocar de inmediato.
+
+## Evidencia y límites de M01-004
+
+Sobre [fd4a516](https://github.com/z3nixcr/sicolonet/tree/fd4a516524edc5f82991e84166368b1d98bcedf5), el responsable ejecutó en Windows las ocho pruebas de autenticación y las seis de recuperación con Node.js 24.22.3 y 26.14.0, Prisma 7.10.1 y PostgreSQL 17.12. Las 28 comprobaciones pasaron. La instalación con pnpm 12.25.1 conservó las políticas de scripts y resolvió los peers estrictos. Se verificaron tipos, lint y compilación de Next.js 16.4.6 localmente con Node.js 26.14.0.
+
+El [ensayo automatizado](../../scripts/auth-probe/run.sh) usa el cliente del proyecto en una copia temporal. Un trigger interrumpe la primera escritura de contraseña después de la revocación y el consumo del enlace. Una secuencia permite verificar que se alcanzó ese punto incluso tras revertir. La contraseña y la sesión originales sobreviven al fallo. El reintento con el mismo enlace cambia la contraseña y revoca las dos sesiones. Un tercer uso del enlace falla.
+
+El alta se simula con una cuenta creada en la base de prueba y la entrega con un buzón en memoria. Se invocan GET y POST dentro del proceso. La coincidencia de estado y cuerpo públicos no evalúa diferencias de tiempo. Siguen pendientes la invitación real, las pruebas en navegador, el tratamiento de errores en producción y la autorización por membresía. Revisar las dos alertas de herramientas registradas en el [backlog](../PRODUCT_BACKLOG.md) antes de integrar la dependencia.
 
 Referencias de integración · [Next.js](https://better-auth.com/docs/integrations/next) · [Prisma](https://better-auth.com/docs/adapters/prisma) · [sesiones](https://better-auth.com/docs/concepts/session-management) · [opciones](https://better-auth.com/docs/reference/options).
