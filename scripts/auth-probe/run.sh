@@ -4,15 +4,39 @@ set -euo pipefail
 # Run from the repository root. Read only the committed snapshot.
 work=$(mktemp -d /tmp/sicolonet-auth.XXXXXXXX)
 container=
+reference=
+
+remove_probe() {
+  local id=$container
+  # docker run can be interrupted after creation but before printing the ID.
+  if [[ ! $id =~ ^[0-9a-f]{64}$ ]]; then
+    id=$(docker ps -aq --no-trunc --filter "label=$label") || return 1
+  fi
+  # Never remove by name or act on an empty, partial or ambiguous result.
+  [[ $id =~ ^[0-9a-f]{64}$ ]] || return 1
+  printf 'id=%s\n' "$id" >> "$reference" || printf 'M01-004: container %s\n' "$id" >&2
+  docker rm -f "$id" >/dev/null
+}
+
 cleanup() {
   local status=$?
-  if [[ -n "$container" ]]; then
-    docker rm -f "$container" >/dev/null || status=1
+  trap '' HUP INT TERM
+  if [[ -n "$reference" ]]; then
+    if remove_probe; then
+      rm -f -- "$reference"
+    else
+      printf 'M01-004: removal unconfirmed for %s. See %s or run docker ps -a --no-trunc --filter label=%s\n' \
+        "$tag" "$reference" "$label" >&2
+      if (( status == 0 )); then status=1; fi
+    fi
   fi
   rm -rf -- "$work"
   exit "$status"
 }
 trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 unset DATABASE_URL MIGRATION_DATABASE_URL PRISMA_SHADOW_DATABASE BETTER_AUTH_SECRET \
   SICOLONET_AUTH_PROBE POSTGRES_PASSWORD PGPASSWORD PGUSER PGHOST PGPORT PGDATABASE
 export NEXT_TELEMETRY_DISABLED=1
@@ -58,10 +82,16 @@ tag=m01004_$(openssl rand -hex 8)
 admin=$(openssl rand -hex 32)
 app=$(openssl rand -hex 32)
 migrator=$(openssl rand -hex 32)
-container=$(POSTGRES_PASSWORD="$admin" docker run --rm -d --name "$tag" \
+# Keep a non-secret recovery reference outside the disposable checkout.
+label=org.sicolonet.auth-probe=$(openssl rand -hex 16)
+reference=$(mktemp /tmp/sicolonet-auth-container.XXXXXXXX)
+printf 'name=%s\nlabel=%s\n' "$tag" "$label" > "$reference"
+printf 'M01-004: %s (%s), reference %s\n' "$tag" "$label" "$reference"
+container=$(POSTGRES_PASSWORD="$admin" docker run --rm -d --name "$tag" --label "$label" \
   --tmpfs /var/lib/postgresql/data -p 127.0.0.1::5432 \
   -e POSTGRES_DB=sicolonet -e POSTGRES_PASSWORD postgres:17.12-bookworm \
   -c "cluster_name=$tag")
+[[ $container =~ ^[0-9a-f]{64}$ ]]
 addr=$(docker port "$container" 5432/tcp)
 [[ $addr =~ ^127\.0\.0\.1:[0-9]+$ ]]
 for i in {1..60}; do
