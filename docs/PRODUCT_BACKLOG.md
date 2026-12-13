@@ -177,8 +177,21 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Áreas previstas:** `scripts/postgres/test-local-roles.sh` y `scripts/postgres/prisma-probe/`. Reutilizar la matriz de CI sin migraciones escolares.
 - **Pruebas o verificación:** Dos centros con el mismo código de alumno. Verificar lecturas, altas, cambios, bajas, clave foránea compuesta y ausencia de acceso sin contexto válido. Comprobar el mismo PID y la limpieza del contexto tras confirmar y revertir.
 - **Riesgo:** Falso positivo si cambia la conexión, el rol elude RLS o se confunde un error inesperado con una denegación.
-- **Estado:** Implementación preparada. Pendiente de verificación con PostgreSQL en CI y revisión. La autorización del centro solicitado corresponde a M01-001.
+- **Estado:** Integrada mediante la [PR #15](https://github.com/z3nixcr/sicolonet/pull/15) en `b5a3710`. Prueba de aislamiento superada en ambas versiones de Node.js. La autorización del centro solicitado corresponde a M01-001.
 - **Commit sugerido:** `test(tenancy): verify isolation on pooled connections`.
+
+## M01-003 · Evaluar la compatibilidad declarada de Better Auth
+
+- **Módulo y prioridad** M01 · P0.
+- **Épica / feature / historia** E01 / Autenticación / Como responsable del piloto quiero comprobar la compatibilidad y las condiciones de revocación antes de elegir una biblioteca.
+- **Descripción y resultado** Comparar la versión candidata con las dependencias resueltas y documentar el límite entre la sesión y la membresía, las alternativas y las pruebas necesarias para adoptar la biblioteca.
+- **Dependencias** M00-007, M01-002 y correo individual verificable confirmado para el personal.
+- **Áreas previstas** [ADR 006](adr/006-autenticacion-del-piloto.md), registro de decisiones, backlog y estado de desarrollo.
+- **Aceptación** Trazar las versiones a los manifiestos, identificar incompatibilidades o riesgos y definir pruebas de alta, revocación y recuperación sin cambiar dependencias, esquema ni datos.
+- **Pruebas** Contrastar ambos manifiestos con el lockfile, revisar exportaciones y valores por defecto y comprobar enlaces y alcance del cambio.
+- **Riesgo** Confundir los rangos declarados con compatibilidad en ejecución. La prueba desechable y la adopción requieren decisiones posteriores.
+- **Estado** Evaluación estática realizada. Propuesta de ADR pendiente de revisión.
+- **Commit sugerido** `docs(identity): assess Better Auth compatibility for the pilot`.
 
 ## M03-001 · Formalizar una solicitud aprobada de forma idempotente
 
