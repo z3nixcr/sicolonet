@@ -1,5 +1,8 @@
 # Seguridad y operación
-Propuesta para revisión tras el inventario. Seleccionar una solución de identidad mantenida tras verificar compatibilidad, adaptador, sesiones, revocación, recuperación y costes. Acordar un canal verificado de invitación y recuperación acorde con las cuentas disponibles. Invitaciones de un solo uso, con expiración, centro y rol fijados por el emisor autorizado. Limitar intentos y auditar concesión y revocación de privilegios. Exigir autenticación reforzada para administradores privilegiados antes de producción.
+
+El [ADR 006](adr/006-autenticacion-del-piloto.md) recoge la elección de Better Auth para el piloto. La integración y el canal de correo siguen pendientes. Los controles siguientes son criterios de aceptación para la aplicación.
+
+Antes del piloto, acordar costes y un canal verificado de invitación y recuperación para los correos individuales del personal. Invitaciones de un solo uso, con expiración, centro y rol fijados por el emisor autorizado. Limitar intentos y auditar concesión y revocación de privilegios. Exigir autenticación reforzada para administradores privilegiados antes de producción.
 
 | Superficie | Control y comprobación de aceptación |
 |---|---|
