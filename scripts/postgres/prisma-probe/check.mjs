@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "./generated/client.ts";
+import { verifyTenantIsolation } from "./tenant-isolation.mjs";
 
 const expected = {
   sicolonet_app: [1],
@@ -18,6 +19,10 @@ try {
   const rows = await client.roleProbe.findMany({ orderBy: { id: "asc" } });
   assert.deepEqual(rows.map((row) => row.id), expected[role]);
   console.log(`Acceso verificado con Prisma para ${role}`);
+
+  if (role === "sicolonet_app") {
+    await verifyTenantIsolation(client);
+  }
 } finally {
   await client.$disconnect();
 }

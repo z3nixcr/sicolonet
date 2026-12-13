@@ -173,7 +173,7 @@ corepack pnpm run test:db
 
 Si falla una conexión, revisa el rol, el puerto y las variables de la terminal, que tienen prioridad sobre los archivos. Evita compartir URL con contraseñas.
 
-Usa `scripts/postgres/test-local-roles.sh` exclusivamente en la instancia desechable del workflow de PostgreSQL. Allí se crean objetos de prueba y se comprueba la visibilidad por rol con una política de lectura fija. El aislamiento entre centros en conexiones reutilizadas se verificará en M01-002.
+Usa `scripts/postgres/test-local-roles.sh` exclusivamente en la instancia desechable del workflow de PostgreSQL. Además de la política de lectura fija, la prueba M01-002 usa dos centros ficticios, una sola conexión de Prisma y contexto local a cada transacción. En el registro de PostgreSQL de GitHub Actions, busca `M01-002` para comprobar el PID usado durante la prueba. El servidor deberá validar la membresía antes de establecer el contexto.
 
 ### Base auxiliar de Prisma para desarrollo
 
