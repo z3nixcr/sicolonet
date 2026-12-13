@@ -177,6 +177,14 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 - En la copia local de Windows pasaron 14 escenarios por versión de Node.js (24.22.3 y 26.14.0). Se verificó la eliminación de los contenedores. El fallo deliberado del primer cambio de contraseña permitió comprobar la reversión. Tipos, lint y build locales pasaron en 26.14.0.
 - En la copia temporal, `pnpm audit --prod` terminó con 0 y la auditoría completa con 1. El lockfile original ya contenía las versiones afectadas de Effect y minimatch. M00-012 y M00-013 registran su seguimiento por separado. La obsolescencia de ESLint se trata en M00-008.
 - El [workflow de la PR](../.github/workflows/auth-probe.yml) repite compilación y pruebas en Linux con ambas versiones. Consultar los trabajos de cada revisión para conocer su resultado. El lockfile temporal se resuelve en cada ejecución y puede cambiar al publicarse nuevas dependencias transitivas.
-- Pendiente de revisión e integración de la prueba. El proyecto principal conserva su esquema y sus dependencias. Antes de incorporar la biblioteca hay que revisar las alertas. M01-001 sigue dependiendo de una sesión validada y un contrato de membresía.
+- Prueba integrada mediante la [PR #17](https://github.com/z3nixcr/sicolonet/pull/17) en `6edc976`. El proyecto principal conserva su esquema y sus dependencias. Antes de incorporar la biblioteca hay que revisar las alertas. M01-001 sigue dependiendo de una sesión validada y un contrato de membresía.
+
+## M00-012 · Corrección de Effect en las herramientas de Prisma
+
+**14 de diciembre de 2026 · E00 / Dependencias.** Rama `fix/M00-012-effect-security`, base `main@6edc976`. [Prisma 7.10.1](https://github.com/prisma/orm/issues/31125) fija Effect 3.20.0. El [aviso de seguridad](https://github.com/advisories/GHSA-7589-6fvf-x4pw) se corrige en 3.22.1. El override afecta exclusivamente a `@prisma/config@7.10.1`. Se mantienen la versión de Prisma, los permisos de instalación y la política de auditoría.
+
+**Resultados aportados por el promotor.** En una copia temporal de Windows con Node.js 26.14.0 y pnpm 12.25.1 coincidió la integridad SHA-512 del paquete con el registro. Pasaron la instalación congelada, la validación del esquema, la generación del cliente, las 17 pruebas de configuración, tipos, lint y compilación. `pnpm why effect` mostró únicamente 3.22.1. La auditoría de producción quedó limpia y la de nivel alto terminó con 0. La completa terminó con 1 por minimatch, pendiente en M00-013.
+
+**Revisión y retirada.** Verificar los trabajos de PostgreSQL y Better Auth de la PR en ambas versiones de Node.js. Al actualizar Prisma, quitar la regla y regenerar el lockfile en una copia de prueba. Repetir `pnpm why effect`, la auditoría completa y las pruebas de CI para confirmar que la corrección se mantiene.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

@@ -158,9 +158,9 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 
 ## M00-012 · Revisar el aviso de Effect en Prisma
 
-- **Módulo y prioridad** M00 · P0. **Estado** Propuesta para una PR independiente.
+- **Módulo y prioridad** M00 · P0. **Estado** Corrección verificada en copia local, en revisión.
 - **Épica / feature / historia** E00 / Dependencias / Como responsable de CI quiero usar Prisma sin la versión vulnerable de Effect.
-- **Descripción y áreas** Revisar [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw) en `@prisma/config@7.10.1` → `effect@3.20.0`. Evaluar primero una versión estable compatible de Prisma. Revisar manifiesto y lockfile.
+- **Descripción y áreas** Revisar [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw) en `@prisma/config@7.10.1` → `effect@3.20.0`. Fijar temporalmente `effect@3.22.1` solo para ese paquete en `pnpm-workspace.yaml` y actualizar `pnpm-lock.yaml`. Retirar la regla al verificar una versión estable de Prisma que resuelva la alerta por sí misma.
 - **Dependencias y riesgo** M00-007 y M01-004. Forzar una versión fuera de la fijada por el proveedor puede afectar a la CLI.
 - **Aceptación y pruebas** Confirmar con `pnpm why effect` y auditoría completa que desaparece el aviso sin excepciones. Validar instalación congelada, cliente, roles, base auxiliar y ensayo de autenticación.
 - **Commit sugerido** `fix(deps): address Effect advisory in Prisma tooling`.
@@ -220,7 +220,7 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Aceptación** Compilar con las dos versiones de Node de CI, respetar permisos y políticas de instalación, superar los 14 escenarios por versión y eliminar el entorno de prueba sin modificar la aplicación.
 - **Pruebas** Alta pública bloqueada, cuenta sintética, verificación, contraseña incorrecta, cookie HttpOnly, cierre, caducidad, revocación selectiva, respuesta uniforme, enlace vencido, reversión, reintento, revocación total y rechazo de reutilización.
 - **Riesgos** Confundir el alta sintética con una invitación real o la identidad validada con permiso de acceso institucional. Las alertas anteriores se siguen en M00-012 y M00-013.
-- **Estado** Selección aprobada y prueba local superada. Automatización en revisión.
+- **Estado** Selección aprobada. Automatización integrada mediante la [PR #17](https://github.com/z3nixcr/sicolonet/pull/17) en `6edc976`.
 - **Commit sugerido** `test(auth): verify Better Auth compatibility and session recovery`.
 
 ## M03-001 · Formalizar una solicitud aprobada de forma idempotente
