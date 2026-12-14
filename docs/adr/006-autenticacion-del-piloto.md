@@ -53,6 +53,10 @@ Sobre [fd4a516](https://github.com/z3nixcr/sicolonet/tree/fd4a516524edc5f82991e8
 
 El [ensayo automatizado](../../scripts/auth-probe/run.sh) usa el cliente del proyecto en una copia temporal. Un trigger interrumpe la primera escritura de contraseña después de la revocación y el consumo del enlace. Una secuencia permite verificar que se alcanzó ese punto incluso tras revertir. La contraseña y la sesión originales sobreviven al fallo. El reintento con el mismo enlace cambia la contraseña y revoca las dos sesiones. Un tercer uso del enlace falla.
 
-El alta se simula con una cuenta creada en la base de prueba y la entrega con un buzón en memoria. Se invocan GET y POST dentro del proceso. La coincidencia de estado y cuerpo públicos no evalúa diferencias de tiempo. Siguen pendientes la invitación real, las pruebas en navegador, el tratamiento de errores en producción y la autorización por membresía. Revisar las dos alertas de herramientas registradas en el [backlog](../PRODUCT_BACKLOG.md) antes de integrar la dependencia.
+El alta se simula con una cuenta creada en la base de prueba y la entrega con un buzón en memoria. Se invocan GET y POST dentro del proceso. La coincidencia de estado y cuerpo públicos no evalúa diferencias de tiempo. Siguen pendientes la invitación real, las pruebas en navegador, el tratamiento de errores en producción y la autorización por membresía. Las tareas M00-012 y M00-013 del [backlog](../PRODUCT_BACKLOG.md) resolvieron las alertas de Effect y minimatch.
+
+## M01-005 · Dependencia del proyecto
+
+El proyecto fija `better-auth@1.7.30` y el lockfile incluye `@better-auth/prisma-adapter@1.7.30` como dependencia transitiva. El ensayo instala ese mismo árbol con `pnpm install --frozen-lockfile`. Al actualizar la biblioteca, revisar el cambio del lockfile y repetir las pruebas de sesión y recuperación en ambas versiones de Node.js.
 
 Referencias de integración · [Next.js](https://better-auth.com/docs/integrations/next) · [Prisma](https://better-auth.com/docs/adapters/prisma) · [sesiones](https://better-auth.com/docs/concepts/session-management) · [opciones](https://better-auth.com/docs/reference/options).

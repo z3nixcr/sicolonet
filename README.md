@@ -202,9 +202,9 @@ Para desactivar la opción, elimina la línea `PRISMA_SHADOW_DATABASE` de la fue
 
 ## Prueba de autenticación del piloto
 
-El [ADR 006](docs/adr/006-autenticacion-del-piloto.md) registra la selección de Better Auth. La aplicación todavía carece de rutas de autenticación. Para revisar M01-004 desde VS Code, abre los trabajos de [GitHub Actions](.github/workflows/auth-probe.yml) en la PR. Busca `PASS 7.1-7.8` y `PASS 8.1-8.6` en las dos versiones de Node.js.
+El [ADR 006](docs/adr/006-autenticacion-del-piloto.md) registra la elección de Better Auth. El proyecto incluye `better-auth@1.7.30` como dependencia directa. Las rutas de autenticación y los modelos de identidad solo existen en el ensayo temporal. Para revisar M01-004 desde VS Code, abre los trabajos de [GitHub Actions](.github/workflows/auth-probe.yml) en la PR. Busca `PASS 7.1-7.8` y `PASS 8.1-8.6` en las dos versiones de Node.js.
 
-Para reproducir el ensayo desde la raíz en una terminal Bash de Linux o WSL con Git, Node.js, pnpm, OpenSSL y Docker disponibles, ejecuta `bash scripts/auth-probe/run.sh`. El script usa los archivos confirmados de `HEAD`, descarga dependencias en una copia temporal y crea un contenedor PostgreSQL independiente. No requiere archivos de entorno ni levantar Compose. Al terminar retira el contenedor y la copia. El fallo provocado en la recuperación es intencional. Un código de salida distinto de cero indica que debe revisarse la ejecución.
+Para reproducir el ensayo desde la raíz en una terminal Bash de Linux o WSL con Git, Node.js, pnpm, OpenSSL y Docker disponibles, ejecuta `bash scripts/auth-probe/run.sh`. El script usa los archivos confirmados de `HEAD`, instala las dependencias en una copia temporal con `pnpm install --frozen-lockfile` y crea un contenedor PostgreSQL independiente. No requiere archivos de entorno ni levantar Compose. Al terminar retira el contenedor y la copia. El fallo provocado en la recuperación es intencional. Un código de salida distinto de cero indica que debe revisarse la ejecución.
 
 ## Documentación
 

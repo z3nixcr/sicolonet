@@ -167,7 +167,7 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 
 ## M00-013 · Actualizar minimatch en las herramientas de lint
 
-- **Módulo y prioridad** M00 · P1. **Estado** Actualización a `minimatch@11.0.13` verificada en copia local, en revisión.
+- **Módulo y prioridad** M00 · P1. **Estado** Integrada mediante la [PR #19](https://github.com/z3nixcr/sicolonet/pull/19) en `8a45cb0`.
 - **Épica / feature / historia** E00 / Dependencias / Como desarrollador quiero mantener las reglas de lint con dependencias corregidas.
 - **Descripción y áreas** Revisar [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w) en `@typescript-eslint/typescript-estree` → `minimatch@11.0.9`. Probar una actualización selectiva del lockfile a una versión corregida del rango actual.
 - **Dependencias y riesgo** M00-008 y M01-004. Evitar cambios de versión mayor y modificaciones de otras ramas del árbol.
@@ -222,6 +222,16 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Riesgos** Confundir el alta sintética con una invitación real o la identidad validada con permiso de acceso institucional. Las alertas anteriores se siguen en M00-012 y M00-013.
 - **Estado** Selección aprobada. Automatización integrada mediante la [PR #17](https://github.com/z3nixcr/sicolonet/pull/17) en `6edc976`.
 - **Commit sugerido** `test(auth): verify Better Auth compatibility and session recovery`.
+
+## M01-005 · Incorporar Better Auth como dependencia directa
+
+- **Módulo y prioridad** M01 · P0. **Estado** Verificación local completada, en revisión.
+- **Épica / feature / historia** E01 / Autenticación / Como responsable del piloto quiero que el ensayo de sesiones use las mismas versiones que la aplicación.
+- **Dependencias** M01-004, M00-012 y M00-013.
+- **Alcance** Fijar `better-auth@1.7.30` en `package.json`, actualizar `pnpm-lock.yaml` y retirar la resolución adicional de `scripts/auth-probe/run.sh`. Mantener los modelos y las rutas de prueba en la copia temporal.
+- **Aceptación y pruebas** Verificar instalación congelada, importaciones, auditorías, Prisma, tipos, lint y compilación. Ejecutar las matrices de PostgreSQL y Better Auth con el lockfile del proyecto.
+- **Riesgo** Confundir la disponibilidad de la biblioteca con la activación del acceso al piloto.
+- **Commit sugerido** `build(deps): pin Better Auth and use the project lockfile in the probe`.
 
 ## M03-001 · Formalizar una solicitud aprobada de forma idempotente
 

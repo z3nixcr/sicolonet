@@ -148,7 +148,7 @@ La prueba de aislamiento entre centros con conexiones reutilizadas corresponde a
 
 ## M01 · Identidad y aislamiento institucional
 
-**Inicio autorizado el 13 de diciembre de 2026.** La [PR #14](https://github.com/z3nixcr/sicolonet/pull/14) cerró M00 en `da9ed7b`. El promotor confirmó que el personal de administración, secretaría y docencia del piloto dispondrá de correo individual verificable. La selección de Better Auth se aprobó en M01-004. Falta integrar la biblioteca y elegir el canal de correo.
+**Inicio autorizado el 13 de diciembre de 2026.** La [PR #14](https://github.com/z3nixcr/sicolonet/pull/14) cerró M00 en `da9ed7b`. El promotor confirmó que el personal de administración, secretaría y docencia del piloto dispondrá de correo individual verificable. La selección de Better Auth se aprobó en M01-004. Siguen pendientes las rutas de autenticación, los modelos de identidad y la elección del canal de correo.
 
 ### M01-002 · Aislamiento en una conexión reutilizada
 
@@ -176,8 +176,8 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 - En la copia local de Windows pasaron 14 escenarios por versión de Node.js (24.22.3 y 26.14.0). Se verificó la eliminación de los contenedores. El fallo deliberado del primer cambio de contraseña permitió comprobar la reversión. Tipos, lint y build locales pasaron en 26.14.0.
 - En la copia temporal, `pnpm audit --prod` terminó con 0 y la auditoría completa con 1. El lockfile original ya contenía las versiones afectadas de Effect y minimatch. M00-012 y M00-013 registran su seguimiento por separado. La obsolescencia de ESLint se trata en M00-008.
-- El [workflow de la PR](../.github/workflows/auth-probe.yml) repite compilación y pruebas en Linux con ambas versiones. Consultar los trabajos de cada revisión para conocer su resultado. El lockfile temporal se resuelve en cada ejecución y puede cambiar al publicarse nuevas dependencias transitivas.
-- Prueba integrada mediante la [PR #17](https://github.com/z3nixcr/sicolonet/pull/17) en `6edc976`. El proyecto principal conserva su esquema y sus dependencias. Antes de incorporar la biblioteca hay que revisar las alertas. M01-001 sigue dependiendo de una sesión validada y un contrato de membresía.
+- El [workflow de la PR](../.github/workflows/auth-probe.yml) repite compilación y pruebas en Linux con ambas versiones. Consultar los trabajos de cada revisión para conocer su resultado. Antes de M01-005 el ensayo resolvía su propio lockfile en cada ejecución.
+- Prueba integrada mediante la [PR #17](https://github.com/z3nixcr/sicolonet/pull/17) en `6edc976`. La PR conservó el esquema y las dependencias del proyecto principal. M01-001 sigue dependiendo de una sesión validada y un contrato de membresía.
 
 ## M00-012 · Corrección de Effect en las herramientas de Prisma
 
@@ -192,5 +192,11 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 **14 de diciembre de 2026 · E00 / Dependencias.** Rama `fix/M00-013-minimatch-security`, base `main@68c5223`. En una copia temporal, `pnpm update minimatch --lockfile-only --ignore-scripts` actualizó de 11.0.9 a 11.0.13 la versión que usa `@typescript-eslint/typescript-estree` y resolvió [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w). Se mantienen minimatch 3.1.5 y Effect 3.22.1. El cambio de dependencias se limita a cuatro líneas de `pnpm-lock.yaml`.
 
 **Validación local del promotor.** En Windows con Node.js 26.14.0 y pnpm 12.25.1 pasaron la instalación con `--frozen-lockfile`, la validación del esquema, la generación del cliente, las 17 pruebas de configuración, tipos, lint y compilación. Tanto `pnpm audit --prod` como `pnpm audit` terminaron con código 0 y sin avisos de vulnerabilidades. El identificador del lockfile se mantuvo en `f66f8fa` durante las pruebas. El seguimiento de ESLint continúa en M00-008.
+
+## M01-005 · Better Auth como dependencia directa
+
+**14 de diciembre de 2026 · E01 / Autenticación.** Rama `feat/M01-005-better-auth-dependency`, base `main@8a45cb0`, tras la integración de M00-013 en la [PR #19](https://github.com/z3nixcr/sicolonet/pull/19). El [ensayo](../scripts/auth-probe/run.sh) instala Better Auth 1.7.30 desde el lockfile del proyecto y mantiene las comprobaciones estrictas de dependencias y antigüedad en la copia temporal. El esquema y las rutas de la aplicación siguen intactos.
+
+**Validación local del promotor.** En una copia temporal de Windows con Node.js 26.14.0 y pnpm 12.25.1 pasaron la instalación congelada, cinco importaciones, la validación y generación de Prisma, las 17 pruebas de configuración, tipos, lint y compilación. Ambas auditorías terminaron con código 0. La instalación y las pruebas conservaron el manifiesto, el lockfile `672cb48` y la política temporal. El [ADR 006](adr/006-autenticacion-del-piloto.md) recoge el alcance de la integración pendiente.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.
