@@ -185,6 +185,12 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 **Resultados aportados por el promotor.** En una copia temporal de Windows con Node.js 26.14.0 y pnpm 12.25.1 coincidió la integridad SHA-512 del paquete con el registro. Pasaron la instalación congelada, la validación del esquema, la generación del cliente, las 17 pruebas de configuración, tipos, lint y compilación. `pnpm why effect` mostró únicamente 3.22.1. La auditoría de producción quedó limpia y la de nivel alto terminó con 0. La completa terminó con 1 por minimatch, pendiente en M00-013.
 
-**Revisión y retirada.** Verificar los trabajos de PostgreSQL y Better Auth de la PR en ambas versiones de Node.js. Al actualizar Prisma, quitar la regla y regenerar el lockfile en una copia de prueba. Repetir `pnpm why effect`, la auditoría completa y las pruebas de CI para confirmar que la corrección se mantiene.
+**Integración y retirada.** La [PR #18](https://github.com/z3nixcr/sicolonet/pull/18) se integró en `68c5223`. Al actualizar Prisma, quitar la regla y regenerar el lockfile en una copia de prueba. Repetir `pnpm why effect`, la auditoría completa y las pruebas de CI para confirmar que la corrección se mantiene.
+
+## M00-013 · Actualización de minimatch en las herramientas de lint
+
+**14 de diciembre de 2026 · E00 / Dependencias.** Rama `fix/M00-013-minimatch-security`, base `main@68c5223`. En una copia temporal, `pnpm update minimatch --lockfile-only --ignore-scripts` actualizó de 11.0.9 a 11.0.13 la versión que usa `@typescript-eslint/typescript-estree` y resolvió [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w). Se mantienen minimatch 3.1.5 y Effect 3.22.1. El cambio de dependencias se limita a cuatro líneas de `pnpm-lock.yaml`.
+
+**Validación local del promotor.** En Windows con Node.js 26.14.0 y pnpm 12.25.1 pasaron la instalación con `--frozen-lockfile`, la validación del esquema, la generación del cliente, las 17 pruebas de configuración, tipos, lint y compilación. Tanto `pnpm audit --prod` como `pnpm audit` terminaron con código 0 y sin avisos de vulnerabilidades. El identificador del lockfile se mantuvo en `f66f8fa` durante las pruebas. El seguimiento de ESLint continúa en M00-008.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

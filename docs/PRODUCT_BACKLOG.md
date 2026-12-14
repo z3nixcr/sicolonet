@@ -158,7 +158,7 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 
 ## M00-012 · Revisar el aviso de Effect en Prisma
 
-- **Módulo y prioridad** M00 · P0. **Estado** Corrección verificada en copia local, en revisión.
+- **Módulo y prioridad** M00 · P0. **Estado** Integrada mediante la [PR #18](https://github.com/z3nixcr/sicolonet/pull/18) en `68c5223`.
 - **Épica / feature / historia** E00 / Dependencias / Como responsable de CI quiero usar Prisma sin la versión vulnerable de Effect.
 - **Descripción y áreas** Revisar [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw) en `@prisma/config@7.10.1` → `effect@3.20.0`. Fijar temporalmente `effect@3.22.1` solo para ese paquete en `pnpm-workspace.yaml` y actualizar `pnpm-lock.yaml`. Retirar la regla al verificar una versión estable de Prisma que resuelva la alerta por sí misma.
 - **Dependencias y riesgo** M00-007 y M01-004. Forzar una versión fuera de la fijada por el proveedor puede afectar a la CLI.
@@ -167,7 +167,7 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 
 ## M00-013 · Actualizar minimatch en las herramientas de lint
 
-- **Módulo y prioridad** M00 · P1. **Estado** Propuesta para una PR independiente.
+- **Módulo y prioridad** M00 · P1. **Estado** Actualización a `minimatch@11.0.13` verificada en copia local, en revisión.
 - **Épica / feature / historia** E00 / Dependencias / Como desarrollador quiero mantener las reglas de lint con dependencias corregidas.
 - **Descripción y áreas** Revisar [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w) en `@typescript-eslint/typescript-estree` → `minimatch@11.0.9`. Probar una actualización selectiva del lockfile a una versión corregida del rango actual.
 - **Dependencias y riesgo** M00-008 y M01-004. Evitar cambios de versión mayor y modificaciones de otras ramas del árbol.
