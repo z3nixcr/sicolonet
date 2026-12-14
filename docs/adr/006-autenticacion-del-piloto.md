@@ -29,7 +29,7 @@ Las ocho comparaciones coinciden. El paquete declara las exportaciones `better-a
 
 ## Límites entre sesión y centro
 
-1. Un servicio exclusivo del servidor valida la sesión y obtiene un identificador de usuario estable. Los modelos de identidad previstos son User, Account, Session y Verification. La identidad pertenece a la plataforma. Una persona del expediente escolar puede existir sin cuenta.
+1. Un servicio exclusivo del servidor valida la sesión y obtiene un identificador de usuario estable. Los modelos de identidad son `User`, `Account`, `Session` y `Verification`. La identidad pertenece a la plataforma. Una persona del expediente escolar puede existir sin cuenta.
 2. El centro de la ruta sirve para solicitar acceso. M01-001 resolverá la membresía activa por usuario y centro, con sus roles locales vigentes. La consulta inicial necesita un acceso restringido por identidad antes de fijar el contexto institucional. El diseño de ese acceso queda pendiente. Una invitación debe fijar destinatario, centro y roles, caducar y consumirse una sola vez.
 3. Tras autorizar la acción, el servidor fija el contexto local de la transacción y aplica los permisos del recurso. Véase [ADR 002](002-aislamiento-institucional.md). Suspender la membresía en A debe impedir la siguiente operación en A y conservar el acceso válido en B. Revocar la sesión debe bloquear ambos centros para esa sesión.
 
@@ -58,5 +58,20 @@ El alta se simula con una cuenta creada en la base de prueba y la entrega con un
 ## M01-005 · Dependencia del proyecto
 
 El proyecto fija `better-auth@1.7.30` y el lockfile incluye `@better-auth/prisma-adapter@1.7.30` como dependencia transitiva. El ensayo instala ese mismo árbol con `pnpm install --frozen-lockfile`. Al actualizar la biblioteca, revisar el cambio del lockfile y repetir las pruebas de sesión y recuperación en ambas versiones de Node.js.
+
+## M01-006 · Esquema de identidad aprobado el 14 de diciembre de 2026
+
+La aplicación y el ensayo comparten [un único esquema Prisma](../../prisma/schema.prisma). Se conservan los nombres de las cuatro tablas en `public` y los identificadores `String` del ensayo. Better Auth genera los identificadores en sus flujos. Quien inserte registros directamente con Prisma debe proporcionar el `id`.
+
+| Modelo | Contrato |
+|---|---|
+| `User` | Cuenta global con correo único y `emailVerified` inicialmente falso. La membresía determina los roles en cada centro. |
+| `Session` | Token único, fecha de caducidad e índice por usuario para localizar sus sesiones. |
+| `Account` | La pareja `providerId` y `accountId` es única. El índice por usuario permite localizar sus credenciales. |
+| `Verification` | El identificador está indexado y puede repetirse. La caducidad se registra en `expiresAt`. El modelo carece de clave foránea a `User`. |
+
+**Correo.** Las altas y los cambios de correo deben eliminar espacios exteriores y convertir el valor a minúsculas antes de guardarlo. El esquema declara `email @unique`. Esta restricción por sí sola permite variantes de mayúsculas con la configuración habitual de PostgreSQL. M01-007 incorporará la comprobación SQL para las escrituras directas y probará el rechazo de valores sin normalizar.
+
+**Bajas.** Al borrar físicamente un usuario, las claves foráneas eliminan en cascada sus sesiones y cuentas de proveedor. La baja en un centro se gestiona mediante su membresía y conserva la identidad global, el acceso a otros centros y el historial escolar. La caducidad y la limpieza de verificaciones son independientes de estas cascadas.
 
 Referencias de integración · [Next.js](https://better-auth.com/docs/integrations/next) · [Prisma](https://better-auth.com/docs/adapters/prisma) · [sesiones](https://better-auth.com/docs/concepts/session-management) · [opciones](https://better-auth.com/docs/reference/options).

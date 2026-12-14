@@ -148,7 +148,7 @@ La prueba de aislamiento entre centros con conexiones reutilizadas corresponde a
 
 ## M01 · Identidad y aislamiento institucional
 
-**Inicio autorizado el 13 de diciembre de 2026.** La [PR #14](https://github.com/z3nixcr/sicolonet/pull/14) cerró M00 en `da9ed7b`. El promotor confirmó que el personal de administración, secretaría y docencia del piloto dispondrá de correo individual verificable. La selección de Better Auth se aprobó en M01-004. Siguen pendientes las rutas de autenticación, los modelos de identidad y la elección del canal de correo.
+**Inicio autorizado el 13 de diciembre de 2026.** La [PR #14](https://github.com/z3nixcr/sicolonet/pull/14) cerró M00 en `da9ed7b`. El promotor confirmó que el personal de administración, secretaría y docencia del piloto dispondrá de correo individual verificable. La selección de Better Auth se aprobó en M01-004. M01-006 centraliza los modelos de identidad. Siguen pendientes la primera migración, las rutas de autenticación y la elección del canal de correo.
 
 ### M01-002 · Aislamiento en una conexión reutilizada
 
@@ -195,8 +195,14 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 ## M01-005 · Better Auth como dependencia directa
 
-**14 de diciembre de 2026 · E01 / Autenticación.** Rama `feat/M01-005-better-auth-dependency`, base `main@8a45cb0`, tras la integración de M00-013 en la [PR #19](https://github.com/z3nixcr/sicolonet/pull/19). El [ensayo](../scripts/auth-probe/run.sh) instala Better Auth 1.7.30 desde el lockfile del proyecto y mantiene las comprobaciones estrictas de dependencias y antigüedad en la copia temporal. El esquema y las rutas de la aplicación siguen intactos.
+**14 de diciembre de 2026 · E01 / Autenticación.** Rama `feat/M01-005-better-auth-dependency`, base `main@8a45cb0`, tras la integración de M00-013 en la [PR #19](https://github.com/z3nixcr/sicolonet/pull/19). El [ensayo](../scripts/auth-probe/run.sh) instala Better Auth 1.7.30 desde el lockfile del proyecto y mantiene las comprobaciones estrictas de dependencias y antigüedad en la copia temporal. La [PR #20](https://github.com/z3nixcr/sicolonet/pull/20) se integró en `895f389` sin modificar el esquema ni las rutas de la aplicación.
 
 **Validación local del promotor.** En una copia temporal de Windows con Node.js 26.14.0 y pnpm 12.25.1 pasaron la instalación congelada, cinco importaciones, la validación y generación de Prisma, las 17 pruebas de configuración, tipos, lint y compilación. Ambas auditorías terminaron con código 0. La instalación y las pruebas conservaron el manifiesto, el lockfile `672cb48` y la política temporal. El [ADR 006](adr/006-autenticacion-del-piloto.md) recoge el alcance de la integración pendiente.
+
+## M01-006 · Esquema de identidad
+
+**14 de diciembre de 2026 · E01 / Identidad.** Base `main@895f389`. [Prisma](../prisma/schema.prisma) reúne los cuatro modelos de Better Auth. El [ensayo](../scripts/auth-probe/run.sh) usa el archivo directamente y reserva las rutas y los datos sintéticos para la copia temporal. El [ADR 006](adr/006-autenticacion-del-piloto.md) registra las decisiones sobre identificadores, correo, cascadas y nombres de tablas.
+
+**Verificación.** El esquema coincide byte por byte con el que generaba el ensayo de la PR #20. La validación en ejecución de este cambio corresponde a la CI de su propia PR. M01-007 queda pendiente para la migración, la restricción de normalización del correo y los permisos. El cliente generado ya expone los modelos antes de que existan las tablas persistentes.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

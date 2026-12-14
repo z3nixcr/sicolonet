@@ -53,7 +53,6 @@ mkdir -p "$route"
 mv "$fixtures/route.ts.in" "$route/route.ts"
 mv "$fixtures/probe-auth.ts.in" probe-auth.ts
 mv "$fixtures/check.mjs" check.mjs
-cat "$fixtures/models.prisma" >> prisma/schema.prisma
 
 node --version
 pnpm --version
