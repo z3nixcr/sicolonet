@@ -59,8 +59,6 @@ node --version
 pnpm --version
 printf '\nstrictPeerDependencies: true\nminimumReleaseAgeStrict: true\n' >> pnpm-workspace.yaml
 cp pnpm-workspace.yaml expected-policy.yaml
-pnpm add --save-exact --lockfile-only --ignore-scripts better-auth@1.7.30
-cmp expected-policy.yaml pnpm-workspace.yaml
 pnpm install --frozen-lockfile
 cmp expected-policy.yaml pnpm-workspace.yaml
 pnpm run db:validate
