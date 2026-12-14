@@ -225,13 +225,29 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 
 ## M01-005 · Incorporar Better Auth como dependencia directa
 
-- **Módulo y prioridad** M01 · P0. **Estado** Verificación local completada, en revisión.
+- **Módulo y prioridad** M01 · P0. **Estado** Integrada mediante la [PR #20](https://github.com/z3nixcr/sicolonet/pull/20) en `895f389`.
 - **Épica / feature / historia** E01 / Autenticación / Como responsable del piloto quiero que el ensayo de sesiones use las mismas versiones que la aplicación.
 - **Dependencias** M01-004, M00-012 y M00-013.
-- **Alcance** Fijar `better-auth@1.7.30` en `package.json`, actualizar `pnpm-lock.yaml` y retirar la resolución adicional de `scripts/auth-probe/run.sh`. Mantener los modelos y las rutas de prueba en la copia temporal.
+- **Alcance** Fijar `better-auth@1.7.30` en `package.json`, actualizar `pnpm-lock.yaml` y retirar la resolución adicional de `scripts/auth-probe/run.sh`. En esta etapa los modelos y las rutas solo existían en la copia temporal.
 - **Aceptación y pruebas** Verificar instalación congelada, importaciones, auditorías, Prisma, tipos, lint y compilación. Ejecutar las matrices de PostgreSQL y Better Auth con el lockfile del proyecto.
 - **Riesgo** Confundir la disponibilidad de la biblioteca con la activación del acceso al piloto.
 - **Commit sugerido** `build(deps): pin Better Auth and use the project lockfile in the probe`.
+
+## M01-006 · Centralizar el esquema de identidad en Prisma
+
+- **Módulo y prioridad** M01 · P0. **Estado** Diseño aprobado y preparación técnica.
+- **Épica / feature / historia** E01 / Identidad / Como responsable del piloto quiero que la aplicación y el ensayo de autenticación usen los mismos modelos.
+- **Dependencias** M01-004, M01-005 y [ADR 006](adr/006-autenticacion-del-piloto.md).
+- **Alcance** Trasladar los cuatro modelos a `prisma/schema.prisma`. Eliminar la copia de prueba y el paso que la añadía al esquema. Conservar los índices, las restricciones y las relaciones ensayadas.
+- **Aceptación y pruebas** Verificar que el esquema coincide con el que usaba el ensayo. Validar Prisma, generar el cliente y pasar tipos, lint, compilación y los 14 escenarios de autenticación por versión de Node.js con PostgreSQL temporal.
+- **Riesgo** Generar el cliente antes de que existan las tablas persistentes. Mantener las rutas de autenticación en el ensayo hasta integrar la persistencia y el servicio.
+- **Commit sugerido** `feat(identity): centralize Better Auth models in the Prisma schema`.
+
+## M01-007 · Preparar la primera migración de identidad y sus permisos
+
+- **Módulo y prioridad** M01 · P0. **Estado** Propuesta posterior a M01-006.
+- **Alcance** Revisar el SQL de la migración, exigir correo en minúsculas sin espacios exteriores y conceder a la aplicación solo los permisos necesarios. Mantener la propiedad de las tablas en el rol de migración.
+- **Aceptación y pruebas** Ensayar en PostgreSQL desechable la creación de las cuatro tablas, las restricciones de correo y credenciales, la revocación y las cascadas. Comprobar el acceso de cada rol y la reproducción del historial con la base auxiliar.
 
 ## M03-001 · Formalizar una solicitud aprobada de forma idempotente
 
