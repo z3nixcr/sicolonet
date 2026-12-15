@@ -36,6 +36,7 @@ jobs:
           "${mailpit[@]}" stop
           "${mailpit[@]}" up -d --wait --wait-timeout 60
           node scripts/mailpit/check.mjs --empty
+          node scripts/mailpit/check.mjs
           "${mailpit[@]}" down
           "${mailpit[@]}" up -d --wait --wait-timeout 60
           node scripts/mailpit/check.mjs --empty

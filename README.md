@@ -218,7 +218,7 @@ Para reproducir el ensayo desde la raíz en una terminal Bash de Linux o WSL con
 
 El [proyecto de Mailpit](compose.mailpit.yaml) permite inspeccionar un mensaje sintético según el [ADR 007](docs/adr/007-correo-transaccional.md). Tiene su propia red de Compose y un buzón temporal. PostgreSQL y las pruebas de autenticación funcionan con Mailpit apagado. La conexión de Better Auth al buzón local queda para M01-012.
 
-Usa Docker Desktop con contenedores Linux o Docker Engine local, Compose v2, Node.js del proyecto y curl con soporte SMTP. Comprueba que el motor Docker sea 28 o posterior por las [limitaciones de los puertos locales en versiones anteriores](https://docs.docker.com/engine/network/port-publishing/). Desde la raíz del repositorio, ejecuta en PowerShell o Bash lo siguiente.
+Usa Docker Desktop con contenedores Linux o Docker Engine local, Node.js del proyecto y curl con soporte SMTP. La opción `--wait-timeout` requiere Docker Compose v2.17.0 o posterior. Consulta la versión instalada con `docker compose version`. Usa Docker Engine 28 o posterior por las [limitaciones de los puertos locales en versiones anteriores](https://docs.docker.com/engine/network/port-publishing/). Desde la raíz del repositorio, ejecuta en PowerShell o Bash lo siguiente.
 
 ```sh
 docker compose -p sicolonet-mailpit -f compose.mailpit.yaml config --quiet
