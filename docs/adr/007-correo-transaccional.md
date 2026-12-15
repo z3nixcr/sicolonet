@@ -13,10 +13,10 @@ El servidor recibe una función [`SendAuthMail`](../../src/lib/auth/server.ts) p
 | Entorno | Canal | Qué permite comprobar |
 |---|---|---|
 | Pruebas automatizadas | [Buzón en memoria](../../scripts/auth-probe/probe-auth.ts.in) existente, con datos sintéticos y sin red de correo | Flujos de identidad, sesiones y recuperación reproducibles en CI |
-| Desarrollo local | Mailpit opcional en Docker, previsto en M01-010 | Inspección de mensajes HTML y texto plano, destinatario y enlaces de prueba |
+| Desarrollo local | [Mailpit local opcional](../../compose.mailpit.yaml) en Docker desde M01-010 | Inspección de mensajes HTML y texto plano, destinatario y enlaces de prueba |
 | Piloto con personal real | Canal pendiente de validación y aprobación | Entrega a buzones individuales, recuperación y gestión de incidencias |
 
-Mailpit se limitará a la interfaz local, con almacenamiento efímero y sin reenvío ni retransmisión externa. Si falta o falla el transporte seleccionado, la entrega debe fallar de forma controlada. Queda prohibido cambiar automáticamente de entorno o dirigir correo real a un buzón de pruebas.
+Mailpit publica los puertos en la interfaz local y usa almacenamiento efímero. El [ensayo de infraestructura](../../scripts/mailpit/check.mjs) comprueba su configuración sin reenvío ni retransmisión externa. La integración del transporte de Better Auth queda para M01-012. Si falta o falla el transporte seleccionado, la entrega debe fallar de forma controlada. Queda prohibido cambiar automáticamente de entorno o dirigir correo real a un buzón de pruebas.
 
 Las plantillas en español usarán el enlace generado por Better Auth. Se comprobará su origen antes de enviarlo. Se excluirán los datos académicos, los recursos externos de seguimiento y el token como campo adicional del mensaje. El enlace ya contiene información sensible.
 
