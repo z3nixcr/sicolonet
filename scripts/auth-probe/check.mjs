@@ -12,12 +12,12 @@ const email = "staff@example.test";
 const password = secret();
 let stage = "setup";
 
-async function call(path, status, body, client) {
+async function call(path, status, body, client, requestOrigin = origin) {
   const handler = body ? POST : GET;
   const response = await handler(new Request(origin + "/api/auth/" + path, {
     method: body ? "POST" : "GET",
     headers: {
-      origin,
+      origin: requestOrigin,
       ...(body && { "content-type": "application/json" }),
       ...(client && { cookie: client.cookie }),
     },
@@ -41,9 +41,11 @@ function takeToken(kind) {
 async function login(value = password) {
   const response = await call("sign-in/email", 200, { email, password: value });
   const header = response.headers.getSetCookie().find(
-    (item) => item.startsWith("better-auth.session_token="),
+    (item) => /^(?:__Secure-|__Host-)?better-auth\.session_token=/.test(item),
   );
   assert.match(header, /;\s*HttpOnly\b/i);
+  assert.match(header, /;\s*Secure\b/i);
+  assert.match(header, /;\s*SameSite=Lax\b/i);
   const { token } = await response.json();
   assert.ok(token);
   return { cookie: header.split(";")[0], token };
@@ -73,6 +75,7 @@ async function checkDatabase(db) {
     assert.equal(await model.count(), 0);
   }
   await call("get-session", 404);
+  process.env.BETTER_AUTH_URL = origin;
   process.env.BETTER_AUTH_SECRET = secret();
   process.env.SICOLONET_AUTH_PROBE = "1";
   await session(undefined, false);
@@ -112,6 +115,11 @@ async function checkSessions(db) {
   stage = "7.5 authenticated session";
   const first = await login();
   await session(first, true);
+
+  stage = "M01-008 origin protection";
+  await call("sign-out", 403, {}, first, "https://other.example.test");
+  await session(first, true);
+  console.log("PASS M01-008 - secure cookie and rejected cross-origin logout");
 
   stage = "7.6 logout";
   await call("sign-out", 200, {}, first);

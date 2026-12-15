@@ -200,13 +200,17 @@ El resultado esperado es `sicolonet_shadow`, `sicolonet_migrator` y `f`. Solo en
 
 Para desactivar la opción, elimina la línea `PRISMA_SHADOW_DATABASE` de la fuente activa. Esto conserva las dos bases. La prueba con historial ficticio se ejecuta únicamente en la instancia desechable de CI.
 
-## Prueba de autenticación del piloto
+## Autenticación del piloto
 
 El [ADR 006](docs/adr/006-autenticacion-del-piloto.md) registra la elección de Better Auth. El proyecto incluye `better-auth@1.7.30` como dependencia directa. El [esquema Prisma](prisma/schema.prisma) define `User`, `Session`, `Account` y `Verification`. Tanto la aplicación como el ensayo generan el cliente desde ese archivo.
 
 La [primera migración](prisma/migrations/20261215000000_identity/migration.sql) crea las cuatro tablas y concede los permisos del [ADR 006](docs/adr/006-autenticacion-del-piloto.md). Requiere los dos roles locales y el esquema `public` existente. Tanto `pnpm run db:validate` como `pnpm run db:generate` conservan intacta la base de datos. Aplicar la migración a una base persistente es una operación independiente. Las rutas de autenticación siguen limitadas a la copia temporal.
 
-Para revisar la PR, abre los trabajos de [GitHub Actions](.github/workflows/auth-probe.yml). En Node.js 24 y 26 busca `PASS M01-007`, `PASS 7.1-7.8` y `PASS 8.1-8.6`. El ensayo aplica el historial versionado en PostgreSQL desechable, comprueba la segunda ejecución y reproduce las migraciones en su propia base auxiliar.
+La [configuración del servidor](src/lib/auth/server.ts) se inicializa al llamar a `createAuth` con una función de entrega de correo. El ensayo proporciona su propio buzón en memoria. La aplicación todavía carece de rutas públicas de autenticación y de proveedor de correo.
+
+Para compilar o ejecutar el ensayo puedes dejar las variables de autenticación sin definir. Cuando se habilite la integración, configura en el servidor un único `BETTER_AUTH_URL` con el origen HTTPS canónico, sin ruta, puerto predeterminado explícito ni parámetros. Solo en desarrollo y pruebas se admite HTTP con `localhost` o `127.0.0.1`. Usa un `BETTER_AUTH_SECRET` estable y distinto por entorno, generado con 32 bytes aleatorios en hexadecimal (`openssl rand -hex 32`). Guárdalo en el gestor de secretos o en `.env.local` para desarrollo. Evita incluirlo en registros, commits o variables públicas.
+
+Para revisar la PR, abre los trabajos de [GitHub Actions](.github/workflows/auth-probe.yml). En Node.js 24 y 26 busca `PASS M01-007`, `PASS M01-008`, `PASS 7.1-7.8` y `PASS 8.1-8.6`. El ensayo aplica el historial versionado en PostgreSQL desechable, comprueba la segunda ejecución y reproduce las migraciones en su propia base auxiliar.
 
 Para reproducir el ensayo desde la raíz en una terminal Bash de Linux o WSL con Git, Node.js, pnpm, OpenSSL y Docker disponibles, ejecuta `bash scripts/auth-probe/run.sh`. El script usa los archivos confirmados de `HEAD`, instala las dependencias en una copia temporal con `pnpm install --frozen-lockfile` y crea un contenedor PostgreSQL independiente. No requiere archivos de entorno ni levantar Compose. Al terminar retira el contenedor y la copia. El fallo provocado en la recuperación es intencional. Un código de salida distinto de cero indica que debe revisarse la ejecución.
 

@@ -245,12 +245,21 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 
 ## M01-007 · Preparar la primera migración de identidad y sus permisos
 
-- **Módulo y prioridad** M01 · P0. **Estado** Ensayo local superado. Revisión de la migración y CI en la PR.
+- **Módulo y prioridad** M01 · P0. **Estado** Integrada en la [PR #22](https://github.com/z3nixcr/sicolonet/pull/22) y aplicada en la base local del promotor.
 - **Dependencias** M00-010, M01-006 y [ADR 006](adr/006-autenticacion-del-piloto.md).
 - **Alcance** Revisar el SQL de la migración, exigir correo en minúsculas sin espacios exteriores y conceder a la aplicación solo los permisos necesarios. Mantener la propiedad de las tablas en el rol de migración.
 - **Aceptación y pruebas** Ensayar en PostgreSQL desechable la creación de las cuatro tablas, las restricciones de correo y credenciales, la revocación y las cascadas. Comprobar el acceso de cada rol y la reproducción del historial con la base auxiliar. Verificar la integridad del registro de Prisma y repetir los 14 escenarios de Better Auth sin ampliar permisos sobre las tablas.
 - **Riesgo** La aplicación persistente se realiza por separado tras revisar el destino y autorizar la operación.
 - **Commit sugerido** `feat(identity): add initial identity migration and verify restricted grants`.
+
+## M01-008 · Compartir la configuración de Better Auth del servidor
+
+- **Módulo y prioridad** M01 · P0. **Estado** En validación.
+- **Dependencias** M01-007 y [ADR 006](adr/006-autenticacion-del-piloto.md).
+- **Alcance** Centralizar la creación de Better Auth y validar secreto, origen y canal de correo al inicializarla. Reutilizar Prisma con transacciones. Mantener las rutas y el buzón sintético dentro del ensayo.
+- **Aceptación y pruebas** Compilar sin secretos. Rechazar configuración incompleta, comprobar los atributos de sesión y denegar el cierre desde otro origen. Repetir los 14 escenarios con PostgreSQL desechable.
+- **Riesgo** Publicar rutas antes de disponer de entrega de correo, límites de intentos y tratamiento de errores revisados.
+- **Commit sugerido** `feat(auth): share server configuration with the authentication probe`.
 
 ## M03-001 · Formalizar una solicitud aprobada de forma idempotente
 

@@ -1,6 +1,6 @@
 # Seguridad y operación
 
-El [ADR 006](adr/006-autenticacion-del-piloto.md) recoge la elección de Better Auth para el piloto. La integración y el canal de correo siguen pendientes. Los controles siguientes son criterios de aceptación para la aplicación.
+El [ADR 006](adr/006-autenticacion-del-piloto.md) recoge la elección de Better Auth para el piloto. El módulo de servidor exige un origen explícito, un secreto privado y una función de entrega de correo. Las rutas públicas y el canal de correo real siguen pendientes. Los controles siguientes son criterios de aceptación para la aplicación.
 
 Antes del piloto, acordar costes y un canal verificado de invitación y recuperación para los correos individuales del personal. Invitaciones de un solo uso, con expiración, centro y rol fijados por el emisor autorizado. Limitar intentos y auditar concesión y revocación de privilegios. Exigir autenticación reforzada para administradores privilegiados antes de producción.
 
