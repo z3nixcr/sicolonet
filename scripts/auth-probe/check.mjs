@@ -156,10 +156,14 @@ async function checkRecovery(db, a) {
   const expired = takeToken("reset");
 
   stage = "8.2 expired link";
-  const changed = await db.verification.updateMany({
-    where: { value: "staff" }, data: { expiresAt: new Date(0) },
+  // Keep the same link without granting UPDATE on Verification to the app.
+  await db.$transaction(async (tx) => {
+    const rows = await tx.verification.findMany({ where: { value: "staff" } });
+    assert.equal(rows.length, 1);
+    const row = rows[0];
+    await tx.verification.delete({ where: { id: row.id } });
+    await tx.verification.create({ data: { ...row, expiresAt: new Date(0) } });
   });
-  assert.equal(changed.count, 1);
   const rejected = await reset(expired, 400);
   assert.equal((await rejected.json()).code, "INVALID_TOKEN");
   assert.equal(await attempts(), 0);

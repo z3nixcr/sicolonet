@@ -235,7 +235,7 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 
 ## M01-006 · Centralizar el esquema de identidad en Prisma
 
-- **Módulo y prioridad** M01 · P0. **Estado** Diseño aprobado y preparación técnica.
+- **Módulo y prioridad** M01 · P0. **Estado** Integrada en la PR #21.
 - **Épica / feature / historia** E01 / Identidad / Como responsable del piloto quiero que la aplicación y el ensayo de autenticación usen los mismos modelos.
 - **Dependencias** M01-004, M01-005 y [ADR 006](adr/006-autenticacion-del-piloto.md).
 - **Alcance** Trasladar los cuatro modelos a `prisma/schema.prisma`. Eliminar la copia de prueba y el paso que la añadía al esquema. Conservar los índices, las restricciones y las relaciones ensayadas.
@@ -245,9 +245,12 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 
 ## M01-007 · Preparar la primera migración de identidad y sus permisos
 
-- **Módulo y prioridad** M01 · P0. **Estado** Propuesta posterior a M01-006.
+- **Módulo y prioridad** M01 · P0. **Estado** Ensayo local superado. Revisión de la migración y CI en la PR.
+- **Dependencias** M00-010, M01-006 y [ADR 006](adr/006-autenticacion-del-piloto.md).
 - **Alcance** Revisar el SQL de la migración, exigir correo en minúsculas sin espacios exteriores y conceder a la aplicación solo los permisos necesarios. Mantener la propiedad de las tablas en el rol de migración.
-- **Aceptación y pruebas** Ensayar en PostgreSQL desechable la creación de las cuatro tablas, las restricciones de correo y credenciales, la revocación y las cascadas. Comprobar el acceso de cada rol y la reproducción del historial con la base auxiliar.
+- **Aceptación y pruebas** Ensayar en PostgreSQL desechable la creación de las cuatro tablas, las restricciones de correo y credenciales, la revocación y las cascadas. Comprobar el acceso de cada rol y la reproducción del historial con la base auxiliar. Verificar la integridad del registro de Prisma y repetir los 14 escenarios de Better Auth sin ampliar permisos sobre las tablas.
+- **Riesgo** La aplicación persistente se realiza por separado tras revisar el destino y autorizar la operación.
+- **Commit sugerido** `feat(identity): add initial identity migration and verify restricted grants`.
 
 ## M03-001 · Formalizar una solicitud aprobada de forma idempotente
 
