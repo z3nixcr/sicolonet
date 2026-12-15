@@ -1,46 +1,16 @@
 import "server-only";
 
-import { betterAuth } from "better-auth";
-import { prismaAdapter } from "better-auth/adapters/prisma";
-import { getPrisma } from "./src/lib/db/prisma";
+import { createAuth } from "./src/lib/auth/server";
 
-export const origin = "http://127.0.0.1:3100";
+// In-process Requests only. No listener, DNS lookup or external delivery.
+export const origin = "https://auth.example.test";
 export const inbox = new Map<string, string>();
-
-function createAuth() {
-  const secret = process.env.BETTER_AUTH_SECRET;
-  if (!secret) throw new Error("Missing ephemeral secret");
-
-  return betterAuth({
-    baseURL: origin,
-    secret,
-    database: prismaAdapter(getPrisma(), {
-      provider: "postgresql",
-      transaction: true,
-    }),
-    session: { cookieCache: { enabled: false } },
-    emailVerification: {
-      sendOnSignIn: true,
-      sendVerificationEmail: async ({ user, token }) => {
-        inbox.set("verify:" + user.email, token);
-      },
-    },
-    emailAndPassword: {
-      enabled: true,
-      disableSignUp: true,
-      requireEmailVerification: true,
-      revokeSessionsOnPasswordReset: true,
-      sendResetPassword: async ({ user, token }) => {
-        inbox.set("reset:" + user.email, token);
-      },
-    },
-    telemetry: { enabled: false },
-    logger: { disabled: true },
-  });
-}
 
 let instance: ReturnType<typeof createAuth> | undefined;
 
 export function getAuth() {
-  return (instance ??= createAuth());
+  return (instance ??= createAuth(async ({ kind, email, url, token }) => {
+    if (new URL(url).origin !== origin) throw new Error("Unexpected mail origin");
+    inbox.set(kind + ":" + email, token);
+  }));
 }

@@ -37,11 +37,12 @@ trap cleanup EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
+unset BETTER_AUTH_URL BETTER_AUTH_SECRETS BETTER_AUTH_TRUSTED_ORIGINS
 unset DATABASE_URL MIGRATION_DATABASE_URL PRISMA_SHADOW_DATABASE BETTER_AUTH_SECRET \
   SICOLONET_AUTH_PROBE POSTGRES_PASSWORD PGPASSWORD PGUSER PGHOST PGPORT PGDATABASE
 export NEXT_TELEMETRY_DISABLED=1
 
-git archive HEAD -- app public src/lib/db prisma/schema.prisma prisma/migrations prisma.config.ts \
+git archive HEAD -- app public src/lib/db src/lib/auth prisma/schema.prisma prisma/migrations prisma.config.ts \
   next.config.ts tsconfig.json eslint.config.mjs package.json pnpm-lock.yaml \
   pnpm-workspace.yaml scripts/postgres/local-roles.sql scripts/postgres/local-shadow.sql scripts/auth-probe |
   tar -x -C "$work"
@@ -62,6 +63,7 @@ pnpm install --frozen-lockfile
 cmp expected-policy.yaml pnpm-workspace.yaml
 pnpm run db:validate
 pnpm run typecheck
+node --conditions=react-server --import tsx --test "$fixtures/config.test.mjs"
 pnpm run lint
 pnpm run build
 

@@ -6,7 +6,7 @@
 
 Adoptar Better Auth con el adaptador de Prisma, sesiones en PostgreSQL y el App Router de Next.js. La versión ensayada es 1.7.30. Mantener el registro público cerrado, exigir correo verificado y contraseña y reservar las altas para invitaciones autorizadas. Desactivar la caché de sesión en cookie para consultar la sesión persistida en la siguiente petición.
 
-La integración de la aplicación y las invitaciones siguen pendientes. Antes del envío real hay que acordar canal, coste, tratamiento de datos y recuperación.
+La publicación de rutas, el envío real de correo y las invitaciones siguen pendientes. Antes del envío real hay que acordar canal, coste, tratamiento de datos y recuperación.
 
 | Alternativa | Beneficio | Coste o límite |
 |---|---|---|
@@ -88,3 +88,11 @@ La [migración](../../prisma/migrations/20261215000000_identity/migration.sql) e
 | Verification | Ninguna | Permitido |
 
 El historial de Prisma queda reservado al migrador y al administrador. El ensayo usa una secuencia y un trigger temporales para simular un fallo. Solo la secuencia de prueba requiere permisos adicionales. Para simular la caducidad de un enlace, el ensayo sustituye el registro en una transacción y conserva el identificador y el valor originales.
+
+## M01-008 · Configuración del servidor
+
+La [fábrica de autenticación](../../src/lib/auth/server.ts) se comparte con el ensayo. El servidor que la invoca conserva la instancia y proporciona la entrega de correo. Crear la instancia sin ese canal debe fallar antes de acceder a Prisma. El buzón en memoria, los usuarios sintéticos y la ruta de prueba solo existen en el ensayo. Nunca registrar los mensajes, enlaces ni tokens.
+
+La [validación](../../src/lib/auth/config.ts) exige un origen canónico explícito y un secreto de 32 bytes representado por 64 dígitos hexadecimales. El formato permite detectar errores de configuración. La aleatoriedad depende del generador. Se rechazan listas adicionales de secretos y orígenes hasta acordar una política de rotación y confianza. Para HTTP local se exige desarrollo o pruebas. Sobre HTTPS se fuerza la marca Secure. Se conservan las comprobaciones de origen y CSRF de Better Auth.
+
+El adaptador usa `getPrisma()` con transacciones y los permisos de M01-007. La recuperación revoca las sesiones al cambiar la contraseña. El ensayo comprueba los atributos de la cookie y la denegación de un cierre de sesión desde otro origen mediante solicitudes en memoria. Quedan pendientes las pruebas de navegador y transporte real.

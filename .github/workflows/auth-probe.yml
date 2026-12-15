@@ -8,6 +8,7 @@ on:
       - scripts/postgres/local-roles.sql
       - scripts/postgres/local-shadow.sql
       - "src/lib/db/**"
+      - "src/lib/auth/**"
       - "app/**"
       - prisma/schema.prisma
       - "prisma/migrations/**"

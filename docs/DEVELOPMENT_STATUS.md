@@ -211,6 +211,12 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 **Ensayo local aportado por el promotor.** En Windows con Node.js 26.14.0, Prisma 7.10.1 y PostgreSQL 17.12 desechable se comprobaron la reversión del DDL, los permisos, las restricciones y las cascadas. Prisma registró la migración una sola vez. Pasaron el segundo despliegue, la comparación con el esquema y la reproducción en la base auxiliar. Los 14 escenarios de Better Auth pasaron con permisos restringidos y el historial se mantuvo intacto.
 
-**Seguimiento.** Consultar la [matriz de CI](../.github/workflows/auth-probe.yml) para las ejecuciones en Linux. El ensayo local no aplicó la migración a la base persistente. Su aplicación requiere autorización independiente.
+**Cierre local confirmado por el promotor.** Tras integrar la [PR #22](https://github.com/z3nixcr/sicolonet/pull/22) en `4ec756f`, se verificó una copia previa y se autorizó la aplicación a PostgreSQL local persistente. Pasaron el despliegue, el estado y la comparación de Prisma, la comprobación del historial y su checksum, los permisos y la restricción de correo. Pasaron las 17 pruebas de configuración, la conexión de ambos roles, tipos, lint y compilación. Se retiró el directorio temporal y se conservaron la copia y su SHA-256.
+
+## M01-008 · Configuración del servidor de autenticación
+
+**15 de diciembre de 2026 · E01 / Identidad.** Base `main@4ec756f`. La [fábrica del servidor](../src/lib/auth/server.ts) recibe la entrega de correo y reutiliza Prisma. El [ensayo](../scripts/auth-probe/run.sh) consume esa misma configuración. Las variables de autenticación se validan al crear la instancia. Las rutas públicas y el correo real siguen pendientes.
+
+**Verificación.** Consultar la [matriz de CI](../.github/workflows/auth-probe.yml) para las pruebas de configuración, los atributos de cookie, el rechazo de otro origen y los 14 escenarios con PostgreSQL desechable en Node.js 24 y 26. Esta tarea conserva el esquema y los permisos de M01-007.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.
