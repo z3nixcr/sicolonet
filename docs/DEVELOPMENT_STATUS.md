@@ -217,6 +217,14 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 **15 de diciembre de 2026 · E01 / Identidad.** Base `main@4ec756f`. La [fábrica del servidor](../src/lib/auth/server.ts) recibe la entrega de correo y reutiliza Prisma. El [ensayo](../scripts/auth-probe/run.sh) consume esa misma configuración. Las variables de autenticación se validan al crear la instancia. Las rutas públicas y el correo real siguen pendientes.
 
-**Verificación.** Consultar la [matriz de CI](../.github/workflows/auth-probe.yml) para las pruebas de configuración, los atributos de cookie, el rechazo de otro origen y los 14 escenarios con PostgreSQL desechable en Node.js 24 y 26. Esta tarea conserva el esquema y los permisos de M01-007.
+**Cierre de M01-008.** La [PR #23](https://github.com/z3nixcr/sicolonet/pull/23) se integró en `c5ed44f`. Pasaron los cinco trabajos de CI de la PR. El [ensayo de Better Auth](https://github.com/z3nixcr/sicolonet/actions/runs/49518986193) comprobó en Node.js 24 y 26 los atributos de la cookie, el rechazo del cierre de sesión desde otro origen y los 14 escenarios de autenticación y recuperación.
+
+**Verificación local del promotor.** En Windows con Node.js 26.14.0 pasaron las 6 pruebas de configuración de autenticación, las 17 de configuración PostgreSQL, las comprobaciones de ambos roles, tipos, lint y compilación. Prisma indicó que el esquema estaba actualizado. Las dos auditorías de pnpm finalizaron sin vulnerabilidades conocidas. Se confirmó la ausencia de rutas públicas de autenticación.
+
+## M01-009 · Estrategia de correo transaccional
+
+**15 de diciembre de 2026 · E01 / Identidad.** Base `main@c5ed44f`. El responsable aprobó la estrategia del [ADR 007](adr/007-correo-transaccional.md) con 0 USD de gasto adicional inicial y sin dominio propio. Se mantiene el buzón en memoria del ensayo. El [backlog](PRODUCT_BACKLOG.md) reserva Mailpit, las plantillas, el transporte local y las pruebas de abuso y fallos para M01-010 a M01-013.
+
+**Pendiente.** Revisar la documentación. La siguiente implementación propuesta es M01-010. El canal real sigue sin seleccionar y requiere comprobar coste, privacidad y entrega antes de incorporar al personal.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

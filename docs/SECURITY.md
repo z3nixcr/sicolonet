@@ -2,7 +2,7 @@
 
 El [ADR 006](adr/006-autenticacion-del-piloto.md) recoge la elección de Better Auth para el piloto. El módulo de servidor exige un origen explícito, un secreto privado y una función de entrega de correo. Las rutas públicas y el canal de correo real siguen pendientes. Los controles siguientes son criterios de aceptación para la aplicación.
 
-Antes del piloto, acordar costes y un canal verificado de invitación y recuperación para los correos individuales del personal. Invitaciones de un solo uso, con expiración, centro y rol fijados por el emisor autorizado. Limitar intentos y auditar concesión y revocación de privilegios. Exigir autenticación reforzada para administradores privilegiados antes de producción.
+Antes de incorporar personal, verificar el canal de correo individual y el presupuesto según el [ADR 007](adr/007-correo-transaccional.md). Invitaciones de un solo uso, con expiración, centro y rol fijados por el emisor autorizado. Limitar intentos y auditar concesión y revocación de privilegios. Exigir autenticación reforzada para administradores privilegiados antes de producción.
 
 | Superficie | Control y comprobación de aceptación |
 |---|---|
@@ -16,6 +16,18 @@ Antes del piloto, acordar costes y un canal verificado de invitación y recupera
 | Entornos y secretos | Inyectar secretos por entorno, rotarlos y separar credenciales de aplicación, copia y migración. Datos ficticios o anonimizados fuera de producción |
 | Continuidad | Copias cifradas, acceso separado y restauración ensayada en un entorno aislado. Objetivos provisionales de pérdida ≤24 h y recuperación ≤8 h sujetos a coste y aceptación del centro. Verificar integridad y reconstrucción de un centro en presencia del segundo |
 | Datos de menores | Inventariar finalidad, campos mínimos, autorización del tutor, retención y acceso a salud. Validar requisitos jurisdiccionales y contractuales antes del piloto real |
+
+## Correo de autenticación
+
+Criterios de aceptación previos a la apertura de rutas públicas.
+
+- Separar credenciales y destinatarios por entorno. Usar únicamente datos sintéticos en desarrollo y CI. Restringir el buzón local al equipo de desarrollo y desactivar todo reenvío.
+- Comprobar que el origen del enlace coincide con el configurado. Exigir caducidad y uso único. Probar enlaces vencidos y reutilizados, incluido el caso de entrega tardía.
+- En recuperación, evitar que el estado, cuerpo o tiempo de respuesta revelen si una cuenta existe. Medir las diferencias con el canal lento o caído. Limitar solicitudes por cuenta y origen sin bloquear el acceso legítimo.
+- Acotar intentos y espera ante fallos transitorios. Evitar duplicados y detener los reintentos al caducar el enlace. Ante un resultado incierto, comprobar el estado antes de reenviar. Si el canal carece de esa capacidad y de deduplicación, evitar el reenvío automático.
+- Registrar solo identificadores de operación independientes del token, resultado y tiempos. Excluir direcciones, enlaces, tokens, credenciales, cuerpos y respuestas sin filtrar del proveedor. Revisar también los registros de acceso y las trazas de errores.
+
+## Referencias
 
 El [ADR 002](adr/002-aislamiento-institucional.md) recoge la decisión de aislamiento aprobada para el diseño inicial y las verificaciones pendientes de lectura, escritura, reutilización de conexión y recuperación selectiva.
 

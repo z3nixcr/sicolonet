@@ -1,0 +1,49 @@
+# ADR 007 · Correo transaccional del piloto
+
+**Decisión del 15 de diciembre de 2026.** El responsable de SicoloNet aprobó la estrategia de M01-009 con un presupuesto inicial de **0 USD de gasto adicional en correo**. La selección del canal real y su activación quedan pendientes.
+
+## Contexto y alcance
+
+El personal del piloto necesita verificar su correo individual y recuperar su contraseña. SicoloNet aún carece de dominio propio. El [ADR 006](006-autenticacion-del-piloto.md) mantiene cerrado el registro público y separa identidad y membresía. Las invitaciones requieren un flujo posterior con emisor autorizado, centro y rol definidos.
+
+El servidor recibe una función [`SendAuthMail`](../../src/lib/auth/server.ts) para verificación (`verify`) y recuperación (`reset`). Se conserva este contrato para que el transporte pueda cambiar sin modificar las reglas de autenticación.
+
+## Decisión por entorno
+
+| Entorno | Canal | Qué permite comprobar |
+|---|---|---|
+| Pruebas automatizadas | [Buzón en memoria](../../scripts/auth-probe/probe-auth.ts.in) existente, con datos sintéticos y sin red de correo | Flujos de identidad, sesiones y recuperación reproducibles en CI |
+| Desarrollo local | Mailpit opcional en Docker, previsto en M01-010 | Inspección de mensajes HTML y texto plano, destinatario y enlaces de prueba |
+| Piloto con personal real | Canal pendiente de validación y aprobación | Entrega a buzones individuales, recuperación y gestión de incidencias |
+
+Mailpit se limitará a la interfaz local, con almacenamiento efímero y sin reenvío ni retransmisión externa. Si falta o falla el transporte seleccionado, la entrega debe fallar de forma controlada. Queda prohibido cambiar automáticamente de entorno o dirigir correo real a un buzón de pruebas.
+
+Las plantillas en español usarán el enlace generado por Better Auth. Se comprobará su origen antes de enviarlo. Se excluirán los datos académicos, los recursos externos de seguimiento y el token como campo adicional del mensaje. El enlace ya contiene información sensible.
+
+## Alternativas para el envío real
+
+| Alternativa | Condición para considerarla |
+|---|---|
+| Canal institucional existente o subdominio cedido por el centro | Obtener autorización, verificar remitente y control del canal, y acordar quién gestiona incidencias y la retirada del acceso. Un subdominio por sí solo no envía correo. |
+| Brevo | Comprobar activación, remitente visible, cuotas y tratamiento de datos. El plan gratuito indica 300 envíos diarios y puede encolar mensajes al agotarlos. La sustitución temporal del dominio del remitente no garantiza la entrega. |
+| Resend | Reconsiderar al disponer de un dominio autorizado verificable. El dominio de pruebas limita el envío a la dirección de la propia cuenta. |
+
+Estas condiciones se consultaron el 15 de diciembre de 2026. Se revisarán al seleccionar el canal. Ningún proveedor queda contratado. Si las opciones gratuitas incumplen los criterios, se mantiene la prueba con identidades sintéticas y se presenta el coste al responsable antes de asumirlo.
+
+## Condiciones para incorporar al personal
+
+1. El responsable del piloto y el centro revisan remitente, volumen previsto en el día de mayor demanda, margen para recuperaciones, cuotas y posibles cobros. Cualquier gasto requiere aprobación previa.
+2. Se revisan acceso a mensajes y enlaces, retención, ubicación, eliminación, seguimiento de clics y tratamiento de incidencias. Los enlaces apuntan al origen HTTPS autorizado y se conservan sin reescritura.
+3. Tras autorizar una prueba externa, se verifica con buzones controlados la recepción, la vigencia y el uso único de los enlaces, así como el comportamiento ante demora, rechazo, cuota agotada y caída del canal. Se comprueba que la recuperación revoca las sesiones y que el fallo de entrega no concede acceso.
+4. Se demuestra el cumplimiento de los [controles de correo](../SECURITY.md#correo-de-autenticación) y se documentan resultados sin datos sensibles. El responsable aprueba por separado la activación. Hasta entonces las rutas públicas siguen cerradas.
+
+## Evidencia y consecuencias
+
+La [PR #23](https://github.com/z3nixcr/sicolonet/pull/23) integró la configuración del servidor y el ensayo en memoria. Los [14 escenarios](../../scripts/auth-probe/check.mjs) cubren autenticación, sesiones y recuperación. La entrega a un buzón externo, la latencia y el comportamiento en navegador requieren pruebas propias. El [backlog](../PRODUCT_BACKLOG.md) separa M01-010 a M01-013 de esta decisión documental.
+
+## Fuentes
+
+- Mailpit · [Docker](https://mailpit.axllent.org/docs/install/docker/) y [opciones de reenvío y almacenamiento](https://mailpit.axllent.org/docs/configuration/runtime-options/).
+- Brevo · [límites del plan gratuito](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan) y [dominio del remitente](https://help.brevo.com/hc/en-us/articles/16045394674066-Troubleshooting-Domain-authentication).
+- Resend · [restricciones del dominio de prueba](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain).
+- OWASP · [recuperación de contraseñas](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html).

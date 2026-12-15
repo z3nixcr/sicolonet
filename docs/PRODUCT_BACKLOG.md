@@ -254,12 +254,31 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 
 ## M01-008 · Compartir la configuración de Better Auth del servidor
 
-- **Módulo y prioridad** M01 · P0. **Estado** En validación.
+- **Módulo y prioridad** M01 · P0. **Estado** Cerrada tras la [PR #23](https://github.com/z3nixcr/sicolonet/pull/23) y la validación local en `c5ed44f`.
 - **Dependencias** M01-007 y [ADR 006](adr/006-autenticacion-del-piloto.md).
 - **Alcance** Centralizar la creación de Better Auth y validar secreto, origen y canal de correo al inicializarla. Reutilizar Prisma con transacciones. Mantener las rutas y el buzón sintético dentro del ensayo.
 - **Aceptación y pruebas** Compilar sin secretos. Rechazar configuración incompleta, comprobar los atributos de sesión y denegar el cierre desde otro origen. Repetir los 14 escenarios con PostgreSQL desechable.
 - **Riesgo** Publicar rutas antes de disponer de entrega de correo, límites de intentos y tratamiento de errores revisados.
 - **Commit sugerido** `feat(auth): share server configuration with the authentication probe`.
+
+## M01-009 · Acordar el correo transaccional del piloto
+
+- **Módulo y prioridad** M01 · P0. **Estado** Estrategia aprobada, documentación en revisión.
+- **Dependencias** M01-008 y [ADR 006](adr/006-autenticacion-del-piloto.md).
+- **Alcance** Registrar el [ADR 007](adr/007-correo-transaccional.md), los controles de seguridad y la secuencia de implementación con 0 USD de gasto adicional inicial.
+- **Aceptación** Distinguir CI, desarrollo y piloto. Identificar alternativas, costes, límites y condiciones de activación. Conservar sin cambios el código, la infraestructura y la base de datos.
+- **Riesgo** Confundir la captura local de mensajes con la entrega efectiva al personal.
+
+### Trabajo previsto de M01 · Pendiente de autorización
+
+| Tarea | Depende de | Criterio de aceptación |
+|---|---|---|
+| M01-010 · Mailpit local | M01-009 | Activación opcional, acceso solo desde el equipo local, buzón efímero, mensaje sintético visible y sin retransmisión externa. Verificar que PostgreSQL y CI siguen funcionando sin Mailpit. |
+| M01-011 · Plantillas en español | M01-009 | Cubrir verificación y recuperación en HTML y texto plano. Escapar contenido, validar el origen de los enlaces y excluir datos escolares. |
+| M01-012 · Transporte local | M01-010 y M01-011 | Conectar `SendAuthMail` con Mailpit. Probar ambos mensajes y el fallo del transporte sin recurrir a servicios externos. Mantener el buzón en memoria en CI. |
+| M01-013 · Abuso y fallos de entrega | M01-012 | Probar respuestas y tiempos de recuperación, límites por cuenta y origen, reintentos acotados, deduplicación, caducidad y registros sin secretos. Repetir los 14 escenarios actuales. |
+
+La selección del canal real y las pruebas externas requieren una decisión posterior según el ADR 007. Estas tareas no habilitan rutas públicas.
 
 ## M03-001 · Formalizar una solicitud aprobada de forma idempotente
 
