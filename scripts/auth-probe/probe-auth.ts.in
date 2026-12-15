@@ -1,5 +1,6 @@
 import "server-only";
 
+import { renderAuthMail } from "./src/lib/auth/mail";
 import { createAuth } from "./src/lib/auth/server";
 
 // In-process Requests only. No listener, DNS lookup or external delivery.
@@ -11,6 +12,8 @@ let instance: ReturnType<typeof createAuth> | undefined;
 export function getAuth() {
   return (instance ??= createAuth(async ({ kind, email, url, token }) => {
     if (new URL(url).origin !== origin) throw new Error("Unexpected mail origin");
+    const message = renderAuthMail(kind, url);
+    if (!message.text.includes(url)) throw new Error("Missing authentication link");
     inbox.set(kind + ":" + email, token);
   }));
 }

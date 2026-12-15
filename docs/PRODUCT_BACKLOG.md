@@ -271,17 +271,24 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 
 ## M01-010 · Mailpit local opcional
 
-- **Módulo y prioridad** M01 · P0. **Estado** En validación.
+- **Módulo y prioridad** M01 · P0. **Estado** Cerrada tras la [PR #25](https://github.com/z3nixcr/sicolonet/pull/25) y la validación local en `87ed1fd`.
 - **Dependencias** M01-009 y [ADR 007](adr/007-correo-transaccional.md).
 - **Alcance** Usar un proyecto Compose separado y un buzón temporal para correo sintético. Mantener intactos PostgreSQL, la aplicación y el buzón en memoria de las pruebas de identidad.
 - **Aceptación y pruebas** Validar la independencia de ambos proyectos, los puertos locales, las restricciones SMTP y la recepción de un mensaje por la API. Comprobar que el buzón se vacía al detener y al recrear el contenedor.
 - **Riesgo** El buzón es accesible a usuarios locales y se pierde al parar el servicio. Usar solo contenido ficticio.
 
+## M01-011 · Plantillas en español para verificar el correo y restablecer la contraseña
+
+- **Módulo y prioridad** M01 · P0. **Estado** En validación.
+- **Dependencias** M01-009 y [ADR 007](adr/007-correo-transaccional.md).
+- **Alcance** Generar en el servidor asunto, texto plano y HTML adaptable. Usar una marca tipográfica provisional, una acción descriptiva y un aviso para quien no haya solicitado la operación.
+- **Aceptación y pruebas** Conservar el enlace original en ambos formatos, escapar el contenido HTML y rechazar orígenes, acciones y retornos incorrectos. Excluir datos escolares y recursos externos. Probar con datos sintéticos y con los enlaces generados en el ensayo de Better Auth.
+- **Riesgo** Los mensajes contienen enlaces sensibles. Mantener los ejemplos ficticios y comprobar el aspecto en clientes de correo antes del piloto.
+
 ### Trabajo previsto de M01 · Pendiente de autorización
 
 | Tarea | Depende de | Criterio de aceptación |
 |---|---|---|
-| M01-011 · Plantillas en español | M01-009 | Cubrir verificación y recuperación en HTML y texto plano. Escapar contenido, validar el origen de los enlaces y excluir datos escolares. |
 | M01-012 · Transporte local | M01-010 y M01-011 | Conectar `SendAuthMail` con Mailpit. Probar ambos mensajes y el fallo del transporte sin recurrir a servicios externos. Mantener el buzón en memoria en CI. |
 | M01-013 · Abuso y fallos de entrega | M01-012 | Probar respuestas y tiempos de recuperación, límites por cuenta y origen, reintentos acotados, deduplicación, caducidad y registros sin secretos. Repetir los 14 escenarios actuales. |
 
