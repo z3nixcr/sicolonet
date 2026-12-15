@@ -231,6 +231,12 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 **15 de diciembre de 2026 · E01 / Identidad.** Base `main@f2950fa`. El [proyecto independiente](../compose.mailpit.yaml) publica SMTP y web en la interfaz local. El [README](../README.md#mailpit-local-opcional) describe la prueba sintética y la retirada del servicio. Se mantienen el Compose de PostgreSQL y el buzón en memoria del ensayo de autenticación.
 
-**Verificación.** Consultar la [CI de Mailpit](../.github/workflows/mailpit.yml) para la recepción por SMTP, lectura por API y eliminación de los mensajes al detener y recrear el servicio. Quedan pendientes la comprobación visual local y las plantillas de M01-011. El transporte de Better Auth se aborda en M01-012.
+**Cierre de M01-010.** La [PR #25](https://github.com/z3nixcr/sicolonet/pull/25) se integró en `87ed1fd`. La [CI de Mailpit](https://github.com/z3nixcr/sicolonet/actions/runs/49541712218) comprobó la recepción de un mensaje antes de cada prueba de vaciado. El promotor confirmó en Windows la recepción por API y la visualización del mensaje sintético. Tras detener y arrancar el mismo contenedor, el buzón quedó vacío. Después de un segundo envío y una recreación, cambió el identificador y se confirmó de nuevo el vaciado. Se retiraron el contenedor y la red de Mailpit. PostgreSQL siguió saludable con el mismo identificador e instante de arranque. Prisma indicó que el esquema estaba actualizado.
+
+## M01-011 · Plantillas de correo de autenticación
+
+**15 de diciembre de 2026 · E01 / Identidad.** Base `main@87ed1fd`. Las [plantillas](../src/lib/auth/mail.ts) generan mensajes de verificación y recuperación en español conforme al [ADR 007](adr/007-correo-transaccional.md). Las [pruebas](../scripts/auth-probe/mail.test.mjs) cubren ambos formatos y el rechazo de enlaces incorrectos. El ensayo en memoria invoca el generador con los enlaces de Better Auth.
+
+**Verificación.** Consultar la [CI de autenticación](../.github/workflows/auth-probe.yml) para Node.js 24 y 26. Quedan pendientes el transporte local de M01-012 y la revisión visual de los mensajes en clientes de correo.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

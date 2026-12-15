@@ -1,6 +1,6 @@
 import "server-only";
 
-function authOrigin(value: string | undefined, mode: string | undefined) {
+export function authOrigin(value: string | undefined, mode: string | undefined) {
   const invalid = "Invalid BETTER_AUTH_URL";
   if (!value || !URL.canParse(value)) throw new Error(invalid);
   const url = new URL(value);

@@ -214,6 +214,18 @@ Para revisar la PR, abre los trabajos de [GitHub Actions](.github/workflows/auth
 
 Para reproducir el ensayo desde la raíz en una terminal Bash de Linux o WSL con Git, Node.js, pnpm, OpenSSL y Docker disponibles, ejecuta `bash scripts/auth-probe/run.sh`. El script usa los archivos confirmados de `HEAD`, instala las dependencias en una copia temporal con `pnpm install --frozen-lockfile` y crea un contenedor PostgreSQL independiente. No requiere archivos de entorno ni levantar Compose. Al terminar retira el contenedor y la copia. El fallo provocado en la recuperación es intencional. Un código de salida distinto de cero indica que debe revisarse la ejecución.
 
+### Plantillas de correo en español
+
+[Las plantillas](src/lib/auth/mail.ts) generan asunto, texto plano y HTML para verificación y recuperación. Reciben el tipo de mensaje y el enlace de Better Auth. El origen configurado y el destino de retorno se comprueban antes de generar el mensaje. La dirección del destinatario y el token por separado quedan fuera del contenido.
+
+Para ejecutar las [pruebas de las plantillas](scripts/auth-probe/mail.test.mjs) tras instalar las dependencias, usa el siguiente comando desde la raíz. El proceso usa direcciones sintéticas sin enviar correo y puede ejecutarse con Mailpit y PostgreSQL apagados.
+
+```sh
+node --conditions=react-server --import tsx --test scripts/auth-probe/mail.test.mjs
+```
+
+El ensayo de autenticación también genera los dos mensajes a partir de los enlaces de Better Auth en su copia temporal. La entrega a Mailpit queda para M01-012.
+
 ## Mailpit local opcional
 
 El [proyecto de Mailpit](compose.mailpit.yaml) permite inspeccionar un mensaje sintético según el [ADR 007](docs/adr/007-correo-transaccional.md). Tiene su propia red de Compose y un buzón temporal. PostgreSQL y las pruebas de autenticación funcionan con Mailpit apagado. La conexión de Better Auth al buzón local queda para M01-012.
