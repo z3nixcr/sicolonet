@@ -1,0 +1,19 @@
+name: sicolonet-mailpit
+
+services:
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    tmpfs:
+      - /tmp
+    environment:
+      MP_DATABASE: /tmp/mailpit.db
+      MP_MAX_MESSAGES: "100"
+      MP_DISABLE_VERSION_CHECK: "true"
+      MP_BLOCK_REMOTE_CSS_AND_FONTS: "true"
+      MP_SMTP_DISABLE_RDNS: "true"
+      # Compose turns $$ into the end-of-string anchor.
+      MP_SMTP_ALLOWED_RECIPIENTS: '@example[.]test$$'
+      MP_SMTP_RELAY_ALL: "false"

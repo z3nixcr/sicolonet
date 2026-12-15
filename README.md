@@ -214,6 +214,31 @@ Para revisar la PR, abre los trabajos de [GitHub Actions](.github/workflows/auth
 
 Para reproducir el ensayo desde la raíz en una terminal Bash de Linux o WSL con Git, Node.js, pnpm, OpenSSL y Docker disponibles, ejecuta `bash scripts/auth-probe/run.sh`. El script usa los archivos confirmados de `HEAD`, instala las dependencias en una copia temporal con `pnpm install --frozen-lockfile` y crea un contenedor PostgreSQL independiente. No requiere archivos de entorno ni levantar Compose. Al terminar retira el contenedor y la copia. El fallo provocado en la recuperación es intencional. Un código de salida distinto de cero indica que debe revisarse la ejecución.
 
+## Mailpit local opcional
+
+El [proyecto de Mailpit](compose.mailpit.yaml) permite inspeccionar un mensaje sintético según el [ADR 007](docs/adr/007-correo-transaccional.md). Tiene su propia red de Compose y un buzón temporal. PostgreSQL y las pruebas de autenticación funcionan con Mailpit apagado. La conexión de Better Auth al buzón local queda para M01-012.
+
+Usa Docker Desktop con contenedores Linux o Docker Engine local, Node.js del proyecto y curl con soporte SMTP. La opción `--wait-timeout` requiere Docker Compose v2.17.0 o posterior. Consulta la versión instalada con `docker compose version`. Usa Docker Engine 28 o posterior por las [limitaciones de los puertos locales en versiones anteriores](https://docs.docker.com/engine/network/port-publishing/). Desde la raíz del repositorio, ejecuta en PowerShell o Bash lo siguiente.
+
+```sh
+docker compose -p sicolonet-mailpit -f compose.mailpit.yaml config --quiet
+docker compose -p sicolonet-mailpit -f compose.mailpit.yaml up -d --wait --wait-timeout 60
+docker compose -p sicolonet-mailpit -f compose.mailpit.yaml ps
+node scripts/mailpit/check.mjs
+```
+
+El [ensayo](scripts/mailpit/check.mjs) comprueba la configuración, envía por SMTP a `staff@example.test` en `127.0.0.1:1025` y busca el asunto único `M01-010` seguido de un identificador en la API. Abre [el buzón local](http://127.0.0.1:8025/) para ver el mensaje. Si algún puerto está ocupado, detente e identifica el servicio antes de continuar. Mantén la publicación en `127.0.0.1`.
+
+Usa solo datos ficticios. Otros procesos del equipo pueden acceder al buzón sin contraseña. SMTP solo acepta destinatarios de `example.test`. No configures retransmisión ni reenvío. La configuración no requiere credenciales externas, archivos de PostgreSQL ni dominio propio.
+
+**Al detener Mailpit se pierden los mensajes.** Para retirar solo este entorno, usa el mismo nombre de proyecto y archivo.
+
+```sh
+docker compose -p sicolonet-mailpit -f compose.mailpit.yaml down
+```
+
+Tras arrancarlo de nuevo puedes verificar el buzón vacío con `node scripts/mailpit/check.mjs --empty` antes de enviar otro mensaje. La [prueba de CI](.github/workflows/mailpit.yml) comprueba el vaciado tras detener el contenedor y tras recrearlo.
+
 ## Documentación
 
 - Producto y planificación: [PRD](docs/PRD.md), [roadmap](docs/ROADMAP.md) y [backlog](docs/PRODUCT_BACKLOG.md).

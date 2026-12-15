@@ -1,0 +1,45 @@
+name: M01-010 · Mailpit local
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/mailpit.yml"
+      - "scripts/mailpit/**"
+      - compose.mailpit.yaml
+      - compose.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  mailpit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+      - name: Verificar que el proyecto de PostgreSQL sigue siendo independiente
+        run: |
+          test "$(POSTGRES_PASSWORD=unused docker compose -f compose.yaml config --services)" = db
+          test "$(docker compose -f compose.mailpit.yaml config --services)" = mailpit
+      - name: Probar SMTP, API y pérdida del buzón tras detener el servicio
+        run: |
+          mailpit=(docker compose -p sicolonet-mailpit -f compose.mailpit.yaml)
+          "${mailpit[@]}" up -d --wait --wait-timeout 60
+          node scripts/mailpit/check.mjs --empty
+          node scripts/mailpit/check.mjs
+          "${mailpit[@]}" stop
+          "${mailpit[@]}" up -d --wait --wait-timeout 60
+          node scripts/mailpit/check.mjs --empty
+          node scripts/mailpit/check.mjs
+          "${mailpit[@]}" down
+          "${mailpit[@]}" up -d --wait --wait-timeout 60
+          node scripts/mailpit/check.mjs --empty
+      - name: Retirar solo el proyecto de Mailpit del ejecutor
+        if: always()
+        run: docker compose -p sicolonet-mailpit -f compose.mailpit.yaml down

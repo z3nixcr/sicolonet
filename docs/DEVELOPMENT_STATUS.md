@@ -225,6 +225,12 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 **15 de diciembre de 2026 · E01 / Identidad.** Base `main@c5ed44f`. El responsable aprobó la estrategia del [ADR 007](adr/007-correo-transaccional.md) con 0 USD de gasto adicional inicial y sin dominio propio. Se mantiene el buzón en memoria del ensayo. El [backlog](PRODUCT_BACKLOG.md) reserva Mailpit, las plantillas, el transporte local y las pruebas de abuso y fallos para M01-010 a M01-013.
 
-**Pendiente.** Revisar la documentación. La siguiente implementación propuesta es M01-010. El canal real sigue sin seleccionar y requiere comprobar coste, privacidad y entrega antes de incorporar al personal.
+**Cierre de M01-009.** La [PR #24](https://github.com/z3nixcr/sicolonet/pull/24) se integró en `f2950fa`. Pasaron la instalación congelada, tipos, lint y compilación en CI. El canal real sigue pendiente de evaluación y aprobación.
+
+## M01-010 · Mailpit local opcional
+
+**15 de diciembre de 2026 · E01 / Identidad.** Base `main@f2950fa`. El [proyecto independiente](../compose.mailpit.yaml) publica SMTP y web en la interfaz local. El [README](../README.md#mailpit-local-opcional) describe la prueba sintética y la retirada del servicio. Se mantienen el Compose de PostgreSQL y el buzón en memoria del ensayo de autenticación.
+
+**Verificación.** Consultar la [CI de Mailpit](../.github/workflows/mailpit.yml) para la recepción por SMTP, lectura por API y eliminación de los mensajes al detener y recrear el servicio. Quedan pendientes la comprobación visual local y las plantillas de M01-011. El transporte de Better Auth se aborda en M01-012.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.
