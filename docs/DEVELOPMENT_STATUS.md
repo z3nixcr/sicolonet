@@ -1,4 +1,4 @@
-# Estado de desarrollo · 14 de diciembre de 2026
+# Estado de desarrollo · 15 de diciembre de 2026
 
 ## F0-001 · Inventario de la base existente
 
@@ -148,7 +148,7 @@ La prueba de aislamiento entre centros con conexiones reutilizadas corresponde a
 
 ## M01 · Identidad y aislamiento institucional
 
-**Inicio autorizado el 13 de diciembre de 2026.** La [PR #14](https://github.com/z3nixcr/sicolonet/pull/14) cerró M00 en `da9ed7b`. El promotor confirmó que el personal de administración, secretaría y docencia del piloto dispondrá de correo individual verificable. La selección de Better Auth se aprobó en M01-004. M01-006 centraliza los modelos de identidad. Siguen pendientes la primera migración, las rutas de autenticación y la elección del canal de correo.
+**Inicio autorizado el 13 de diciembre de 2026.** La [PR #14](https://github.com/z3nixcr/sicolonet/pull/14) cerró M00 en `da9ed7b`. El promotor confirmó que el personal de administración, secretaría y docencia del piloto dispondrá de correo individual verificable. La selección de Better Auth se aprobó en M01-004. M01-006 centraliza los modelos de identidad. M01-007 incorpora el historial de identidad. Quedan pendientes su aplicación persistente, las rutas de autenticación y la elección del canal de correo.
 
 ### M01-002 · Aislamiento en una conexión reutilizada
 
@@ -203,6 +203,14 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 **14 de diciembre de 2026 · E01 / Identidad.** Base `main@895f389`. [Prisma](../prisma/schema.prisma) reúne los cuatro modelos de Better Auth. El [ensayo](../scripts/auth-probe/run.sh) usa el archivo directamente y reserva las rutas y los datos sintéticos para la copia temporal. El [ADR 006](adr/006-autenticacion-del-piloto.md) registra las decisiones sobre identificadores, correo, cascadas y nombres de tablas.
 
-**Verificación.** El esquema coincide byte por byte con el que generaba el ensayo de la PR #20. La validación en ejecución de este cambio corresponde a la CI de su propia PR. M01-007 queda pendiente para la migración, la restricción de normalización del correo y los permisos. El cliente generado ya expone los modelos antes de que existan las tablas persistentes.
+**Verificación.** El esquema coincide byte por byte con el que generaba el ensayo de la PR #20. La validación en ejecución de este cambio corresponde a la CI de su propia PR. M01-007 aborda la migración, la normalización del correo y los permisos. El cliente generado ya expone los modelos antes de que existan las tablas persistentes.
+
+## M01-007 · Primera migración de identidad
+
+**15 de diciembre de 2026 · E01 / Identidad.** Base `main@fea4d29` tras la [PR #21](https://github.com/z3nixcr/sicolonet/pull/21). La migración `20261215000000_identity` incorpora los permisos y la restricción de correo del [ADR 006](adr/006-autenticacion-del-piloto.md). Su SHA-256 es `30f69f48ac8046b3e5d5dc7792c38a51b70448f331b11c8f1122a1aeb3836ef5`.
+
+**Ensayo local aportado por el promotor.** En Windows con Node.js 26.14.0, Prisma 7.10.1 y PostgreSQL 17.12 desechable se comprobaron la reversión del DDL, los permisos, las restricciones y las cascadas. Prisma registró la migración una sola vez. Pasaron el segundo despliegue, la comparación con el esquema y la reproducción en la base auxiliar. Los 14 escenarios de Better Auth pasaron con permisos restringidos y el historial se mantuvo intacto.
+
+**Seguimiento.** Consultar la [matriz de CI](../.github/workflows/auth-probe.yml) para las ejecuciones en Linux. El ensayo local no aplicó la migración a la base persistente. Su aplicación requiere autorización independiente.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

@@ -6,9 +6,11 @@ on:
       - ".github/workflows/auth-probe.yml"
       - "scripts/auth-probe/**"
       - scripts/postgres/local-roles.sql
+      - scripts/postgres/local-shadow.sql
       - "src/lib/db/**"
       - "app/**"
       - prisma/schema.prisma
+      - "prisma/migrations/**"
       - prisma.config.ts
       - next.config.ts
       - tsconfig.json
@@ -37,5 +39,5 @@ jobs:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
       - uses: pnpm/action-setup@f53f5227a9e83886ab598c617f3c170fab62f0d3 # v6
-      - name: Compilar y comprobar sesiones y recuperación con PostgreSQL temporal
+      - name: Probar migraciones, sesiones y recuperación con PostgreSQL temporal
         run: bash scripts/auth-probe/run.sh

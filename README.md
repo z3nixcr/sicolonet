@@ -204,9 +204,9 @@ Para desactivar la opción, elimina la línea `PRISMA_SHADOW_DATABASE` de la fue
 
 El [ADR 006](docs/adr/006-autenticacion-del-piloto.md) registra la elección de Better Auth. El proyecto incluye `better-auth@1.7.30` como dependencia directa. El [esquema Prisma](prisma/schema.prisma) define `User`, `Session`, `Account` y `Verification`. Tanto la aplicación como el ensayo generan el cliente desde ese archivo.
 
-M01-006 permite validar el esquema con `pnpm run db:validate` y generar el cliente con `pnpm run db:generate`. Estos comandos dejan intacta la base de datos. La primera migración y los permisos de las tablas corresponden a M01-007. Por ahora, solo el ensayo crea las tablas en un PostgreSQL desechable y prepara las rutas de autenticación en su copia temporal.
+La [primera migración](prisma/migrations/20261215000000_identity/migration.sql) crea las cuatro tablas y concede los permisos del [ADR 006](docs/adr/006-autenticacion-del-piloto.md). Requiere los dos roles locales y el esquema `public` existente. Tanto `pnpm run db:validate` como `pnpm run db:generate` conservan intacta la base de datos. Aplicar la migración a una base persistente es una operación independiente. Las rutas de autenticación siguen limitadas a la copia temporal.
 
-Para revisar M01-004 desde VS Code, abre los trabajos de [GitHub Actions](.github/workflows/auth-probe.yml) en la PR. Busca `PASS 7.1-7.8` y `PASS 8.1-8.6` en las dos versiones de Node.js.
+Para revisar la PR, abre los trabajos de [GitHub Actions](.github/workflows/auth-probe.yml). En Node.js 24 y 26 busca `PASS M01-007`, `PASS 7.1-7.8` y `PASS 8.1-8.6`. El ensayo aplica el historial versionado en PostgreSQL desechable, comprueba la segunda ejecución y reproduce las migraciones en su propia base auxiliar.
 
 Para reproducir el ensayo desde la raíz en una terminal Bash de Linux o WSL con Git, Node.js, pnpm, OpenSSL y Docker disponibles, ejecuta `bash scripts/auth-probe/run.sh`. El script usa los archivos confirmados de `HEAD`, instala las dependencias en una copia temporal con `pnpm install --frozen-lockfile` y crea un contenedor PostgreSQL independiente. No requiere archivos de entorno ni levantar Compose. Al terminar retira el contenedor y la copia. El fallo provocado en la recuperación es intencional. Un código de salida distinto de cero indica que debe revisarse la ejecución.
 

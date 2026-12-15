@@ -70,8 +70,21 @@ La aplicación y el ensayo comparten [un único esquema Prisma](../../prisma/sch
 | `Account` | La pareja `providerId` y `accountId` es única. El índice por usuario permite localizar sus credenciales. |
 | `Verification` | El identificador está indexado y puede repetirse. La caducidad se registra en `expiresAt`. El modelo carece de clave foránea a `User`. |
 
-**Correo.** Las altas y los cambios de correo deben eliminar espacios exteriores y convertir el valor a minúsculas antes de guardarlo. El esquema declara `email @unique`. Esta restricción por sí sola permite variantes de mayúsculas con la configuración habitual de PostgreSQL. M01-007 incorporará la comprobación SQL para las escrituras directas y probará el rechazo de valores sin normalizar.
+**Correo.** Las altas y los cambios de correo deben eliminar espacios exteriores y convertir el valor a minúsculas antes de guardarlo. El esquema declara `email @unique`. Esta restricción por sí sola permite variantes de mayúsculas con la configuración habitual de PostgreSQL. M01-007 añade una restricción SQL que rechaza cadenas vacías, mayúsculas según `lower()` de PostgreSQL y espacios exteriores según el conjunto de caracteres que elimina `trim()` de JavaScript. La aplicación sigue siendo responsable de validar el formato y verificar la titularidad.
 
 **Bajas.** Al borrar físicamente un usuario, las claves foráneas eliminan en cascada sus sesiones y cuentas de proveedor. La baja en un centro se gestiona mediante su membresía y conserva la identidad global, el acceso a otros centros y el historial escolar. La caducidad y la limpieza de verificaciones son independientes de estas cascadas.
 
 Referencias de integración · [Next.js](https://better-auth.com/docs/integrations/next) · [Prisma](https://better-auth.com/docs/adapters/prisma) · [sesiones](https://better-auth.com/docs/concepts/session-management) · [opciones](https://better-auth.com/docs/reference/options).
+
+## M01-007 · Permisos de la identidad global
+
+La [migración](../../prisma/migrations/20261215000000_identity/migration.sql) exige que `sicolonet_migrator` cree las tablas en `public` dentro de una transacción. La aplicación puede leer e insertar filas en las cuatro tablas. Sus demás permisos se limitan a las operaciones del piloto.
+
+| Tabla | Columnas actualizables | Borrado |
+|---|---|---|
+| User | emailVerified, updatedAt | Denegado |
+| Account | password, updatedAt | Denegado |
+| Session | expiresAt, updatedAt | Permitido |
+| Verification | Ninguna | Permitido |
+
+El historial de Prisma queda reservado al migrador y al administrador. El ensayo usa una secuencia y un trigger temporales para simular un fallo. Solo la secuencia de prueba requiere permisos adicionales. Para simular la caducidad de un enlace, el ensayo sustituye el registro en una transacción y conserva el identificador y el valor originales.

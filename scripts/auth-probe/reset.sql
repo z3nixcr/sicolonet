@@ -1,7 +1,3 @@
-GRANT SELECT, INSERT, UPDATE, DELETE ON
-  public."User", public."Account", public."Session", public."Verification"
-  TO sicolonet_app;
-
 -- nextval survives rollback. Count only attempts that reached the password
 -- write after consuming the link and revoking the user's sessions.
 CREATE SEQUENCE public.reset_attempt;
