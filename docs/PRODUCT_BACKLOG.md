@@ -174,6 +174,13 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Aceptación y pruebas** Revisar el diff, `pnpm why minimatch` y auditoría completa. El aviso debe desaparecer sin excepciones. Verificar instalación congelada, lint, tipos y compilación.
 - **Commit sugerido** `fix(deps): update minimatch in lint tooling`.
 
+## M00-014 · Corregir la versión transitiva de mysql2
+
+- **Módulo y prioridad** M00 · P0. **Estado** En validación.
+- **Alcance** Aplicar una regla específica para `prisma@7.10.1>mysql2` y regenerar el lockfile. Conservar Prisma, Better Auth, el adaptador PostgreSQL y la regla de Effect.
+- **Riesgo** Prisma fija 3.24.4. La versión 3.27.0 incorpora las correcciones de [GHSA-f763-mv98-7rv9](https://github.com/advisories/GHSA-f763-mv98-7rv9) y [GHSA-cc6q-ch5m-cffx](https://github.com/sidorares/node-mysql2/security/advisories/GHSA-cc6q-ch5m-cffx). Revisar la regla al cambiar de versión de Prisma.
+- **Aceptación y pruebas** Comprobar que Prisma y Better Auth resuelven únicamente mysql2 3.27.0. Verificar instalación congelada, auditorías de producción y completa sin excepciones, Prisma, pruebas de configuración y correo, tipos, lint, compilación y los 14 escenarios de autenticación con PostgreSQL temporal.
+
 ## M01-001 · Resolver la membresía activa para un centro seleccionado
 
 - **Módulo y prioridad:** M01 · P0.
