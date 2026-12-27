@@ -1,4 +1,4 @@
-# Estado de desarrollo · 15 de diciembre de 2026
+# Estado de desarrollo · 27 de diciembre de 2026
 
 ## F0-001 · Inventario de la base existente
 
@@ -238,5 +238,13 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 **15 de diciembre de 2026 · E01 / Identidad.** Base `main@87ed1fd`. Las [plantillas](../src/lib/auth/mail.ts) generan mensajes de verificación y recuperación en español conforme al [ADR 007](adr/007-correo-transaccional.md). Las [pruebas](../scripts/auth-probe/mail.test.mjs) cubren ambos formatos y el rechazo de enlaces incorrectos. El ensayo en memoria invoca el generador con los enlaces de Better Auth.
 
 **Verificación.** Consultar la [CI de autenticación](../.github/workflows/auth-probe.yml) para Node.js 24 y 26. Quedan pendientes el transporte local de M01-012 y la revisión visual de los mensajes en clientes de correo.
+
+## M00-014 · Actualizar mysql2 en el árbol de Prisma
+
+**27 de diciembre de 2026 · E00 / Dependencias.** Base `main@abeb04d`, tras la [PR #26](https://github.com/z3nixcr/sicolonet/pull/26). La auditoría de producción y la completa detectaron [GHSA-f763-mv98-7rv9](https://github.com/advisories/GHSA-f763-mv98-7rv9) en mysql2 3.24.4. SicoloNet utiliza PostgreSQL. Prisma 7.10.1 fija esa versión del controlador MySQL y Better Auth 1.7.30 lo admite como dependencia par opcional. La regla `prisma@7.10.1>mysql2` fija 3.27.0 para Prisma. El lockfile resuelve esa misma versión para Better Auth y elimina `named-placeholders`. Se conservan el manifiesto, la política de instalación y la regla de Effect.
+
+**Validación local del promotor.** En una copia temporal de Windows con Node.js 26.14.0 y pnpm 12.25.1 se verificaron la integridad SHA-512 del registro, el diff del lockfile y la resolución desde ambos paquetes. Pasaron la instalación congelada, la validación y generación de Prisma, 17 pruebas de configuración de base de datos, 12 de autenticación y correo, tipos, lint y compilación. Ambas auditorías terminaron sin avisos de vulnerabilidades. El lockfile conservó el identificador `6f11b03` durante las pruebas.
+
+**Seguimiento.** Verificar el [ensayo de autenticación](../.github/workflows/auth-probe.yml) con PostgreSQL temporal en Node.js 24 y 26. Al actualizar Prisma, retirar la regla si ambas rutas resuelven una versión corregida sin ella y repetir las auditorías y el ensayo.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.
