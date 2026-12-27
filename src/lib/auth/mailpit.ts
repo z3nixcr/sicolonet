@@ -60,7 +60,7 @@ export const sendMailpit: SendAuthMail = async ({ kind, email, url }) => {
       stdio: ["pipe", "ignore", "ignore"],
       windowsHide: true,
       timeout: 12000,
-      env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot },
+      env: { NODE_ENV: mode, PATH: process.env.PATH, SystemRoot: process.env.SystemRoot },
     });
     child.once("error", fail);
     child.once("close", (code) => code === 0 ? resolve() : fail());
