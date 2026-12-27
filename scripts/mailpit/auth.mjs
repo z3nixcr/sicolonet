@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createRecoveryProbe } from "../auth-probe/recovery.mjs";
 import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { setTimeout as wait } from "node:timers/promises";
@@ -39,10 +40,33 @@ async function restrictions() {
 
 const normalize = (body) => body.replaceAll("\r\n", "\n").trimEnd();
 
+// Exercise the real transport without issuing real tokens or using PostgreSQL.
+async function checkRecovery(message, offline) {
+  const results = [];
+  let attempts = 0;
+  const probe = createRecoveryProbe({
+    issue: async () => ({ message, expiresAt: Date.now() + 60_000 }),
+    send: async (mail) => {
+      attempts++;
+      return sendMailpit(mail);
+    },
+    record: event => results.push(event.result),
+  });
+  const first = probe.submit(message.email, "source-1");
+  const second = probe.submit(message.email, "source-2");
+  assert.deepEqual(first, { status: 202, body: "Solicitud recibida." });
+  assert.deepEqual(second, first);
+  await probe.drain();
+  assert.equal(attempts, 1);
+  assert.deepEqual(results, ["duplicate", offline ? "uncertain" : "sent"]);
+  console.log("PASS M01-013 - one SMTP attempt for duplicate recovery requests");
+}
+
 async function deliver(kind, read) {
   const message = sample(kind);
   const expected = renderAuthMail(kind, message.url);
-  await sendMailpit(message);
+  if (kind === "reset") await checkRecovery(message, false);
+  else await sendMailpit(message);
   for (let attempt = 0; attempt < 20; attempt++) {
     const matches = read("messages").messages.filter((item) =>
       item.To.some((to) => to.Address === message.email));
@@ -75,6 +99,7 @@ export async function checkAuth(offline, read) {
   for (const kind of ["verify", "reset"]) {
     if (offline) {
       await expectFailure(sample(kind), "Local mail delivery failed");
+      if (kind === "reset") await checkRecovery(sample(kind), true);
       console.log("PASS M01-012 - " + kind + " unavailable SMTP, sanitized error");
     } else {
       await deliver(kind, read);

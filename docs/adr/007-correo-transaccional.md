@@ -28,6 +28,19 @@ El [adaptador de Mailpit](../../src/lib/auth/mailpit.ts) se pasa explícitamente
 
 El [ensayo SMTP](../../scripts/mailpit/auth.mjs) usa enlaces ficticios y comprueba ambos mensajes en la API de Mailpit. El ensayo de Better Auth sigue usando el buzón en memoria y enlaces generados por la biblioteca. La entrega externa y la apertura de rutas siguen pendientes de autorización.
 
+### Ensayo de recuperación de M01-013
+
+La [prueba en memoria](../../scripts/auth-probe/recovery.mjs) devuelve siempre el mismo acuse simulado (202) para solicitudes sintéticas válidas. Aplaza la consulta de la cuenta y la entrega hasta el siguiente turno del bucle de eventos. El ensayo comprueba por separado la respuesta interna de Better Auth (200), la vigencia de la sesión y la caducidad registrada en PostgreSQL temporal. No cambia el comportamiento de `createAuth`.
+
+Los siguientes valores son parámetros del ensayo, pendientes de calibración para el piloto.
+
+- En una ventana móvil de 15 minutos, admitir hasta tres trabajos por dirección normalizada y diez solicitudes por origen sintético. Contar duplicados en el límite del origen. Agrupar solicitudes de la misma dirección durante 60 segundos y mientras el trabajo siga pendiente.
+- Mantener como máximo 16 trabajos simultáneos y 256 claves por contador. Los límites solo se aplican a la solicitud de recuperación. No suspender la cuenta.
+- Descartar trabajos antes de iniciar un intento si han pasado 30 segundos desde la solicitud o si el enlace ya ha vencido. El transporte conserva su propio tiempo máximo. Solo la confirmación explícita de que el mensaje no se envió permite un segundo intento tras 250 ms, con el mismo mensaje. Una excepción de curl deja el resultado incierto y detiene los intentos.
+- Registrar únicamente identificador aleatorio de la operación, resultado y duración. Los registros del ensayo carecen de direcciones, tokens, enlaces y errores del proveedor.
+
+Las [pruebas](../../scripts/auth-probe/recovery.test.mjs) alternan el orden de 21 pares por condición. Las medianas de admisión deben quedar por debajo de 25 ms y su diferencia por debajo de 5 ms. Son umbrales de regresión para detectar esperas accidentales. La comprobación principal exige que ambas solicitudes reciban respuesta antes de consultar cuentas. Antes de abrir rutas se requiere validar el origen, los límites entre procesos, la persistencia de los trabajos y la distribución de los tiempos HTTP reales.
+
 ## Alternativas para el envío real
 
 | Alternativa | Condición para considerarla |

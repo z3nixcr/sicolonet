@@ -253,4 +253,12 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 **Verificación.** El [flujo de Mailpit](../.github/workflows/mailpit.yml) prueba ambos mensajes sintéticos, la restricción de destinatarios y el error de entrega al detener SMTP. La [CI de autenticación](../.github/workflows/auth-probe.yml) conserva sus pruebas con PostgreSQL temporal sin depender de Mailpit. M01-013 abarca tiempos de respuesta y prevención de abuso.
 
+**Cierre de M01-012.** La [PR #28](https://github.com/z3nixcr/sicolonet/pull/28) se integró en `a442910`. En Windows el promotor comprobó ambas plantillas en Mailpit, el fallo controlado con SMTP detenido y la recuperación del servicio. Pasaron tipos, lint, compilación y ambas auditorías. La vista móvil de Mailpit es una simulación. Antes de usar buzones externos conviene comprobar el contraste de los botones si el cliente omite el fondo.
+
+## M01-013 · Abuso y fallos de entrega
+
+**27 de diciembre de 2026 · E01 / Identidad.** Base `main@a442910`. El [ensayo](../scripts/auth-probe/recovery.mjs) separa la admisión de la consulta y el envío. El [ADR 007](adr/007-correo-transaccional.md) describe sus límites. Continúan cerradas las rutas públicas y la entrega externa.
+
+**Verificación prevista.** La CI de autenticación ejecuta las pruebas de la política, los 14 escenarios y la comprobación de recuperación con canal lento o caído en PostgreSQL desechable. El flujo independiente de Mailpit comprueba un solo intento SMTP por par de solicitudes duplicadas. Las medidas del acuse en memoria quedan separadas de la latencia HTTP de un futuro despliegue.
+
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { createRequire } from "node:module";
+import { setTimeout as wait } from "node:timers/promises";
+import { createRecoveryProbe } from "./scripts/auth-probe/recovery.mjs";
 import { hashPassword } from "better-auth/crypto";
 
 const load = createRequire(import.meta.url);
@@ -204,8 +206,60 @@ async function checkRecovery(db, a) {
   assert.equal((await replay.json()).code, "INVALID_TOKEN");
   assert.equal(await attempts(), 2);
   await call("sign-in/email", 401, { email, password });
-  await session(await login(next), true);
+  const rotated = await login(next);
+  await session(rotated, true);
   console.log("PASS 8.1-8.6 - recovery, rollback and revocation");
+  return rotated;
+}
+
+// Use the existing in-process route and memory inbox. No listener or SMTP here.
+async function checkDelivery(db, client) {
+  for (const mode of ["slow", "offline"]) {
+    stage = "M01-013 " + mode;
+    const unknown = "unknown@example.test";
+    const seen = await db.verification.findMany({ select: { id: true } });
+    const results = [];
+    const responses = [];
+    let attempts = 0;
+    const probe = createRecoveryProbe({
+      issue: async (address) => {
+        const response = await call("request-password-reset", 200, { email: address });
+        responses.push(await response.json());
+        if (address === unknown) {
+          assert.equal(inbox.has("reset:" + address), false);
+          return null;
+        }
+        const token = takeToken("reset");
+        const rows = await db.verification.findMany({ where: { value: "staff" } });
+        const fresh = rows.filter(row => !seen.some(old => old.id === row.id));
+        assert.equal(fresh.length, 1);
+        return { message: { token }, expiresAt: fresh[0].expiresAt.getTime() };
+      },
+      send: async () => {
+        attempts++;
+        if (mode === "offline") throw new Error("Synthetic outage");
+        await wait(150);
+      },
+      record: event => results.push(event),
+    });
+    const times = [];
+    for (const address of [email, unknown]) {
+      const start = performance.now();
+      const receipt = probe.submit(address, "source-1");
+      times.push(performance.now() - start);
+      assert.deepEqual(receipt, { status: 202, body: "Solicitud recibida." });
+      assert.equal(responses.length, 0);
+    }
+    await probe.drain();
+    assert.equal(responses.length, 2);
+    assert.deepEqual(responses[0], responses[1]);
+    assert.deepEqual(results.map(e => e.result).sort(),
+      mode === "slow" ? ["sent", "skipped"] : ["skipped", "uncertain"]);
+    assert.equal(attempts, 1);
+    assert.equal(inbox.size, 0);
+    await session(client, true);
+    console.log("PASS M01-013 -", mode, "receipt ms (known, unknown)", ...times.map(t => t.toFixed(3)));
+  }
 }
 
 async function run() {
@@ -213,7 +267,8 @@ async function run() {
   try {
     await checkDatabase(db);
     const client = await checkSessions(db);
-    await checkRecovery(db, client);
+    const rotated = await checkRecovery(db, client);
+    await checkDelivery(db, rotated);
   } finally {
     await db.$disconnect();
   }

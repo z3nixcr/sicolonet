@@ -294,17 +294,19 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 
 ## M01-012 · Transporte local de correo para Better Auth
 
-- **Módulo y prioridad** M01 · P0. **Estado** En validación.
+- **Módulo y prioridad** M01 · P0. **Estado** Integrada mediante la [PR #28](https://github.com/z3nixcr/sicolonet/pull/28) en `a442910` y validada en Windows.
 - **Dependencias** M01-010, M01-011 y [ADR 007](adr/007-correo-transaccional.md).
 - **Alcance** Implementar `SendAuthMail` con curl y el SMTP local de Mailpit para verificación y recuperación. Conservar el buzón en memoria del ensayo de autenticación.
 - **Aceptación y pruebas** Comprobar destinatario, asunto, HTML, texto y enlaces con mensajes sintéticos. Rechazar otros dominios y el uso en producción. Verificar el fallo controlado con Mailpit detenido.
 - **Riesgo** Una entrega fallida puede dejar un resultado incierto. Evitar el reenvío automático y excluir enlaces, direcciones y tokens de los registros.
 
-### Trabajo previsto de M01 · Pendiente de autorización
+## M01-013 · Abuso y fallos de entrega
 
-| Tarea | Depende de | Criterio de aceptación |
-|---|---|---|
-| M01-013 · Abuso y fallos de entrega | M01-012 | Probar respuestas y tiempos de recuperación, límites por cuenta y origen, reintentos acotados, deduplicación, caducidad y registros sin secretos. Repetir los 14 escenarios actuales. |
+- **Módulo y prioridad** M01 · P0. **Estado** En validación.
+- **Dependencias** M01-012 y [ADR 007](adr/007-correo-transaccional.md).
+- **Alcance** Ensayar en memoria la admisión de solicitudes de recuperación, con cuentas y orígenes sintéticos. Separar la respuesta de las consultas y de la entrega.
+- **Aceptación y pruebas** Comparar respuestas y tiempos con entrega lenta o fallida. Probar límites por cuenta y origen, duplicados, caducidad, reintento acotado y registros sin secretos. Repetir los 14 escenarios con PostgreSQL temporal y comprobar Mailpit disponible y detenido.
+- **Riesgo** Los contadores y trabajos del ensayo solo viven en un proceso. Antes de abrir rutas, decidir cómo identificar el origen de confianza, compartir límites, conservar trabajos y medir la respuesta HTTP real.
 
 La selección del canal real y las pruebas externas requieren una decisión posterior según el ADR 007. Estas tareas no habilitan rutas públicas.
 

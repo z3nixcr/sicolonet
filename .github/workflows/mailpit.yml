@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/mailpit.yml"
       - "scripts/mailpit/**"
+      - scripts/auth-probe/recovery.mjs
       - "src/lib/auth/**"
       - package.json
       - pnpm-lock.yaml
