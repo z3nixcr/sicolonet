@@ -210,7 +210,7 @@ La [configuración del servidor](src/lib/auth/server.ts) se inicializa al llamar
 
 Para compilar o ejecutar el ensayo puedes dejar las variables de autenticación sin definir. Cuando se habilite la integración, configura en el servidor un único `BETTER_AUTH_URL` con el origen HTTPS canónico, sin ruta, puerto predeterminado explícito ni parámetros. Solo en desarrollo y pruebas se admite HTTP con `localhost` o `127.0.0.1`. Usa un `BETTER_AUTH_SECRET` estable y distinto por entorno, generado con 32 bytes aleatorios en hexadecimal (`openssl rand -hex 32`). Guárdalo en el gestor de secretos o en `.env.local` para desarrollo. Evita incluirlo en registros, commits o variables públicas.
 
-Para revisar la PR, abre los trabajos de [GitHub Actions](.github/workflows/auth-probe.yml). En Node.js 24 y 26 busca `PASS M01-007`, `PASS M01-008`, `PASS 7.1-7.8` y `PASS 8.1-8.6`. El ensayo aplica el historial versionado en PostgreSQL desechable, comprueba la segunda ejecución y reproduce las migraciones en su propia base auxiliar.
+Para revisar la PR, abre los trabajos de [GitHub Actions](.github/workflows/auth-probe.yml). En Node.js 24 y 26 busca `PASS M01-007`, `PASS M01-008`, `PASS 7.1-7.8`, `PASS 8.1-8.6` y `PASS M01-013`. El ensayo aplica el historial versionado en PostgreSQL desechable, comprueba la segunda ejecución y reproduce las migraciones en su propia base auxiliar.
 
 Para reproducir el ensayo desde la raíz en una terminal Bash de Linux o WSL con Git, Node.js, pnpm, OpenSSL y Docker disponibles, ejecuta `bash scripts/auth-probe/run.sh`. El script usa los archivos confirmados de `HEAD`, instala las dependencias en una copia temporal con `pnpm install --frozen-lockfile` y crea un contenedor PostgreSQL independiente. No requiere archivos de entorno ni levantar Compose. Al terminar retira el contenedor y la copia. El fallo provocado en la recuperación es intencional. Un código de salida distinto de cero indica que debe revisarse la ejecución.
 
@@ -225,6 +225,10 @@ node --conditions=react-server --import tsx --test scripts/auth-probe/mail.test.
 ```
 
 El ensayo de autenticación también genera los dos mensajes a partir de los enlaces de Better Auth en su copia temporal. El ensayo conserva el buzón en memoria.
+
+### Recuperación y fallos de entrega
+
+Ejecuta `node --test scripts/auth-probe/recovery.test.mjs` con Node.js 24 o 26 para ensayar límites, duplicados, caducidad, reintentos y tiempos de admisión sin servicios externos. Los [parámetros del ensayo](docs/adr/007-correo-transaccional.md#ensayo-de-recuperación-de-m01-013) viven solo en memoria. El script de autenticación comprueba también la sesión y las respuestas de Better Auth en PostgreSQL temporal. La aplicación sigue sin rutas públicas de autenticación.
 
 ## Mailpit local opcional
 
@@ -253,7 +257,7 @@ Con las dependencias instaladas y Mailpit activo, ejecuta el ensayo desde la ra�
 node --conditions=react-server --import tsx scripts/mailpit/check.mjs --auth
 ```
 
-Comprueba en [Mailpit](http://127.0.0.1:8025/) los asuntos «Verifica tu correo de SicoloNet» y «Restablece tu contraseña de SicoloNet». Cada mensaje incluye una versión HTML y otra de texto plano. El ensayo compara ambas con las plantillas y comprueba el destinatario. Los enlaces son ficticios.
+Comprueba en [Mailpit](http://127.0.0.1:8025/) los asuntos «Verifica tu correo de SicoloNet» y «Restablece tu contraseña de SicoloNet». Cada mensaje incluye una versión HTML y otra de texto plano. El ensayo compara ambas con las plantillas y comprueba el destinatario. Los enlaces son ficticios. El ensayo de recuperación presenta dos solicitudes simultáneas para la misma dirección y verifica un único intento de entrega, también con SMTP detenido.
 
 **Al detener Mailpit se pierden los mensajes.** Cuando termines la inspección, comprueba el fallo de entrega con el contenedor detenido y el puerto 1025 libre.
 
