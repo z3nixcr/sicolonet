@@ -176,7 +176,7 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 
 ## M00-014 · Corregir la versión transitiva de mysql2
 
-- **Módulo y prioridad** M00 · P0. **Estado** En validación.
+- **Módulo y prioridad** M00 · P0. **Estado** Integrada mediante la [PR #27](https://github.com/z3nixcr/sicolonet/pull/27) en `8c3111d` y validada localmente.
 - **Alcance** Aplicar una regla específica para `prisma@7.10.1>mysql2` y regenerar el lockfile. Conservar Prisma, Better Auth, el adaptador PostgreSQL y la regla de Effect.
 - **Riesgo** Prisma fija 3.24.4. La versión 3.27.0 incorpora las correcciones de [GHSA-f763-mv98-7rv9](https://github.com/advisories/GHSA-f763-mv98-7rv9) y [GHSA-cc6q-ch5m-cffx](https://github.com/sidorares/node-mysql2/security/advisories/GHSA-cc6q-ch5m-cffx). Revisar la regla al cambiar de versión de Prisma.
 - **Aceptación y pruebas** Comprobar que Prisma y Better Auth resuelven únicamente mysql2 3.27.0. Verificar instalación congelada, auditorías de producción y completa sin excepciones, Prisma, pruebas de configuración y correo, tipos, lint, compilación y los 14 escenarios de autenticación con PostgreSQL temporal.
@@ -286,17 +286,24 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 
 ## M01-011 · Plantillas en español para verificar el correo y restablecer la contraseña
 
-- **Módulo y prioridad** M01 · P0. **Estado** En validación.
+- **Módulo y prioridad** M01 · P0. **Estado** Integrada mediante la [PR #26](https://github.com/z3nixcr/sicolonet/pull/26) en `abeb04d` y validada en navegador de escritorio.
 - **Dependencias** M01-009 y [ADR 007](adr/007-correo-transaccional.md).
 - **Alcance** Generar en el servidor asunto, texto plano y HTML adaptable. Usar una marca tipográfica provisional, una acción descriptiva y un aviso para quien no haya solicitado la operación.
 - **Aceptación y pruebas** Conservar el enlace original en ambos formatos, escapar el contenido HTML y rechazar orígenes, acciones y retornos incorrectos. Excluir datos escolares y recursos externos. Probar con datos sintéticos y con los enlaces generados en el ensayo de Better Auth.
 - **Riesgo** Los mensajes contienen enlaces sensibles. Mantener los ejemplos ficticios y comprobar el aspecto en clientes de correo antes del piloto.
 
+## M01-012 · Transporte local de correo para Better Auth
+
+- **Módulo y prioridad** M01 · P0. **Estado** En validación.
+- **Dependencias** M01-010, M01-011 y [ADR 007](adr/007-correo-transaccional.md).
+- **Alcance** Implementar `SendAuthMail` con curl y el SMTP local de Mailpit para verificación y recuperación. Conservar el buzón en memoria del ensayo de autenticación.
+- **Aceptación y pruebas** Comprobar destinatario, asunto, HTML, texto y enlaces con mensajes sintéticos. Rechazar otros dominios y el uso en producción. Verificar el fallo controlado con Mailpit detenido.
+- **Riesgo** Una entrega fallida puede dejar un resultado incierto. Evitar el reenvío automático y excluir enlaces, direcciones y tokens de los registros.
+
 ### Trabajo previsto de M01 · Pendiente de autorización
 
 | Tarea | Depende de | Criterio de aceptación |
 |---|---|---|
-| M01-012 · Transporte local | M01-010 y M01-011 | Conectar `SendAuthMail` con Mailpit. Probar ambos mensajes y el fallo del transporte sin recurrir a servicios externos. Mantener el buzón en memoria en CI. |
 | M01-013 · Abuso y fallos de entrega | M01-012 | Probar respuestas y tiempos de recuperación, límites por cuenta y origen, reintentos acotados, deduplicación, caducidad y registros sin secretos. Repetir los 14 escenarios actuales. |
 
 La selección del canal real y las pruebas externas requieren una decisión posterior según el ADR 007. Estas tareas no habilitan rutas públicas.

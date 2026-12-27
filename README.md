@@ -224,11 +224,11 @@ Para ejecutar las [pruebas de las plantillas](scripts/auth-probe/mail.test.mjs) 
 node --conditions=react-server --import tsx --test scripts/auth-probe/mail.test.mjs
 ```
 
-El ensayo de autenticación también genera los dos mensajes a partir de los enlaces de Better Auth en su copia temporal. La entrega a Mailpit queda para M01-012.
+El ensayo de autenticación también genera los dos mensajes a partir de los enlaces de Better Auth en su copia temporal. El ensayo conserva el buzón en memoria.
 
 ## Mailpit local opcional
 
-El [proyecto de Mailpit](compose.mailpit.yaml) permite inspeccionar un mensaje sintético según el [ADR 007](docs/adr/007-correo-transaccional.md). Tiene su propia red de Compose y un buzón temporal. PostgreSQL y las pruebas de autenticación funcionan con Mailpit apagado. La conexión de Better Auth al buzón local queda para M01-012.
+El [proyecto de Mailpit](compose.mailpit.yaml) permite inspeccionar un mensaje sintético según el [ADR 007](docs/adr/007-correo-transaccional.md). Tiene su propia red de Compose y un buzón temporal. PostgreSQL y las pruebas de autenticación funcionan con Mailpit apagado.
 
 Usa Docker Desktop con contenedores Linux o Docker Engine local, Node.js del proyecto y curl con soporte SMTP. La opción `--wait-timeout` requiere Docker Compose v2.17.0 o posterior. Consulta la versión instalada con `docker compose version`. Usa Docker Engine 28 o posterior por las [limitaciones de los puertos locales en versiones anteriores](https://docs.docker.com/engine/network/port-publishing/). Desde la raíz del repositorio, ejecuta en PowerShell o Bash lo siguiente.
 
@@ -243,7 +243,26 @@ El [ensayo](scripts/mailpit/check.mjs) comprueba la configuración, envía por S
 
 Usa solo datos ficticios. Otros procesos del equipo pueden acceder al buzón sin contraseña. SMTP solo acepta destinatarios de `example.test`. No configures retransmisión ni reenvío. La configuración no requiere credenciales externas, archivos de PostgreSQL ni dominio propio.
 
-**Al detener Mailpit se pierden los mensajes.** Para retirar solo este entorno, usa el mismo nombre de proyecto y archivo.
+### Verificación y recuperación por SMTP local
+
+El [transporte de desarrollo](src/lib/auth/mailpit.ts) implementa `SendAuthMail`. Su uso en el servidor es explícito mediante `createAuth(sendMailpit)`. Solo acepta el modo `development` o `test`, un origen local o `https://auth.example.test` y direcciones sintéticas de `example.test`. Usa curl con SMTP en `127.0.0.1:1025`. No hay selección automática del canal ni rutas públicas de autenticación.
+
+Con las dependencias instaladas y Mailpit activo, ejecuta el ensayo desde la raíz. Usa enlaces ficticios y llama directamente al transporte sin abrir una conexión a PostgreSQL.
+
+```sh
+node --conditions=react-server --import tsx scripts/mailpit/check.mjs --auth
+```
+
+Comprueba en [Mailpit](http://127.0.0.1:8025/) los asuntos «Verifica tu correo de SicoloNet» y «Restablece tu contraseña de SicoloNet». Cada mensaje incluye una versión HTML y otra de texto plano. El ensayo compara ambas con las plantillas y comprueba el destinatario. Los enlaces son ficticios.
+
+**Al detener Mailpit se pierden los mensajes.** Cuando termines la inspección, comprueba el fallo de entrega con el contenedor detenido y el puerto 1025 libre.
+
+```sh
+docker compose -p sicolonet-mailpit -f compose.mailpit.yaml stop
+node --conditions=react-server --import tsx scripts/mailpit/check.mjs --offline
+```
+
+El ensayo espera un error controlado para cada mensaje. Para retirar solo este entorno, usa el mismo nombre de proyecto y archivo.
 
 ```sh
 docker compose -p sicolonet-mailpit -f compose.mailpit.yaml down

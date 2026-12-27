@@ -1,10 +1,14 @@
-name: M01-010 · Mailpit local
+name: Mailpit local · SMTP y plantillas
 
 on:
   pull_request:
     paths:
       - ".github/workflows/mailpit.yml"
       - "scripts/mailpit/**"
+      - "src/lib/auth/**"
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - compose.mailpit.yaml
       - compose.yaml
 
@@ -23,6 +27,8 @@ jobs:
         with:
           node-version: "24.22.3"
           package-manager-cache: false
+      - uses: pnpm/action-setup@f53f5227a9e83886ab598c617f3c170fab62f0d3 # v6
+      - run: pnpm install --frozen-lockfile
       - name: Verificar que el proyecto de PostgreSQL sigue siendo independiente
         run: |
           test "$(POSTGRES_PASSWORD=unused docker compose -f compose.yaml config --services)" = db
@@ -33,7 +39,9 @@ jobs:
           "${mailpit[@]}" up -d --wait --wait-timeout 60
           node scripts/mailpit/check.mjs --empty
           node scripts/mailpit/check.mjs
+          node --conditions=react-server --import tsx scripts/mailpit/check.mjs --auth
           "${mailpit[@]}" stop
+          node --conditions=react-server --import tsx scripts/mailpit/check.mjs --offline
           "${mailpit[@]}" up -d --wait --wait-timeout 60
           node scripts/mailpit/check.mjs --empty
           node scripts/mailpit/check.mjs

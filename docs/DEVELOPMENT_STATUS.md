@@ -237,7 +237,7 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 **15 de diciembre de 2026 · E01 / Identidad.** Base `main@87ed1fd`. Las [plantillas](../src/lib/auth/mail.ts) generan mensajes de verificación y recuperación en español conforme al [ADR 007](adr/007-correo-transaccional.md). Las [pruebas](../scripts/auth-probe/mail.test.mjs) cubren ambos formatos y el rechazo de enlaces incorrectos. El ensayo en memoria invoca el generador con los enlaces de Better Auth.
 
-**Verificación.** Consultar la [CI de autenticación](../.github/workflows/auth-probe.yml) para Node.js 24 y 26. Quedan pendientes el transporte local de M01-012 y la revisión visual de los mensajes en clientes de correo.
+**Verificación.** La [PR #26](https://github.com/z3nixcr/sicolonet/pull/26) se integró en `abeb04d`. Pasaron las 12 pruebas de configuración y plantillas. El promotor revisó las vistas de escritorio y el texto plano con datos sintéticos. Queda pendiente comprobar la presentación en clientes de correo antes del piloto.
 
 ## M00-014 · Actualizar mysql2 en el árbol de Prisma
 
@@ -245,6 +245,12 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 **Validación local del promotor.** En una copia temporal de Windows con Node.js 26.14.0 y pnpm 12.25.1 se verificaron la integridad SHA-512 del registro, el diff del lockfile y la resolución desde ambos paquetes. Pasaron la instalación congelada, la validación y generación de Prisma, 17 pruebas de configuración de base de datos, 12 de autenticación y correo, tipos, lint y compilación. Ambas auditorías terminaron sin avisos de vulnerabilidades. El lockfile conservó el identificador `6f11b03` durante las pruebas.
 
-**Seguimiento.** Verificar el [ensayo de autenticación](../.github/workflows/auth-probe.yml) con PostgreSQL temporal en Node.js 24 y 26. Al actualizar Prisma, retirar la regla si ambas rutas resuelven una versión corregida sin ella y repetir las auditorías y el ensayo.
+**Cierre.** La [PR #27](https://github.com/z3nixcr/sicolonet/pull/27) se integró en `8c3111d`. Pasaron los cinco trabajos de CI, incluidos los 14 escenarios de autenticación con PostgreSQL temporal en Node.js 24 y 26. En `main`, el promotor confirmó las 29 pruebas locales, tipos, lint, compilación y ambas auditorías sin avisos de vulnerabilidades. Al actualizar Prisma, retirar la regla si ambas rutas resuelven una versión corregida sin ella y repetir las auditorías y el ensayo.
+
+## M01-012 · Transporte SMTP local
+
+**27 de diciembre de 2026 · E01 / Identidad.** Base `main@8c3111d`. El [transporte de desarrollo](../src/lib/auth/mailpit.ts) implementa `SendAuthMail` con las dos plantillas y curl, sin nuevas dependencias ni credenciales. El [ADR 007](adr/007-correo-transaccional.md) mantiene separados el buzón en memoria, Mailpit y el futuro canal real.
+
+**Verificación.** El [flujo de Mailpit](../.github/workflows/mailpit.yml) prueba ambos mensajes sintéticos, la restricción de destinatarios y el error de entrega al detener SMTP. La [CI de autenticación](../.github/workflows/auth-probe.yml) conserva sus pruebas con PostgreSQL temporal sin depender de Mailpit. M01-013 abarca tiempos de respuesta y prevención de abuso.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

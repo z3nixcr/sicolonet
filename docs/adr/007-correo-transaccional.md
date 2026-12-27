@@ -16,11 +16,17 @@ El servidor recibe una función [`SendAuthMail`](../../src/lib/auth/server.ts) p
 | Desarrollo local | [Mailpit local opcional](../../compose.mailpit.yaml) en Docker desde M01-010 | Inspección de mensajes HTML y texto plano, destinatario y enlaces de prueba |
 | Piloto con personal real | Canal pendiente de validación y aprobación | Entrega a buzones individuales, recuperación y gestión de incidencias |
 
-Mailpit publica los puertos en la interfaz local y usa almacenamiento efímero. El [ensayo de infraestructura](../../scripts/mailpit/check.mjs) comprueba su configuración sin reenvío ni retransmisión externa. La integración del transporte de Better Auth queda para M01-012. Si falta o falla el transporte seleccionado, la entrega debe fallar de forma controlada. Queda prohibido cambiar automáticamente de entorno o dirigir correo real a un buzón de pruebas.
+Mailpit publica los puertos en la interfaz local y usa almacenamiento efímero. El [ensayo de infraestructura](../../scripts/mailpit/check.mjs) comprueba su configuración sin reenvío ni retransmisión externa. Si falta o falla el transporte seleccionado, la entrega debe fallar de forma controlada. Queda prohibido cambiar automáticamente de entorno o dirigir correo real a un buzón de pruebas.
 
 Las [plantillas en español](../../src/lib/auth/mail.ts) de M01-011 generan texto plano y HTML con una marca tipográfica provisional. Cada formato contiene una sola acción. Se conserva el enlace generado por Better Auth, con el escape necesario en HTML. Antes de renderizar se comprueban el origen configurado, la ruta de la acción y el destino de retorno. Al actualizar Better Auth, repetir las [pruebas](../../scripts/auth-probe/mail.test.mjs) y el ensayo con los enlaces de la versión instalada.
 
 El enlace contiene información sensible. Se excluyen los datos académicos, los recursos externos de seguimiento y el token como campo adicional del mensaje. Evitar registrar el resultado renderizado. La validación del enlace en la plantilla comprueba su estructura. Better Auth sigue siendo responsable de comprobar la validez del token y su caducidad.
+
+### Transporte local de M01-012
+
+El [adaptador de Mailpit](../../src/lib/auth/mailpit.ts) se pasa explícitamente a `createAuth` como `SendAuthMail`. Reutiliza curl y las plantillas de M01-011. Envía las dos partes MIME por la entrada estándar del proceso, limita el destino SMTP a la interfaz local y descarta las respuestas del proceso. Solo admite direcciones sintéticas de `example.test` en desarrollo o pruebas. Ante un fallo devuelve un error genérico sin reintentar.
+
+El [ensayo SMTP](../../scripts/mailpit/auth.mjs) usa enlaces ficticios y comprueba ambos mensajes en la API de Mailpit. El ensayo de Better Auth sigue usando el buzón en memoria y enlaces generados por la biblioteca. La entrega externa y la apertura de rutas siguen pendientes de autorización.
 
 ## Alternativas para el envío real
 
