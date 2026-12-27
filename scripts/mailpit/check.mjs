@@ -64,11 +64,28 @@ async function deliver() {
   throw new Error("Synthetic message not found");
 }
 
-checkContainer();
-if (process.argv[2] === "--empty") {
+const mode = process.argv[2];
+if (mode === "--offline") {
+  const id = docker(...compose, "ps", "-a", "-q", "mailpit");
+  assert.match(id, /^[a-f0-9]{64}$/, "Expected one stopped Mailpit container");
+  assert.equal(docker("inspect", "--format", "{{.State.Status}}", id), "exited");
+} else {
+  checkContainer();
+}
+if (mode === "--auth" || mode === "--offline") {
+  assert.equal(process.argv.length, 3);
+  const { checkAuth } = await import("./auth.mjs");
+  try {
+    await checkAuth(mode === "--offline", (path) =>
+      JSON.parse(curl(["http://127.0.0.1:8025/api/v1/" + path])));
+  } catch {
+    // Assertions and child process errors may contain the message or its recipient.
+    throw new Error("M01-012 failed during " + mode);
+  }
+} else if (mode === "--empty") {
   assert.equal(list().total, 0, "Expected an empty inbox");
   console.log("PASS M01-010 - empty inbox");
 } else {
-  assert.equal(process.argv.length, 2, "Expected no arguments or --empty");
+  assert.equal(process.argv.length, 2, "Expected no arguments, --empty, --auth or --offline");
   await deliver();
 }
