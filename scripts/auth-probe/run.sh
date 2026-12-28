@@ -69,7 +69,7 @@ pnpm run build
 
 # Compose and type-check only in the disposable checkout, before any database exists.
 institution="$fixtures/institution"
-node --import tsx "$institution/prepare.ts" --print-sql > institution.sql
+node --import tsx "$institution/prepare.ts" --print-schema > institution.prisma
 
 tag=m01004_$(openssl rand -hex 8)
 admin=$(openssl rand -hex 32)
@@ -137,6 +137,8 @@ echo "PASS M01-007 - checksum, second deploy and shadow replay"
 target=$(PGPASSWORD="$migrator" probe_psql -U sicolonet_migrator -Atc \
   "SELECT current_setting('cluster_name'), current_database(), current_user")
 [[ $target == "$tag|sicolonet|sicolonet_migrator" ]]
+migrate diff --from-config-datasource --to-schema institution.prisma --script |
+  node --import tsx "$institution/prepare.ts" --check-sql > institution.sql
 cat institution.sql "$institution/constraints.sql" "$institution/test.sql" |
   PGPASSWORD="$migrator" probe_psql -U sicolonet_migrator \
     -c 'BEGIN' -c 'SET LOCAL search_path = public' -f - -c 'ROLLBACK'

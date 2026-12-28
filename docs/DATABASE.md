@@ -67,9 +67,9 @@ El ensayo retira explícitamente las asignaciones en la transacción de revocaci
 
 ### Reproducción del ensayo
 
-Con las dependencias instaladas, ejecutar desde la raíz `node --import tsx scripts/auth-probe/institution/prepare.ts`. El [preparador](../scripts/auth-probe/institution/prepare.ts) valida el esquema, genera un cliente temporal, comprueba los tipos y compara los dos esquemas sin conexión de base de datos. Al terminar elimina su directorio temporal.
+Con las dependencias instaladas, ejecutar desde la raíz `node --import tsx scripts/auth-probe/institution/prepare.ts`. El [preparador](../scripts/auth-probe/institution/prepare.ts) valida el esquema, genera un cliente temporal y comprueba los tipos sin conexión de base de datos. Al terminar elimina su directorio temporal.
 
-En Linux o WSL, `bash scripts/auth-probe/run.sh` utiliza los archivos confirmados de HEAD y PostgreSQL desechable. Tras comprobar las migraciones existentes, ejecuta el SQL candidato y las [pruebas con dos centros](../scripts/auth-probe/institution/test.sql) en una transacción que revierte. Comprueba la retirada de los objetos y el historial de Prisma antes de continuar con la autenticación. La migración versionada queda para M01-017.
+En Linux o WSL, `bash scripts/auth-probe/run.sh` utiliza los archivos confirmados de HEAD y PostgreSQL desechable. Tras comprobar las migraciones existentes, compara la base desechable con el esquema candidato. Valida el SQL generado y ejecuta los cambios y las [pruebas con dos centros](../scripts/auth-probe/institution/test.sql) en una transacción que revierte. Comprueba la retirada de los objetos y el historial de Prisma antes de continuar con la autenticación. La migración versionada queda para M01-017.
 
 ## De matrícula a asistencia
 
