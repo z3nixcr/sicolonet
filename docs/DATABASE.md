@@ -1,10 +1,10 @@
 # Diseño lógico inicial
-Modelo candidato. Contrastar con el esquema y el historial de migraciones reales. Cada relación institucional que se menciona a continuación incluye tenant_id en ambos extremos. Las identidades personales institucionales pueden existir sin cuenta de acceso.
+El [ADR 008](adr/008-identidad-institucion-membresia.md) aprueba el contrato lógico de identidad y membresía. El [esquema actual](../prisma/schema.prisma) solo contiene los cuatro modelos de autenticación. El resto de las entidades escolares siguen en diseño. En una relación entre dos registros institucionales, ambos extremos deben compartir `tenantId`. Las referencias a la cuenta global usan `userId`.
 
 | Dominio | Entidades y cardinalidad principal | Regla |
 |---|---|---|
-| Plataforma | User 1:N Membership N:1 Tenant. User puede tener sesiones e invitaciones según el proveedor | Única membresía por (tenant_id, user_id). Suspenderla revoca ese ámbito |
-| Autorización | Membership N:M TenantRole vía MembershipRole. TenantRole N:M Permission. PlatformGrant referencia a User | Varios roles institucionales por membresía. Privilegios SaaS separados |
+| Plataforma | User 1:N Membership N:1 Tenant. User puede tener sesiones e invitaciones según el proveedor | Única membresía por (tenant_id, user_id). Suspenderla interrumpe el acceso a ese centro |
+| Autorización | Membership N:M TenantRole vía MembershipRole. TenantRole N:M Permission vía RolePermission. PlatformGrant referencia a User | Varios roles institucionales por membresía. Privilegios SaaS separados |
 | Institución | Tenant 1:N Campus, AcademicYear y EducationLevel. AcademicYear 1:N Period | Periodos dentro del año. Política de solapamiento según el tipo. Zona horaria y región por centro |
 | Personas | Person tiene, según funciones, StudentProfile, GuardianProfile o TeacherProfile. GuardianLink une estudiante y tutor N:M | Person por centro. Un vínculo opcional Person–Membership permite acceso personal. Vigencia y alcance del vínculo familiar son explícitos |
 | Admisión y matrícula | Application → Person y AcademicYear. Enrollment → StudentProfile, AcademicYear, programa y curso. Solicitud origen opcional | Formalizar la misma solicitud una sola vez. Conservar fechas de ingreso, baja y corrección |
@@ -12,18 +12,35 @@ Modelo candidato. Contrastar con el esquema y el historial de migraciones reales
 | Asistencia | AttendanceSession → TeachingAssignment. AttendanceMark → AttendanceSession y GroupPlacement | Una sesión por clase impartida, identificada por la asignación y la ocurrencia de la clase (fecha y franja o inicio). Una marca por sesión y colocación. La fecha debe caer durante la vigencia de la matrícula, colocación y asignación docente |
 | Trazabilidad | AuditEvent → Tenant y actor. Conservar operación, referencia de recurso, fecha, resultado y correlación | Acceso restringido. Escritura transaccional en cambios críticos. Minimizar datos personales |
 
-### Vinculación institucional y autorización
+## Vinculación institucional y autorización
+
+La pareja `(tenantId, userId)` es única. La membresía conserva su identificador al recibir una nueva concesión. Las invitaciones pendientes se gestionan por separado. El historial de cambios de estado y de roles se conserva en la auditoría.
+
+| Campo lógico de Membership | Finalidad |
+|---|---|
+| `id` | Identificador estable de la membresía |
+| `tenantId`, `userId` | Centro y cuenta global a los que pertenece |
+| `status` | `ACTIVE` permite evaluar permisos, `SUSPENDED` interrumpe el acceso y `REVOKED` requiere nueva concesión explícita |
+| `createdAt`, `updatedAt` | Creación y última modificación |
+| `suspendedAt`, `revokedAt` | Instantes de suspensión y revocación cuando corresponda |
+
+Cada fila de `MembershipRole` debe referenciar la membresía y el rol mediante claves que incluyan el mismo `tenantId`. La asignación de un rol a una membresía es única en ese centro. El vínculo opcional entre `Person` y `Membership` aplica el mismo aislamiento. El diseño físico deberá concretar las restricciones de estado y fechas y probar las transiciones, incluidas las altas concurrentes.
+
 ```mermaid
 erDiagram
   USER ||--o{ MEMBERSHIP : participa
   TENANT ||--o{ MEMBERSHIP : admite
   MEMBERSHIP ||--o{ MEMBERSHIP_ROLE : recibe
+  TENANT ||--o{ TENANT_ROLE : define
   TENANT_ROLE ||--o{ MEMBERSHIP_ROLE : asigna
+  TENANT_ROLE ||--o{ ROLE_PERMISSION : concede
+  PERMISSION ||--o{ ROLE_PERMISSION : integra
   MEMBERSHIP o|--o| PERSON : identifica
   TENANT ||--o{ PERSON : registra
 ```
 
-### De matrícula a asistencia
+## De matrícula a asistencia
+
 ```mermaid
 erDiagram
   STUDENT_PROFILE ||--o{ ENROLLMENT : formaliza
