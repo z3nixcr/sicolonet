@@ -267,6 +267,14 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 **Alcance y riesgo.** Se actualizan el [registro de decisiones](DECISIONS.md), la [arquitectura](ARCHITECTURE.md), el [modelo lógico](DATABASE.md) y el [backlog](PRODUCT_BACKLOG.md). La revisión documental contrasta estos textos con los ADR 002 y 006 y el esquema vigente. El ensayo de M01-002 aún no demuestra la autorización de la consulta inicial. Quedan pendientes su implementación y las pruebas del ADR 008.
 
-**Siguiente paso propuesto.** M01-015 definirá el modelo mínimo de Prisma si se autoriza. M01-014 deja intactos el esquema, las migraciones, el código, las dependencias y la base persistente.
+**Cierre de M01-014.** La [PR #30](https://github.com/z3nixcr/sicolonet/pull/30) se integró en `1a3513d` con el árbol de `dcd33c5`. La [CI de la PR](https://github.com/z3nixcr/sicolonet/actions/runs/52300060612) superó instalación congelada, tipos, lint y compilación.
+
+## M01-015 · Modelo Prisma institucional mínimo
+
+**28 de diciembre de 2026 · E01 / Acceso.** Base `main@1a3513d`. El [candidato](DATABASE.md#candidato-institucional-de-m01-015) añade seis modelos y el estado de la membresía en una copia temporal. El esquema principal, las dependencias y el historial versionado permanecen intactos.
+
+**Verificación prevista.** El [ensayo de autenticación](../scripts/auth-probe/run.sh) comprueba los tipos generados y prueba las restricciones con dos centros sintéticos como migrador en PostgreSQL desechable. Buscar ambos mensajes `PASS M01-015` y la regresión de los 14 escenarios. La prueba de integridad no mide el acceso del rol de aplicación a las nuevas tablas.
+
+**Siguiente paso propuesto.** M01-016 requiere autorización independiente para ensayar la lectura inicial por identidad y el alcance institucional del [ADR 008](adr/008-identidad-institucion-membresia.md).
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.
