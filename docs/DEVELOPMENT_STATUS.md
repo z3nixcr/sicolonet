@@ -1,4 +1,4 @@
-# Estado de desarrollo · 27 de diciembre de 2026
+# Estado de desarrollo · 28 de diciembre de 2026
 
 ## F0-001 · Inventario de la base existente
 
@@ -259,6 +259,14 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 **27 de diciembre de 2026 · E01 / Identidad.** Base `main@a442910`. El [ensayo](../scripts/auth-probe/recovery.mjs) separa la admisión de la consulta y el envío. El [ADR 007](adr/007-correo-transaccional.md) describe sus límites. Continúan cerradas las rutas públicas y la entrega externa.
 
-**Verificación prevista.** La CI de autenticación ejecuta las pruebas de la política, los 14 escenarios y la comprobación de recuperación con canal lento o caído en PostgreSQL desechable. El flujo independiente de Mailpit comprueba un solo intento SMTP por par de solicitudes duplicadas. Las medidas del acuse en memoria quedan separadas de la latencia HTTP de un futuro despliegue.
+**Cierre de M01-013.** La [PR #29](https://github.com/z3nixcr/sicolonet/pull/29) integró `a5275dd` en `609f285`. Ambas revisiones comparten el mismo árbol. En [Node.js 24.22.3 y 26.14.0](https://github.com/z3nixcr/sicolonet/actions/runs/52131219734) pasaron las 22 pruebas y los 14 escenarios por versión, con comprobaciones de entrega lenta y fallida en el ensayo con PostgreSQL desechable. [Mailpit](https://github.com/z3nixcr/sicolonet/actions/runs/52131219832) confirmó un intento por par de solicitudes duplicadas con SMTP activo y detenido. Los tiempos medidos corresponden al acuse en memoria. La latencia HTTP del despliegue sigue pendiente de medición.
+
+## M01-014 · Contrato de identidad, institución y membresía
+
+**28 de diciembre de 2026 · E01 / Acceso.** Base `main@609f285`. El responsable aprobó las siete decisiones del [ADR 008](adr/008-identidad-institucion-membresia.md). El contrato distingue cuenta y persona, institución y sede, y define una membresía por cuenta y centro con roles locales. El caso de uso resolverá el vínculo por identidad antes de establecer el ámbito institucional dentro de la misma transacción.
+
+**Alcance y riesgo.** Se actualizan el [registro de decisiones](DECISIONS.md), la [arquitectura](ARCHITECTURE.md), el [modelo lógico](DATABASE.md) y el [backlog](PRODUCT_BACKLOG.md). La revisión documental contrasta estos textos con los ADR 002 y 006 y el esquema vigente. El ensayo de M01-002 aún no demuestra la autorización de la consulta inicial. Quedan pendientes su implementación y las pruebas del ADR 008.
+
+**Siguiente paso propuesto.** M01-015 definirá el modelo mínimo de Prisma si se autoriza. M01-014 deja intactos el esquema, las migraciones, el código, las dependencias y la base persistente.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

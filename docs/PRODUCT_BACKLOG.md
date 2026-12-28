@@ -185,10 +185,10 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 
 - **Módulo y prioridad:** M01 · P0.
 - **Épica / feature / historia:** E01 / Acceso / Como usuario quiero cambiar de centro según mi membresía.
-- **Descripción y resultado:** Resolver la membresía activa para un centro seleccionado. La misma cuenta obtiene su rol local correcto en dos centros. Una membresía revocada o inexistente produce denegación.
-- **Dependencias:** F0-003, sesión válida y contrato de membresía disponibles.
+- **Descripción y resultado:** Resolver la membresía activa para un centro seleccionado. La cuenta obtiene únicamente los roles vigentes del centro seleccionado. Una membresía ausente, suspendida o revocada impide el acceso.
+- **Dependencias:** F0-003, sesión validada, contrato de M01-014 ([ADR 008](adr/008-identidad-institucion-membresia.md)) y prerrequisitos de persistencia y tipado descritos en la secuencia propuesta de M01.
 - **Áreas previstas:** src/modules/identity/ y pruebas de integración.
-- **Pruebas o verificación:** Dos centros, cuenta multimiembro, cuenta externa y revocación.
+- **Pruebas o verificación:** Dos centros con roles distintos, varios roles en un centro, cuenta ajena y denegación tras suspensión o revocación con la pantalla abierta. Comprobar que la baja en A conserva B y que revocar la sesión impide seguir usándola en ambos centros.
 - **Riesgo:** Reutilizar roles de una sesión anterior.
 - **Estado:** Propuesta.
 - **Commit sugerido:** `feat(identity): resolve active school membership`.
@@ -302,13 +302,34 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 
 ## M01-013 · Abuso y fallos de entrega
 
-- **Módulo y prioridad** M01 · P0. **Estado** En validación.
+- **Módulo y prioridad** M01 · P0. **Estado** Integrada mediante la [PR #29](https://github.com/z3nixcr/sicolonet/pull/29) en `609f285` y validada en CI.
 - **Dependencias** M01-012 y [ADR 007](adr/007-correo-transaccional.md).
 - **Alcance** Ensayar en memoria la admisión de solicitudes de recuperación, con cuentas y orígenes sintéticos. Separar la respuesta de las consultas y de la entrega.
 - **Aceptación y pruebas** Comparar respuestas y tiempos con entrega lenta o fallida. Probar límites por cuenta y origen, duplicados, caducidad, reintento acotado y registros sin secretos. Repetir los 14 escenarios con PostgreSQL temporal y comprobar Mailpit disponible y detenido.
 - **Riesgo** Los contadores y trabajos del ensayo solo viven en un proceso. Antes de abrir rutas, decidir cómo identificar el origen de confianza, compartir límites, conservar trabajos y medir la respuesta HTTP real.
 
 La selección del canal real y las pruebas externas requieren una decisión posterior según el ADR 007. Estas tareas no habilitan rutas públicas.
+
+## M01-014 · Contrato de identidad, institución y membresía
+
+- **Módulo y prioridad** M01 · P0. **Estado** Siete decisiones de diseño aprobadas el 28 de diciembre de 2026. Alcance documental.
+- **Historia** Como miembro de dos centros quiero que cada operación respete exclusivamente las funciones vigentes en el centro solicitado.
+- **Dependencias** F0-003, M01-002 y [ADR 006](adr/006-autenticacion-del-piloto.md).
+- **Resultado** El [ADR 008](adr/008-identidad-institucion-membresia.md) define el acceso inicial por identidad y el ámbito institucional posterior. La implementación de M01-001 queda pendiente.
+- **Aceptación** Concordancia entre el ADR, el registro de decisiones, la arquitectura, el modelo lógico y el estado del proyecto. Definir casos verificables de aislamiento, múltiples roles, baja local, revocación de sesión y reutilización de conexión.
+- **Riesgo** Dar acceso a filas escolares antes de establecer la membresía. El ensayo de M01-002 parte de un centro ya seleccionado.
+
+### Secuencia propuesta de M01
+
+Cada paso posterior requiere su propia autorización. La secuencia podrá ajustarse según los resultados.
+
+| Tarea | Resultado que permitirá avanzar |
+|---|---|
+| M01-015 · Modelo Prisma mínimo | Definir las relaciones necesarias para la resolución, con unicidad, alcance institucional y coherencia entre estados y fechas. |
+| M01-016 · Ensayo de acceso | Demostrar con datos sintéticos la lectura inicial restringida y el aislamiento de ambas etapas usando el rol de aplicación y conexiones reutilizadas. |
+| M01-017 · Migración institucional | Revisar el SQL, las restricciones, las políticas y los permisos en una base desechable. La aplicación persistente queda sujeta a aprobación separada. |
+| M01-018 · Contratos TypeScript | Distinguir identificadores y resultados, validar entradas y probar las transiciones de membresía. |
+| M01-001 · Resolución | Integrar sesión, membresía y roles locales. Ejecutar los casos de aceptación del ADR 008. |
 
 ## M03-001 · Formalizar una solicitud aprobada de forma idempotente
 
