@@ -1,0 +1,28 @@
+// Compile against the candidate only. This function never opens a connection.
+import type { MembershipStatus, Prisma, PrismaClient } from "./generated/client.ts";
+
+export async function membershipShape(db: PrismaClient, tenantId: string, userId: string) {
+  const row = await db.membership.findUniqueOrThrow({
+    where: { tenantId_userId: { tenantId, userId } },
+    select: {
+      id: true, status: true, suspendedAt: true, revokedAt: true,
+      roles: { select: { role: { select: {
+        isActive: true, code: true,
+        permissions: { select: { permission: { select: { code: true } } } },
+      } } } },
+    },
+  });
+  const status: MembershipStatus = row.status;
+  const codes: string[] = row.roles.flatMap(({ role }) =>
+    role.isActive && status === "ACTIVE" ? role.permissions.map(({ permission }) => permission.code) : []);
+  return { status, codes };
+}
+
+// A membership or role ID alone must never be a unique selector.
+type AssertFalse<T extends false> = T;
+export type RejectUnscopedMembership = AssertFalse<
+  { id: string } extends Prisma.MembershipWhereUniqueInput ? true : false
+>;
+export type RejectUnscopedRole = AssertFalse<
+  { id: string } extends Prisma.TenantRoleWhereUniqueInput ? true : false
+>;

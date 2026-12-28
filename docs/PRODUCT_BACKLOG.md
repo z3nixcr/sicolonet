@@ -312,12 +312,20 @@ La selección del canal real y las pruebas externas requieren una decisión post
 
 ## M01-014 · Contrato de identidad, institución y membresía
 
-- **Módulo y prioridad** M01 · P0. **Estado** Siete decisiones de diseño aprobadas el 28 de diciembre de 2026. Alcance documental.
+- **Módulo y prioridad** M01 · P0. **Estado** Diseño aprobado e integrado mediante la [PR #30](https://github.com/z3nixcr/sicolonet/pull/30) en `1a3513d`.
 - **Historia** Como miembro de dos centros quiero que cada operación respete exclusivamente las funciones vigentes en el centro solicitado.
 - **Dependencias** F0-003, M01-002 y [ADR 006](adr/006-autenticacion-del-piloto.md).
 - **Resultado** El [ADR 008](adr/008-identidad-institucion-membresia.md) define el acceso inicial por identidad y el ámbito institucional posterior. La implementación de M01-001 queda pendiente.
 - **Aceptación** Concordancia entre el ADR, el registro de decisiones, la arquitectura, el modelo lógico y el estado del proyecto. Definir casos verificables de aislamiento, múltiples roles, baja local, revocación de sesión y reutilización de conexión.
 - **Riesgo** Dar acceso a filas escolares antes de establecer la membresía. El ensayo de M01-002 parte de un centro ya seleccionado.
+
+## M01-015 · Modelo Prisma institucional mínimo
+
+- **Módulo y prioridad** M01 · P0. **Estado** Candidato en validación aislada.
+- **Dependencias** M01-014 y [ADR 008](adr/008-identidad-institucion-membresia.md).
+- **Alcance** Seis modelos y un enumerado en el [ensayo institucional](DATABASE.md#candidato-institucional-de-m01-015). Mantener intactos el esquema principal, las migraciones y el cliente de la aplicación.
+- **Aceptación** Validar el esquema combinado y el cliente tipado. Probar una cuenta en dos centros, roles múltiples, códigos locales, unicidad, referencias cruzadas, restricciones de baja y coherencia temporal. Revertir la transacción y comprobar el historial de Prisma. Repetir el ensayo de Better Auth.
+- **Riesgo** Las claves compuestas previenen asociaciones entre centros. La autorización de lectura, la concurrencia y la reutilización de conexiones institucionales requieren pruebas posteriores.
 
 ### Secuencia propuesta de M01
 
@@ -325,7 +333,6 @@ Cada paso posterior requiere su propia autorización. La secuencia podrá ajusta
 
 | Tarea | Resultado que permitirá avanzar |
 |---|---|
-| M01-015 · Modelo Prisma mínimo | Definir las relaciones necesarias para la resolución, con unicidad, alcance institucional y coherencia entre estados y fechas. |
 | M01-016 · Ensayo de acceso | Demostrar con datos sintéticos la lectura inicial restringida y el aislamiento de ambas etapas usando el rol de aplicación y conexiones reutilizadas. |
 | M01-017 · Migración institucional | Revisar el SQL, las restricciones, las políticas y los permisos en una base desechable. La aplicación persistente queda sujeta a aprobación separada. |
 | M01-018 · Contratos TypeScript | Distinguir identificadores y resultados, validar entradas y probar las transiciones de membresía. |

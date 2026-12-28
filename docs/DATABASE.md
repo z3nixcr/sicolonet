@@ -39,6 +39,38 @@ erDiagram
   TENANT ||--o{ PERSON : registra
 ```
 
+## Candidato institucional de M01-015
+
+El [fragmento de Prisma](../scripts/auth-probe/institution/models.prisma) se combina con una copia del esquema de autenticación. Solo la copia recibe la relación inversa `User.memberships`. El cliente de la aplicación y el historial de migraciones conservan los cuatro modelos originales.
+
+| Elección propuesta | Razón y límite |
+|---|---|
+| UUID generados por PostgreSQL para las nuevas entidades | Permiten crear identificadores en la base. `Membership.userId` conserva el tipo de texto de `User.id` de Better Auth. |
+| Clave primaria `(tenantId, id)` en Membership y TenantRole | Obliga a incluir el centro en la referencia. La pareja `(tenantId, userId)` identifica una sola membresía y `(tenantId, code)` identifica un rol local. |
+| Permission global y RolePermission por centro | Compartir el código de la operación evita duplicar el catálogo. El rol local es el que recibe la concesión. El permiso por sí solo carece de efecto sobre un recurso. |
+| Claves primarias compuestas en ambas tablas de asignación | Impiden repetir un vínculo. Las dos claves foráneas de MembershipRole comparten el mismo `tenantId`. |
+| Referencias con `Restrict` | Impiden eliminar o cambiar una clave referenciada. Una cuenta con membresías requiere un procedimiento explícito de baja. Esto no constituye un historial de auditoría. |
+
+Los índices adicionales cubren la búsqueda de membresías por cuenta y estado y las consultas inversas de asignaciones por rol o permiso. Revisar su coste con datos representativos. Los roles desactivados se excluirán al resolver los permisos. La integridad referencial por sí sola no autoriza una operación.
+
+### Estado y fechas
+
+El alta exige elegir un estado. Las [restricciones SQL candidatas](../scripts/auth-probe/institution/constraints.sql) comprueban el estado actual. Las marcas temporales se almacenan como instantes con precisión de milisegundos. La última modificación debe ser igual o posterior a la creación.
+
+| Estado | suspendedAt | revokedAt |
+|---|---|---|
+| ACTIVE | Vacío | Vacío |
+| SUSPENDED | Entre creación y última modificación | Vacío |
+| REVOKED | Vacío | Entre creación y última modificación |
+
+El ensayo retira explícitamente las asignaciones en la transacción de revocación. Las fechas reflejan el estado vigente. Las transiciones autorizadas, la concesión posterior sin recuperar roles antiguos y el historial de auditoría requieren lógica adicional. Las políticas RLS y la autorización de la primera consulta corresponden a M01-016.
+
+### Reproducción del ensayo
+
+Con las dependencias instaladas, ejecutar desde la raíz `node --import tsx scripts/auth-probe/institution/prepare.ts`. El [preparador](../scripts/auth-probe/institution/prepare.ts) valida el esquema, genera un cliente temporal, comprueba los tipos y compara los dos esquemas sin conexión de base de datos. Al terminar elimina su directorio temporal.
+
+En Linux o WSL, `bash scripts/auth-probe/run.sh` utiliza los archivos confirmados de HEAD y PostgreSQL desechable. Tras comprobar las migraciones existentes, ejecuta el SQL candidato y las [pruebas con dos centros](../scripts/auth-probe/institution/test.sql) en una transacción que revierte. Comprueba la retirada de los objetos y el historial de Prisma antes de continuar con la autenticación. La migración versionada queda para M01-017.
+
 ## De matrícula a asistencia
 
 ```mermaid

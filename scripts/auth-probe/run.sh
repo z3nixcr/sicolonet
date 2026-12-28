@@ -67,6 +67,10 @@ node --conditions=react-server --import tsx --test "$fixtures/config.test.mjs" "
 pnpm run lint
 pnpm run build
 
+# Compose and type-check only in the disposable checkout, before any database exists.
+institution="$fixtures/institution"
+node --import tsx "$institution/prepare.ts" --print-sql > institution.sql
+
 tag=m01004_$(openssl rand -hex 8)
 admin=$(openssl rand -hex 32)
 app=$(openssl rand -hex 32)
@@ -128,6 +132,20 @@ migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-co
 migrate diff --from-migrations prisma/migrations --to-config-datasource --exit-code
 [[ $(migration_history) == "$first" ]]
 echo "PASS M01-007 - checksum, second deploy and shadow replay"
+
+# Test the additive candidate as the migrator, outside the versioned history.
+target=$(PGPASSWORD="$migrator" probe_psql -U sicolonet_migrator -Atc \
+  "SELECT current_setting('cluster_name'), current_database(), current_user")
+[[ $target == "$tag|sicolonet|sicolonet_migrator" ]]
+cat institution.sql "$institution/constraints.sql" "$institution/test.sql" |
+  PGPASSWORD="$migrator" probe_psql -U sicolonet_migrator \
+    -c 'BEGIN' -c 'SET LOCAL search_path = public' -f - -c 'ROLLBACK'
+remaining=$(PGPASSWORD="$migrator" probe_psql -U sicolonet_migrator -Atc \
+  "SELECT count(*) FROM pg_catalog.pg_type t JOIN pg_catalog.pg_namespace n ON n.oid = t.typnamespace
+   WHERE n.nspname = 'public' AND t.typname IN
+     ('Tenant','Membership','TenantRole','MembershipRole','Permission','RolePermission','MembershipStatus')")
+[[ $remaining == 0 && $(migration_history) == "$first" ]]
+echo "PASS M01-015 - uniqueness, composite keys, status dates, rollback and migration history"
 
 # Install the failure trigger only after comparing the migrated databases.
 PGPASSWORD="$migrator" probe_psql -U sicolonet_migrator -1 -f - < "$fixtures/reset.sql"
