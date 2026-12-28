@@ -27,21 +27,27 @@ assert.equal(candidate.match(/^model\s/gm)?.length, 10);
 
 const work = mkdtempSync(join(tmpdir(), "sicolonet-m01015-"));
 
-function run(entry: string, args: string[]): void {
+function run(entry: string, args: string[]): string {
   const child = spawnSync(process.execPath, [join(modules, entry), ...args], {
     cwd: work,
     encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
     timeout: 90_000,
   });
   if (child.error) throw child.error;
   if (child.status !== 0) {
     throw new Error(`${entry} ${args[0]} failed (${child.status})\n${child.stdout}\n${child.stderr}`);
   }
+  return child.stdout;
 }
 
 try {
   // Resolve the installed toolchain without copying credentials or loading the app config.
   symlinkSync(modules, join(work, "node_modules"), process.platform === "win32" ? "junction" : "dir");
+  writeFileSync(join(work, "prisma.config.ts"), [
+    'import { defineConfig } from "prisma/config";',
+    'export default defineConfig({ schema: "schema.prisma" });',
+  ].join("\n"));
   writeFileSync(join(work, "base.prisma"), isolated);
   writeFileSync(join(work, "schema.prisma"), candidate);
   copyFileSync(join(fixtures, "client.ts.in"), join(work, "client.ts"));
@@ -52,12 +58,12 @@ try {
     "--noEmit", "--strict", "--skipLibCheck", "--target", "ES2022", "--module", "esnext",
     "--moduleResolution", "bundler", "--allowImportingTsExtensions", "--types", "node", "client.ts",
   ]);
-  run(prisma, [
+  const diff = run(prisma, [
     "migrate", "diff", "--from-schema", "base.prisma", "--to-schema", "schema.prisma",
-    "--script", "--output", "delta.sql",
+    "--script", "--config", "prisma.config.ts",
   ]);
-  const sql = readFileSync(join(work, "delta.sql"), "utf8")
-    .replace(/^CREATE SCHEMA IF NOT EXISTS "public";$/gm, "");
+  assert.ok(diff.trim(), "Prisma returned no SQL for the institutional candidate");
+  const sql = diff.replace(/^CREATE SCHEMA IF NOT EXISTS "public";$/gm, "");
   const tables = Array.from(sql.matchAll(/CREATE TABLE (?:"public"\.)?"(\w+)"/g), m => m[1]);
   assert.deepEqual(tables.sort(), [
     "Membership", "MembershipRole", "Permission", "RolePermission", "Tenant", "TenantRole",
