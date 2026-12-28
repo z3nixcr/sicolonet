@@ -27,14 +27,14 @@ assert.equal(candidate.match(/^model\s/gm)?.length, 10);
 
 const work = mkdtempSync(join(tmpdir(), "sicolonet-m01015-"));
 
-function run(entry: string, args: string[], expected = 0): void {
+function run(entry: string, args: string[]): void {
   const child = spawnSync(process.execPath, [join(modules, entry), ...args], {
     cwd: work,
     encoding: "utf8",
     timeout: 90_000,
   });
   if (child.error) throw child.error;
-  if (child.status !== expected) {
+  if (child.status !== 0) {
     throw new Error(`${entry} ${args[0]} failed (${child.status})\n${child.stdout}\n${child.stderr}`);
   }
 }
@@ -54,8 +54,8 @@ try {
   ]);
   run(prisma, [
     "migrate", "diff", "--from-schema", "base.prisma", "--to-schema", "schema.prisma",
-    "--script", "--exit-code", "--output", "delta.sql",
-  ], 2);
+    "--script", "--output", "delta.sql",
+  ]);
   const sql = readFileSync(join(work, "delta.sql"), "utf8")
     .replace(/^CREATE SCHEMA IF NOT EXISTS "public";$/gm, "");
   const tables = Array.from(sql.matchAll(/CREATE TABLE (?:"public"\.)?"(\w+)"/g), m => m[1]);
