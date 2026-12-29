@@ -63,7 +63,8 @@ pnpm install --frozen-lockfile
 cmp expected-policy.yaml pnpm-workspace.yaml
 pnpm run db:validate
 pnpm run typecheck
-node --conditions=react-server --import tsx --test "$fixtures/config.test.mjs" "$fixtures/mail.test.mjs" "$fixtures/recovery.test.mjs"
+node --conditions=react-server --import tsx --test "$fixtures/config.test.mjs" "$fixtures/mail.test.mjs" "$fixtures/recovery.test.mjs" \
+  "$fixtures/institution/workspace.test.ts"
 pnpm run lint
 pnpm run build
 

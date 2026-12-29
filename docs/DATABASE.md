@@ -69,6 +69,10 @@ El ensayo retira explícitamente las asignaciones en la transacción de revocaci
 
 Con las dependencias instaladas, ejecutar desde la raíz `node --import tsx scripts/auth-probe/institution/prepare.ts`. El [preparador](../scripts/auth-probe/institution/prepare.ts) valida el esquema, genera un cliente temporal y comprueba los tipos sin conexión de base de datos. Al terminar elimina su directorio temporal.
 
+Si Windows devuelve `EPERM` durante la limpieza, la validación del modelo puede haber terminado correctamente. El [gestor del directorio temporal](../scripts/auth-probe/institution/workspace.ts) comprueba el destino de `node_modules`, retira el enlace y espera a que `fs.promises.rm` elimine el directorio con un máximo de cinco reintentos. Si encuentra una carpeta en lugar del enlace o un destino diferente, detiene la limpieza. Si también falló la validación, conserva ambas causas en un `AggregateError`.
+
+Ejecutar `node --import tsx --test scripts/auth-probe/institution/workspace.test.ts` para probar la limpieza con dependencias simuladas en directorios temporales. El mensaje `PASS M01-015` del preparador solo aparece tras verificar que desapareció el directorio. En modo `--print-schema`, la salida estándar queda reservada al esquema.
+
 En Linux o WSL, `bash scripts/auth-probe/run.sh` utiliza los archivos confirmados de HEAD y PostgreSQL desechable. Tras comprobar las migraciones existentes, compara la base desechable con el esquema candidato. Valida el SQL generado y ejecuta los cambios y las [pruebas con dos centros](../scripts/auth-probe/institution/test.sql) en una transacción que revierte. Comprueba la retirada de los objetos y el historial de Prisma antes de continuar con la autenticación. La migración versionada queda para M01-017.
 
 ## De matrícula a asistencia

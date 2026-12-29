@@ -325,6 +325,7 @@ La selección del canal real y las pruebas externas requieren una decisión post
 - **Dependencias** M01-014 y [ADR 008](adr/008-identidad-institucion-membresia.md).
 - **Alcance** Seis modelos y un enumerado en el [ensayo institucional](DATABASE.md#candidato-institucional-de-m01-015). Mantener intactos el esquema principal, las migraciones y el cliente de la aplicación.
 - **Aceptación** Validar el esquema combinado y el cliente tipado. Probar una cuenta en dos centros, roles múltiples, códigos locales, unicidad, referencias cruzadas, restricciones de baja y coherencia temporal. Revertir la transacción y comprobar el historial de Prisma. Repetir el ensayo de Better Auth.
+- **Regresión en Windows y Linux** Repetir la preparación, conservar las dependencias y comprobar que desaparece el directorio temporal. Un fallo de limpieza debe impedir el éxito y conservar cualquier error previo de validación.
 - **Riesgo** Las claves compuestas previenen asociaciones entre centros. La autorización de lectura, la concurrencia y la reutilización de conexiones institucionales requieren pruebas posteriores.
 
 ### Secuencia propuesta de M01
