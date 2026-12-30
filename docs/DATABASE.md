@@ -75,6 +75,33 @@ Ejecutar `node --import tsx --test scripts/auth-probe/institution/workspace.test
 
 En Linux o WSL, `bash scripts/auth-probe/run.sh` utiliza los archivos confirmados de HEAD y PostgreSQL desechable. Tras comprobar las migraciones existentes, compara la base desechable con el esquema candidato. Valida el SQL generado y ejecuta los cambios y las [pruebas con dos centros](../scripts/auth-probe/institution/test.sql) en una transacción que revierte. Comprueba la retirada de los objetos y el historial de Prisma antes de continuar con la autenticación. La migración versionada queda para M01-017.
 
+## Ensayo de acceso institucional de M01-016
+
+El [ejecutor](../scripts/auth-probe/run.sh) vuelve a instalar el candidato al terminar las pruebas de autenticación. Comprueba el identificador del clúster, la base y el rol migrador. Confirma la instalación únicamente en el contenedor desechable con almacenamiento en memoria para que otra conexión pueda verla. Compara de nuevo el historial de Prisma antes de destruir el contenedor.
+
+### Identidad y operación
+
+1. El migrador crea [dos cuentas y dos centros ficticios](../scripts/auth-probe/institution/access-fixtures.sql). Entrega al proceso de prueba credenciales opacas aleatorias por variables de entorno. La identidad se obtiene de la credencial en la tabla privada. Esta simulación sustituye a la validación de sesión de Better Auth solo en el ensayo.
+2. El [cliente transaccional](../scripts/auth-probe/institution/access.ts) resuelve la membresía activa en el centro elegido. La función devuelve únicamente el vínculo propio y sus roles y permisos vigentes. Una membresía sin roles carece de permisos. La aplicación no recibe acceso directo a las seis tablas institucionales ni a las dos tablas privadas del ensayo.
+3. El caso de uso elige lectura o edición. La edición incluye leer el recurso asignado y exige ambos permisos. La [función de apertura](../scripts/auth-probe/institution/access.sql) vuelve a comprobarlos antes de registrar una única autorización por transacción. Las funciones privilegiadas fijan la ruta de búsqueda, califican las tablas y limitan la ejecución al rol de aplicación y al propietario.
+4. El selector local de centro debe coincidir con la autorización privada de la transacción y la membresía asignada al recurso. RLS comprueba la fila visible y el resultado de una actualización. El permiso de modificar la columna de centro existe exclusivamente para probar el rechazo de un traslado mediante `WITH CHECK`.
+
+### Verificación y límites
+
+En Linux o WSL, ejecutar `bash scripts/auth-probe/run.sh` desde la raíz con los cambios confirmados. El [ensayo](../scripts/auth-probe/institution/access-probe.ts) debe emitir `PASS M01-016` para cada fase y un último mensaje sobre el historial de migraciones.
+
+| Fase | Resultado exigido |
+|---|---|
+| `active` | A admite edición del recurso propio. B solo permite lectura. Se rechazan el selector manipulado, la segunda apertura, el cambio de centro de una fila y el acceso al recurso ajeno. |
+| `suspended` y `revoked` | Un guardado posterior en A queda bloqueado. B conserva la lectura. |
+| `regranted` | La membresía vuelve a estar activa en A sin recuperar los roles anteriores. |
+| `restored` | Tras reasignar solo lectura, A conserva el cambio confirmado. B sigue accesible. |
+| `expired` | Al eliminar la credencial sintética, ambos centros quedan inaccesibles con esa credencial. |
+
+Cada fase abre su propio pool de una conexión como `sicolonet_app`. Comprueba el PID físico y la ausencia de contexto, lecturas y escrituras al inicio de cada transacción. La fase activa incluye confirmación y reversión deliberada. Los identificadores locales repetidos en los dos centros obligan a distinguir las claves compuestas.
+
+Los registros de ámbito confirmados quedan inertes hasta destruir el contenedor. El coste de escribirlos y su eliminación requieren evaluación antes de adoptar este diseño. Las transiciones son secuenciales. Siguen pendientes la concurrencia entre revocación y escritura, la auditoría de cambios, las invitaciones, los vínculos familiares y la integración de sesiones reales del [ADR 008](adr/008-identidad-institucion-membresia.md). El ensayo no incorpora rutas ni migraciones.
+
 ## De matrícula a asistencia
 
 ```mermaid

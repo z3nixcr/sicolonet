@@ -175,3 +175,58 @@ DATABASE_URL="postgresql://sicolonet_app:$app@$addr/sicolonet" \
     exit 1
   }
 [[ $(migration_history) == "$first" ]]
+
+# The app needs a different connection. Commit the candidate only in this tmpfs
+# container, after all checks against the unmodified migration history.
+institution_db() {
+  PGPASSWORD="$migrator" probe_psql -U sicolonet_migrator "$@"
+}
+target=$(institution_db -Atc "SELECT current_setting('cluster_name'), current_database(), current_user")
+[[ $target == "$tag|sicolonet|sicolonet_migrator" ]]
+cat institution.sql "$institution/constraints.sql" "$institution/access.sql" "$institution/access-fixtures.sql" |
+  institution_db -1 -c 'SET LOCAL search_path = public' -f -
+
+staff_ticket=$(institution_db -Atc "SELECT ticket FROM public.m16_session WHERE actor = 'm16-staff'")
+peer_ticket=$(institution_db -Atc "SELECT ticket FROM public.m16_session WHERE actor = 'm16-peer'")
+probe_access() {
+  M16_STAFF="$staff_ticket" M16_PEER="$peer_ticket" \
+    DATABASE_URL="postgresql://sicolonet_app:$app@$addr/sicolonet" \
+    node --import tsx "$institution/access-probe.ts" "$tag" "$1"
+}
+
+probe_access active
+institution_db -1 -f - <<'SQL'
+UPDATE public."Membership" SET status = 'SUSPENDED', "suspendedAt" = now(), "updatedAt" = now()
+WHERE "userId" = 'm16-staff' AND "tenantId" = '00000000-0000-4000-8000-00000000000a';
+SQL
+probe_access suspended
+institution_db -1 -f - <<'SQL'
+WITH revoked AS (
+  UPDATE public."Membership"
+  SET status = 'REVOKED', "suspendedAt" = NULL, "revokedAt" = now(), "updatedAt" = now()
+  WHERE "userId" = 'm16-staff' AND "tenantId" = '00000000-0000-4000-8000-00000000000a'
+    AND status = 'SUSPENDED'
+  RETURNING "tenantId", id
+)
+DELETE FROM public."MembershipRole" mr USING revoked r
+WHERE (mr."tenantId", mr."membershipId") = (r."tenantId", r.id);
+SQL
+probe_access revoked
+institution_db -1 -f - <<'SQL'
+UPDATE public."Membership" SET status = 'ACTIVE', "revokedAt" = NULL, "updatedAt" = now()
+WHERE "userId" = 'm16-staff' AND "tenantId" = '00000000-0000-4000-8000-00000000000a'
+  AND status = 'REVOKED';
+SQL
+probe_access regranted
+institution_db -1 -f - <<'SQL'
+INSERT INTO public."MembershipRole" ("tenantId", "membershipId", "roleId")
+SELECT m."tenantId", m.id, r.id
+FROM public."Membership" m JOIN public."TenantRole" r ON r."tenantId" = m."tenantId"
+WHERE m."userId" = 'm16-staff' AND m."tenantId" = '00000000-0000-4000-8000-00000000000a'
+  AND r.code = 'reader';
+SQL
+probe_access restored
+institution_db -1 -c "DELETE FROM public.m16_session WHERE actor = 'm16-staff'"
+probe_access expired
+[[ $(migration_history) == "$first" ]]
+echo "PASS M01-016 - migration history unchanged"

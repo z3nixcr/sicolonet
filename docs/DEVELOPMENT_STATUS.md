@@ -277,8 +277,6 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 **30 de diciembre de 2026 · Limpieza en Windows.** Base `main@fb27ca8`. Tras validar y retirar la unión, `rmSync` devolvió `EPERM`. Con Node.js 26.14.0, la variante en memoria con eliminación asíncrona completó seis ejecuciones seguidas sin residuos. La [regresión](../scripts/auth-probe/institution/workspace.test.ts) cubre la conservación del destino, los fallos de validación y los fallos de limpieza. Verificar el comando con `tsx` en Windows y el ensayo completo en Linux en la [CI](../.github/workflows/auth-probe.yml).
 
-**Siguiente paso propuesto.** M01-016 requiere autorización independiente para ensayar la lectura inicial por identidad y el alcance institucional del [ADR 008](adr/008-identidad-institucion-membresia.md).
-
 ## M00-015 · Actualización selectiva de minimatch
 
 **30 de diciembre de 2026 · E00 / Dependencias.** Base `main@fbed535`. Tras la [PR #32](https://github.com/z3nixcr/sicolonet/pull/32), el promotor confirmó en Windows las cuatro pruebas de limpieza y la preparación de M01-015 con `tsx`, sin directorios residuales ni cambios en Prisma. Pasaron tipos, lint y compilación. La auditoría de producción quedó limpia y la completa detectó [GHSA-p9q2-3w37-w9wr](https://github.com/advisories/GHSA-p9q2-3w37-w9wr) en `minimatch@11.0.13`.
@@ -286,5 +284,15 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 **Resolución.** En una copia temporal de Windows, `pnpm update minimatch --lockfile-only --ignore-scripts` con pnpm 12.25.1 resolvió `minimatch@11.0.30` dentro del rango `^11.0.1` de `@typescript-eslint/typescript-estree@8.74.0`. El cambio de doce líneas incluye `@isaacs/nonrecursive-glob-match@1.1.14` y `brace-expansion@5.1.6`. Se mantienen minimatch 3.1.5, Effect 3.22.1 y mysql2 3.27.0. El manifiesto y la configuración de pnpm permanecen intactos.
 
 **Validación local del promotor.** Con Node.js 26.14.0 se comprobó la integridad SHA-512 de los tres paquetes frente al registro. Pasaron la instalación congelada, la validación y la generación de Prisma, las 17 pruebas de configuración de PostgreSQL, las 26 de autenticación, correo, recuperación y limpieza, y el ensayo de preparación de M01-015. También pasaron tipos, lint, compilación y ambas auditorías. El lockfile conservó el identificador Git `838ed380450dbe6a994a6d9a5eb7ee28d37fe812` y no quedaron temporales de M01-015.
+
+**Integración.** El promotor confirmó en Windows la [PR #33](https://github.com/z3nixcr/sicolonet/pull/33) en `main@700b3f2`. El lockfile coincide con el validado. Pasaron instalación congelada, auditorías de producción y completa, tipos, lint, compilación y preparación institucional. El directorio temporal se eliminó.
+
+## M01-016 · Ensayo de acceso institucional
+
+**30 de diciembre de 2026 · E01 / Acceso.** Base `main@700b3f2`. Se prepara el [ensayo de acceso](DATABASE.md#ensayo-de-acceso-institucional-de-m01-016) del [ADR 008](adr/008-identidad-institucion-membresia.md) en PostgreSQL desechable. Una credencial sintética identifica la cuenta y una autorización privada por transacción limita el acceso por centro, operación y asignación.
+
+**Verificación prevista.** Comprobar las seis fases y el historial de migraciones en la [CI de autenticación](../.github/workflows/auth-probe.yml) con Node.js 24 y 26. Revisar la denegación tras revocar el acceso y la reutilización de conexión tras confirmar o revertir.
+
+**Límites.** Quedan pendientes la sesión real, el orden de operaciones concurrentes y el coste y ciclo de vida del registro de ámbito. M01-017 requiere autorización propia. El esquema principal, las migraciones, las rutas públicas y la base persistente quedan fuera del ensayo.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.
