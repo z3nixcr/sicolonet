@@ -279,4 +279,12 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 **Siguiente paso propuesto.** M01-016 requiere autorización independiente para ensayar la lectura inicial por identidad y el alcance institucional del [ADR 008](adr/008-identidad-institucion-membresia.md).
 
+## M00-015 · Actualización selectiva de minimatch
+
+**30 de diciembre de 2026 · E00 / Dependencias.** Base `main@fbed535`. Tras la [PR #32](https://github.com/z3nixcr/sicolonet/pull/32), el promotor confirmó en Windows las cuatro pruebas de limpieza y la preparación de M01-015 con `tsx`, sin directorios residuales ni cambios en Prisma. Pasaron tipos, lint y compilación. La auditoría de producción quedó limpia y la completa detectó [GHSA-p9q2-3w37-w9wr](https://github.com/advisories/GHSA-p9q2-3w37-w9wr) en `minimatch@11.0.13`.
+
+**Resolución.** En una copia temporal de Windows, `pnpm update minimatch --lockfile-only --ignore-scripts` con pnpm 12.25.1 resolvió `minimatch@11.0.30` dentro del rango `^11.0.1` de `@typescript-eslint/typescript-estree@8.74.0`. El cambio de doce líneas incluye `@isaacs/nonrecursive-glob-match@1.1.14` y `brace-expansion@5.1.6`. Se mantienen minimatch 3.1.5, Effect 3.22.1 y mysql2 3.27.0. El manifiesto y la configuración de pnpm permanecen intactos.
+
+**Validación local del promotor.** Con Node.js 26.14.0 se comprobó la integridad SHA-512 de los tres paquetes frente al registro. Pasaron la instalación congelada, la validación y la generación de Prisma, las 17 pruebas de configuración de PostgreSQL, las 26 de autenticación, correo, recuperación y limpieza, y el ensayo de preparación de M01-015. También pasaron tipos, lint, compilación y ambas auditorías. El lockfile conservó el identificador Git `838ed380450dbe6a994a6d9a5eb7ee28d37fe812` y no quedaron temporales de M01-015.
+
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.
