@@ -181,6 +181,13 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Riesgo** Prisma fija 3.24.4. La versión 3.27.0 incorpora las correcciones de [GHSA-f763-mv98-7rv9](https://github.com/advisories/GHSA-f763-mv98-7rv9) y [GHSA-cc6q-ch5m-cffx](https://github.com/sidorares/node-mysql2/security/advisories/GHSA-cc6q-ch5m-cffx). Revisar la regla al cambiar de versión de Prisma.
 - **Aceptación y pruebas** Comprobar que Prisma y Better Auth resuelven únicamente mysql2 3.27.0. Verificar instalación congelada, auditorías de producción y completa sin excepciones, Prisma, pruebas de configuración y correo, tipos, lint, compilación y los 14 escenarios de autenticación con PostgreSQL temporal.
 
+## M00-015 · Corregir minimatch en la cadena de lint
+
+- **Módulo y prioridad** M00 · P1. **Estado** Validada en copia temporal de Windows. Pendiente de integración.
+- **Alcance** Actualizar en el lockfile la resolución de `minimatch` de 11.0.13 a 11.0.30 para `@typescript-eslint/typescript-estree` y las dos dependencias que exige el parche. Conservar minimatch 3.1.5, el manifiesto y las reglas de instalación.
+- **Riesgo** [GHSA-p9q2-3w37-w9wr](https://github.com/advisories/GHSA-p9q2-3w37-w9wr) puede provocar un consumo excesivo de CPU al compilar patrones con minimatch 11.0.0 a 11.0.24. Es un aviso distinto del atendido en M00-013.
+- **Aceptación y pruebas** Revisar el diff y la resolución efectiva. Verificar instalación congelada, ambas auditorías sin excepciones, tipos, lint, compilación y regresión de M01-015.
+
 ## M01-001 · Resolver la membresía activa para un centro seleccionado
 
 - **Módulo y prioridad:** M01 · P0.
