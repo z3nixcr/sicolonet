@@ -42,3 +42,21 @@ jobs:
       - uses: pnpm/action-setup@f53f5227a9e83886ab598c617f3c170fab62f0d3 # v6
       - name: Probar migraciones, sesiones y recuperación con PostgreSQL temporal
         run: bash scripts/auth-probe/run.sh
+
+  institution-windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+      - uses: pnpm/action-setup@f53f5227a9e83886ab598c617f3c170fab62f0d3 # v6
+      - run: pnpm install --frozen-lockfile
+      - name: Comprobar la limpieza y la conservación de errores
+        run: node --import tsx --test scripts/auth-probe/institution/workspace.test.ts
+      - name: Preparar el candidato institucional sin base de datos
+        run: node --import tsx scripts/auth-probe/institution/prepare.ts

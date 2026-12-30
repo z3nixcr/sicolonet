@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import {
-  copyFileSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { withProbeWorkspace } from "./workspace";
 
 const fixtures = resolve("scripts/auth-probe/institution");
 const modules = resolve("node_modules");
@@ -50,11 +48,8 @@ function run(work: string, entry: string, args: string[]): void {
   }
 }
 
-function prepare(printSchema: boolean): void {
-  const work = mkdtempSync(join(tmpdir(), "sicolonet-m01015-"));
-  try {
-    // Resolve the installed toolchain without copying credentials or loading the app config.
-    symlinkSync(modules, join(work, "node_modules"), process.platform === "win32" ? "junction" : "dir");
+async function prepare(printSchema: boolean): Promise<void> {
+  await withProbeWorkspace(modules, (work) => {
     writeFileSync(join(work, "prisma.config.ts"), [
       'import { defineConfig } from "prisma/config";',
       'export default defineConfig({ schema: "schema.prisma" });',
@@ -69,10 +64,8 @@ function prepare(printSchema: boolean): void {
       "--moduleResolution", "bundler", "--allowImportingTsExtensions", "--types", "node", "client.ts",
     ]);
     assert.equal(readFileSync("prisma/schema.prisma", "utf8"), base);
-    if (printSchema) process.stdout.write(candidate);
-  } finally {
-    rmSync(work, { recursive: true, force: true });
-  }
+  });
+  if (printSchema) process.stdout.write(candidate);
   console.error("PASS M01-015 - isolated schema, generated client, strict types");
 }
 
@@ -81,5 +74,8 @@ if (process.argv[2] === "--check-sql" && process.argv.length === 3) {
 } else {
   const printSchema = process.argv[2] === "--print-schema";
   assert.ok(process.argv.length === (printSchema ? 3 : 2), "Unexpected probe arguments");
-  prepare(printSchema);
+  prepare(printSchema).catch((error: unknown) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
 }

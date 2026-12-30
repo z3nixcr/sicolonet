@@ -275,6 +275,8 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 **Verificación prevista.** El [ensayo de autenticación](../scripts/auth-probe/run.sh) comprueba los tipos generados y prueba las restricciones con dos centros sintéticos como migrador en PostgreSQL desechable. Buscar ambos mensajes `PASS M01-015` y la regresión de los 14 escenarios. La prueba de integridad no mide el acceso del rol de aplicación a las nuevas tablas.
 
+**30 de diciembre de 2026 · Limpieza en Windows.** Base `main@fb27ca8`. Tras validar y retirar la unión, `rmSync` devolvió `EPERM`. Con Node.js 26.14.0, la variante en memoria con eliminación asíncrona completó seis ejecuciones seguidas sin residuos. La [regresión](../scripts/auth-probe/institution/workspace.test.ts) cubre la conservación del destino, los fallos de validación y los fallos de limpieza. Verificar el comando con `tsx` en Windows y el ensayo completo en Linux en la [CI](../.github/workflows/auth-probe.yml).
+
 **Siguiente paso propuesto.** M01-016 requiere autorización independiente para ensayar la lectura inicial por identidad y el alcance institucional del [ADR 008](adr/008-identidad-institucion-membresia.md).
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.
