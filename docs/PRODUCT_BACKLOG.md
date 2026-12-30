@@ -183,7 +183,7 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 
 ## M00-015 · Corregir minimatch en la cadena de lint
 
-- **Módulo y prioridad** M00 · P1. **Estado** Validada en copia temporal de Windows. Pendiente de integración.
+- **Módulo y prioridad** M00 · P1. **Estado** Integrada en la [PR #33](https://github.com/z3nixcr/sicolonet/pull/33) y verificada en Windows.
 - **Alcance** Actualizar en el lockfile la resolución de `minimatch` de 11.0.13 a 11.0.30 para `@typescript-eslint/typescript-estree` y las dos dependencias que exige el parche. Conservar minimatch 3.1.5, el manifiesto y las reglas de instalación.
 - **Riesgo** [GHSA-p9q2-3w37-w9wr](https://github.com/advisories/GHSA-p9q2-3w37-w9wr) puede provocar un consumo excesivo de CPU al compilar patrones con minimatch 11.0.0 a 11.0.24. Es un aviso distinto del atendido en M00-013.
 - **Aceptación y pruebas** Revisar el diff y la resolución efectiva. Verificar instalación congelada, ambas auditorías sin excepciones, tipos, lint, compilación y regresión de M01-015.
@@ -328,12 +328,20 @@ La selección del canal real y las pruebas externas requieren una decisión post
 
 ## M01-015 · Modelo Prisma institucional mínimo
 
-- **Módulo y prioridad** M01 · P0. **Estado** Candidato en validación aislada.
+- **Módulo y prioridad** M01 · P0. **Estado** Modelo aislado integrado en las PR #31 y #32.
 - **Dependencias** M01-014 y [ADR 008](adr/008-identidad-institucion-membresia.md).
 - **Alcance** Seis modelos y un enumerado en el [ensayo institucional](DATABASE.md#candidato-institucional-de-m01-015). Mantener intactos el esquema principal, las migraciones y el cliente de la aplicación.
 - **Aceptación** Validar el esquema combinado y el cliente tipado. Probar una cuenta en dos centros, roles múltiples, códigos locales, unicidad, referencias cruzadas, restricciones de baja y coherencia temporal. Revertir la transacción y comprobar el historial de Prisma. Repetir el ensayo de Better Auth.
 - **Regresión en Windows y Linux** Repetir la preparación, conservar las dependencias y comprobar que desaparece el directorio temporal. Un fallo de limpieza debe impedir el éxito y conservar cualquier error previo de validación.
 - **Riesgo** Las claves compuestas previenen asociaciones entre centros. La autorización de lectura, la concurrencia y la reutilización de conexiones institucionales requieren pruebas posteriores.
+
+## M01-016 · Ensayo de acceso institucional
+
+- **Módulo y prioridad** M01 · P0. **Estado** En validación aislada.
+- **Dependencias** M01-015 y [ADR 008](adr/008-identidad-institucion-membresia.md).
+- **Alcance** [Dos centros ficticios](DATABASE.md#ensayo-de-acceso-institucional-de-m01-016), credencial controlada por el servidor, consulta inicial restringida y autorización del recurso por operación con RLS.
+- **Aceptación** Usar `sicolonet_app` y verificar el mismo PID tras confirmar y revertir. Denegar el acceso sin ámbito, con un selector falsificado, con permisos de otro centro o sobre una asignación ajena. Probar suspensión, revocación, nueva concesión sin roles y retirada de la sesión ficticia. Mantener intacto el historial de migraciones.
+- **Riesgo** Resolver la concurrencia y el coste del registro de ámbito antes de habilitar escrituras reales. La preparación de una migración exige autorización independiente.
 
 ### Secuencia propuesta de M01
 
@@ -341,7 +349,6 @@ Cada paso posterior requiere su propia autorización. La secuencia podrá ajusta
 
 | Tarea | Resultado que permitirá avanzar |
 |---|---|
-| M01-016 · Ensayo de acceso | Demostrar con datos sintéticos la lectura inicial restringida y el aislamiento de ambas etapas usando el rol de aplicación y conexiones reutilizadas. |
 | M01-017 · Migración institucional | Revisar el SQL, las restricciones, las políticas y los permisos en una base desechable. La aplicación persistente queda sujeta a aprobación separada. |
 | M01-018 · Contratos TypeScript | Distinguir identificadores y resultados, validar entradas y probar las transiciones de membresía. |
 | M01-001 · Resolución | Integrar sesión, membresía y roles locales. Ejecutar los casos de aceptación del ADR 008. |
