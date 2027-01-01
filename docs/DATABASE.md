@@ -1,5 +1,5 @@
 # Diseño lógico inicial
-El [ADR 008](adr/008-identidad-institucion-membresia.md) aprueba el contrato lógico de identidad y membresía. El [esquema actual](../prisma/schema.prisma) solo contiene los cuatro modelos de autenticación. El resto de las entidades escolares siguen en diseño. En una relación entre dos registros institucionales, ambos extremos deben compartir `tenantId`. Las referencias a la cuenta global usan `userId`.
+El [ADR 008](adr/008-identidad-institucion-membresia.md) aprueba el contrato lógico de identidad y membresía. El [esquema actual](../prisma/schema.prisma) contiene cuatro modelos de autenticación y seis de acceso institucional. El resto de las entidades escolares siguen en diseño. En una relación entre dos registros institucionales, ambos extremos deben compartir `tenantId`. Las referencias a la cuenta global usan `userId`.
 
 | Dominio | Entidades y cardinalidad principal | Regla |
 |---|---|---|
@@ -41,9 +41,9 @@ erDiagram
 
 ## Candidato institucional de M01-015
 
-El [fragmento de Prisma](../scripts/auth-probe/institution/models.prisma) se combina con una copia del esquema de autenticación. Solo la copia recibe la relación inversa `User.memberships`. El cliente de la aplicación y el historial de migraciones conservan los cuatro modelos originales.
+M01-017 incorpora el modelo ensayado a [Prisma](../prisma/schema.prisma), incluida la relación inversa `User.memberships`. La [segunda migración](../prisma/migrations/20270101000000_institution/migration.sql) únicamente añade objetos institucionales. La cuenta global conserva su clave y sus permisos de autenticación.
 
-| Elección propuesta | Razón y límite |
+| Decisión | Razón y límite |
 |---|---|
 | UUID generados por PostgreSQL para las nuevas entidades | Permiten crear identificadores en la base. `Membership.userId` conserva el tipo de texto de `User.id` de Better Auth. |
 | Clave primaria `(tenantId, id)` en Membership y TenantRole | Obliga a incluir el centro en la referencia. La pareja `(tenantId, userId)` identifica una sola membresía y `(tenantId, code)` identifica un rol local. |
@@ -55,7 +55,7 @@ Los índices adicionales cubren la búsqueda de membresías por cuenta y estado 
 
 ### Estado y fechas
 
-El alta exige elegir un estado. Las [restricciones SQL candidatas](../scripts/auth-probe/institution/constraints.sql) comprueban el estado actual. Las marcas temporales se almacenan como instantes con precisión de milisegundos. La última modificación debe ser igual o posterior a la creación.
+El alta exige elegir un estado. Las [restricciones SQL](../prisma/migrations/20270101000000_institution/migration.sql) comprueban el estado actual. Las marcas temporales se almacenan como instantes con precisión de milisegundos. La última modificación debe ser igual o posterior a la creación.
 
 | Estado | suspendedAt | revokedAt |
 |---|---|---|
@@ -63,7 +63,7 @@ El alta exige elegir un estado. Las [restricciones SQL candidatas](../scripts/au
 | SUSPENDED | Entre creación y última modificación | Vacío |
 | REVOKED | Vacío | Entre creación y última modificación |
 
-El ensayo retira explícitamente las asignaciones en la transacción de revocación. Las fechas reflejan el estado vigente. Las transiciones autorizadas, la concesión posterior sin recuperar roles antiguos y el historial de auditoría requieren lógica adicional. Las políticas RLS y la autorización de la primera consulta corresponden a M01-016.
+El ensayo retira explícitamente las asignaciones en la transacción de revocación. Las fechas reflejan el estado vigente. Las transiciones autorizadas, la concesión posterior sin recuperar roles antiguos y el historial de auditoría requieren lógica adicional. La autorización con credenciales sintéticas se limita al ensayo de M01-016.
 
 ### Reproducción del ensayo
 
@@ -71,13 +71,31 @@ Con las dependencias instaladas, ejecutar desde la raíz `node --import tsx scri
 
 Si Windows devuelve `EPERM` durante la limpieza, la validación del modelo puede haber terminado correctamente. El [gestor del directorio temporal](../scripts/auth-probe/institution/workspace.ts) comprueba el destino de `node_modules`, retira el enlace y espera a que `fs.promises.rm` elimine el directorio con un máximo de cinco reintentos. Si encuentra una carpeta en lugar del enlace o un destino diferente, detiene la limpieza. Si también falló la validación, conserva ambas causas en un `AggregateError`.
 
-Ejecutar `node --import tsx --test scripts/auth-probe/institution/workspace.test.ts` para probar la limpieza con dependencias simuladas en directorios temporales. El mensaje `PASS M01-015` del preparador solo aparece tras verificar que desapareció el directorio. En modo `--print-schema`, la salida estándar queda reservada al esquema.
+Ejecutar `node --import tsx --test scripts/auth-probe/institution/workspace.test.ts` para probar la limpieza con dependencias simuladas en directorios temporales. El mensaje `PASS M01-015` del preparador solo aparece tras verificar que desapareció el directorio.
 
-En Linux o WSL, `bash scripts/auth-probe/run.sh` utiliza los archivos confirmados de HEAD y PostgreSQL desechable. Tras comprobar las migraciones existentes, compara la base desechable con el esquema candidato. Valida el SQL generado y ejecuta los cambios y las [pruebas con dos centros](../scripts/auth-probe/institution/test.sql) en una transacción que revierte. Comprueba la retirada de los objetos y el historial de Prisma antes de continuar con la autenticación. La migración versionada queda para M01-017.
+En Linux o WSL, ejecutar `bash scripts/auth-probe/run.sh` con los cambios confirmados en HEAD. El ensayo ejecuta las [pruebas con dos centros](../scripts/auth-probe/institution/test.sql) sobre el esquema migrado y revierte sus datos antes de comenzar las pruebas de autenticación.
+
+## Migración institucional de M01-017
+
+El rol `sicolonet_migrator` crea las seis tablas en una transacción con un límite de espera de cinco segundos por bloqueo. Se activa RLS sin políticas de acceso y se retiran los privilegios directos de `PUBLIC` y `sicolonet_app`. Esto incluye el catálogo global de permisos. El propietario conserva acceso para administrar las tablas. La generación del cliente no otorga privilegios a la aplicación.
+
+La [comprobación de privilegios](../scripts/auth-probe/institution/privileges.sql) se ejecuta con la cuenta de aplicación antes de instalar cualquier función experimental. Verifica propiedad, RLS efectiva, ausencia de políticas y permisos, y el rechazo de lecturas directas aun con un centro seleccionado. Comprueba también que las credenciales y funciones del ensayo estén ausentes.
+
+| Comprobación en el contenedor desechable | Evidencia |
+|---|---|
+| Actualización desde identidad | Aplicar el historial anterior e insertar una cuenta ficticia. Ensayar la reversión del DDL y verificar que desaparecen las tablas y el enumerado. |
+| Despliegue versionado | Aplicar el archivo intacto y conservar la cuenta, la fila de historial anterior y su suma de comprobación. Repetir el despliegue y comparar el esquema y la reproducción en la base auxiliar. |
+| Altas concurrentes | Dos conexiones intentan crear el mismo vínculo. Solo una inserta y el recuento final es uno. |
+| Escritura antes de suspensión | La autorización bloquea la membresía en modo compartido hasta confirmar la escritura. La suspensión espera y el siguiente acceso en A se deniega. |
+| Revocación antes de escritura | La apertura espera mientras se revoca la membresía y se eliminan las asignaciones. Tras confirmar la revocación, no se concede acceso ni se modifica el recurso. B conserva su lectura. |
+
+El [ensayo concurrente](../scripts/auth-probe/institution/concurrency.ts) comprueba la espera con `pg_blocking_pids` y dos PID distintos bajo `READ COMMITTED`. Solo el proceso de prueba recibe ambas conexiones. La función temporal vuelve a comprobar los permisos tras adquirir el bloqueo. Este orden cubre cambios de estado de la membresía. Quedan por probar cambios concurrentes de roles, sesión y asignaciones independientes.
+
+**Operación y recuperación.** La aplicación persistente exige aprobación independiente, copia de seguridad y restauración ensayada. Si una prueba falla, conservar la etapa y revisar el error antes de repetir el ensayo en un contenedor nuevo. La reversión ensayada actúa antes de confirmar. Tras una confirmación, detener el despliegue y evaluar una migración correctiva o una restauración verificada. Conservar intactos los archivos aplicados y el historial de Prisma.
 
 ## Ensayo de acceso institucional de M01-016
 
-El [ejecutor](../scripts/auth-probe/run.sh) vuelve a instalar el candidato al terminar las pruebas de autenticación. Comprueba el identificador del clúster, la base y el rol migrador. Confirma la instalación únicamente en el contenedor desechable con almacenamiento en memoria para que otra conexión pueda verla. Compara de nuevo el historial de Prisma antes de destruir el contenedor.
+El [ejecutor](../scripts/auth-probe/run.sh) instala las funciones y los datos sintéticos al terminar las pruebas de autenticación. Comprueba el identificador del clúster, la base y el rol migrador. Las tablas `m16_session`, `m16_scope` y `m16_resource` solo existen en el contenedor desechable. Se compara de nuevo el historial de Prisma antes de destruirlo.
 
 ### Identidad y operación
 
@@ -100,7 +118,7 @@ En Linux o WSL, ejecutar `bash scripts/auth-probe/run.sh` desde la raíz con los
 
 Cada fase abre su propio pool de una conexión como `sicolonet_app`. Comprueba el PID físico y la ausencia de contexto, lecturas y escrituras al inicio de cada transacción. La fase activa incluye confirmación y reversión deliberada. Los identificadores locales repetidos en los dos centros obligan a distinguir las claves compuestas.
 
-Los registros de ámbito confirmados quedan inertes hasta destruir el contenedor. El coste de escribirlos y su eliminación requieren evaluación antes de adoptar este diseño. Las transiciones son secuenciales. Siguen pendientes la concurrencia entre revocación y escritura, la auditoría de cambios, las invitaciones, los vínculos familiares y la integración de sesiones reales del [ADR 008](adr/008-identidad-institucion-membresia.md). El ensayo no incorpora rutas ni migraciones.
+Los registros de ámbito confirmados quedan inertes hasta destruir el contenedor. Cada apertura aceptada escribe una fila, incluso para leer. Mantener ese registro exigiría medir el coste y definir su eliminación. M01-017 lo mantiene fuera del historial versionado. La auditoría de cambios, las invitaciones, los vínculos familiares y la integración de sesiones reales siguen pendientes según el [ADR 008](adr/008-identidad-institucion-membresia.md).
 
 ## De matrícula a asistencia
 

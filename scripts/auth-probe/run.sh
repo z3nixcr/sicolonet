@@ -68,9 +68,9 @@ node --conditions=react-server --import tsx --test "$fixtures/config.test.mjs" "
 pnpm run lint
 pnpm run build
 
-# Compose and type-check only in the disposable checkout, before any database exists.
+# Generate and check an isolated client from the versioned schema before opening a database.
 institution="$fixtures/institution"
-node --import tsx "$institution/prepare.ts" --print-schema > institution.prisma
+node --import tsx "$institution/prepare.ts"
 
 tag=m01004_$(openssl rand -hex 8)
 admin=$(openssl rand -hex 32)
@@ -118,8 +118,47 @@ migration_history() {
      FROM public._prisma_migrations ORDER BY migration_name, id'
 }
 
+institution_db() {
+  PGPASSWORD="$migrator" probe_psql -U sicolonet_migrator "$@"
+}
+verify_target() {
+  local target
+  target=$(institution_db -Atc "SELECT current_setting('cluster_name'), current_database(), current_user")
+  [[ $target == "$tag|sicolonet|sicolonet_migrator" ]]
+}
+
+# Exercise an upgrade from the recorded identity migration in the disposable archive.
+verify_target
+[[ $PWD == "$work" && ! -e .git ]]
+upgrade=20270101000000_institution
+mv "prisma/migrations/$upgrade" "$work/$upgrade"
+migrate deploy
+prior=$(migration_history)
+[[ $(wc -l <<< "$prior") == 1 && "$prior" == *"|20261215000000_identity|"* ]]
+institution_db -1 -f - <<'SQL'
+INSERT INTO public."User" (id, name, email, "updatedAt")
+VALUES ('upgrade-17', 'Before', 'before17@example.test', now());
+SQL
+# Rehearse rollback before the real deploy. Replace only the final COMMIT
+# in the input stream and leave the versioned file byte-for-byte intact.
+sql="$work/$upgrade/migration.sql"
+[[ $(head -n 1 "$sql") == 'BEGIN;' && $(tail -n 1 "$sql") == 'COMMIT;' ]]
+{
+  sed '$d' "$sql"
+  cat <<'SQL'
+SELECT 1 FROM public."RolePermission" LIMIT 0;
+ROLLBACK;
+SQL
+} | institution_db -f -
+[[ $(institution_db -Atc "SELECT count(*) FROM pg_type WHERE typnamespace = 'public'::regnamespace
+    AND typname IN ('Tenant','Membership','TenantRole','MembershipRole','Permission','RolePermission','MembershipStatus')") == 0 ]]
+[[ $(migration_history) == "$prior" ]]
+echo "PASS M01-017 - transactional DDL rollback"
+mv "$work/$upgrade" "prisma/migrations/$upgrade"
+
 migrate deploy
 first=$(migration_history)
+grep -Fxq "$prior" <<< "$first"
 files=(prisma/migrations/*/migration.sql)
 [[ $(wc -l <<< "$first") -eq ${#files[@]} ]]
 for file in "${files[@]}"; do
@@ -134,19 +173,21 @@ migrate diff --from-migrations prisma/migrations --to-config-datasource --exit-c
 [[ $(migration_history) == "$first" ]]
 echo "PASS M01-007 - checksum, second deploy and shadow replay"
 
-# Test the additive candidate as the migrator, outside the versioned history.
-target=$(PGPASSWORD="$migrator" probe_psql -U sicolonet_migrator -Atc \
-  "SELECT current_setting('cluster_name'), current_database(), current_user")
-[[ $target == "$tag|sicolonet|sicolonet_migrator" ]]
-migrate diff --from-config-datasource --to-schema institution.prisma --script |
-  node --import tsx "$institution/prepare.ts" --check-sql > institution.sql
-cat institution.sql "$institution/constraints.sql" "$institution/test.sql" |
-  PGPASSWORD="$migrator" probe_psql -U sicolonet_migrator \
-    -c 'BEGIN' -c 'SET LOCAL search_path = public' -f - -c 'ROLLBACK'
-remaining=$(PGPASSWORD="$migrator" probe_psql -U sicolonet_migrator -Atc \
-  "SELECT count(*) FROM pg_catalog.pg_type t JOIN pg_catalog.pg_namespace n ON n.oid = t.typnamespace
-   WHERE n.nspname = 'public' AND t.typname IN
-     ('Tenant','Membership','TenantRole','MembershipRole','Permission','RolePermission','MembershipStatus')")
+verify_target
+institution_db -1 -f - <<'SQL'
+DO $upgrade$
+BEGIN
+  DELETE FROM public."User" WHERE id = 'upgrade-17' AND name = 'Before'
+    AND email = 'before17@example.test' AND NOT "emailVerified";
+  IF NOT FOUND THEN RAISE EXCEPTION 'Existing identity changed'; END IF;
+END;
+$upgrade$;
+SQL
+PGPASSWORD="$app" probe_psql -U sicolonet_app -f - < "$institution/privileges.sql"
+echo "PASS M01-017 - identity upgrade, ownership, RLS and denied direct access"
+
+institution_db -c 'BEGIN' -c 'SET LOCAL search_path = public' -f - -c 'ROLLBACK' < "$institution/test.sql"
+remaining=$(institution_db -Atc 'SELECT count(*) FROM public."Tenant"')
 [[ $remaining == 0 && $(migration_history) == "$first" ]]
 echo "PASS M01-015 - uniqueness, composite keys, status dates, rollback and migration history"
 
@@ -176,14 +217,9 @@ DATABASE_URL="postgresql://sicolonet_app:$app@$addr/sicolonet" \
   }
 [[ $(migration_history) == "$first" ]]
 
-# The app needs a different connection. Commit the candidate only in this tmpfs
-# container, after all checks against the unmodified migration history.
-institution_db() {
-  PGPASSWORD="$migrator" probe_psql -U sicolonet_migrator "$@"
-}
-target=$(institution_db -Atc "SELECT current_setting('cluster_name'), current_database(), current_user")
-[[ $target == "$tag|sicolonet|sicolonet_migrator" ]]
-cat institution.sql "$institution/constraints.sql" "$institution/access.sql" "$institution/access-fixtures.sql" |
+# Only the synthetic credentials, authorization helpers and resources are ephemeral.
+verify_target
+cat "$institution/access.sql" "$institution/access-fixtures.sql" |
   institution_db -1 -c 'SET LOCAL search_path = public' -f -
 
 staff_ticket=$(institution_db -Atc "SELECT ticket FROM public.m16_session WHERE actor = 'm16-staff'")
@@ -194,23 +230,19 @@ probe_access() {
     node --import tsx "$institution/access-probe.ts" "$tag" "$1"
 }
 
+# Only this harness needs both roles. Never pass migration credentials to the application.
+probe_contention() {
+  verify_target
+  M16_STAFF="$staff_ticket" \
+    DATABASE_URL="postgresql://sicolonet_app:$app@$addr/sicolonet" \
+    MIGRATION_DATABASE_URL="postgresql://sicolonet_migrator:$migrator@$addr/sicolonet" \
+    node --import tsx "$institution/concurrency.ts" "$tag" "$1"
+}
+
 probe_access active
-institution_db -1 -f - <<'SQL'
-UPDATE public."Membership" SET status = 'SUSPENDED', "suspendedAt" = now(), "updatedAt" = now()
-WHERE "userId" = 'm16-staff' AND "tenantId" = '00000000-0000-4000-8000-00000000000a';
-SQL
+probe_contention suspend
 probe_access suspended
-institution_db -1 -f - <<'SQL'
-WITH revoked AS (
-  UPDATE public."Membership"
-  SET status = 'REVOKED', "suspendedAt" = NULL, "revokedAt" = now(), "updatedAt" = now()
-  WHERE "userId" = 'm16-staff' AND "tenantId" = '00000000-0000-4000-8000-00000000000a'
-    AND status = 'SUSPENDED'
-  RETURNING "tenantId", id
-)
-DELETE FROM public."MembershipRole" mr USING revoked r
-WHERE (mr."tenantId", mr."membershipId") = (r."tenantId", r.id);
-SQL
+probe_contention revoke
 probe_access revoked
 institution_db -1 -f - <<'SQL'
 UPDATE public."Membership" SET status = 'ACTIVE', "revokedAt" = NULL, "updatedAt" = now()

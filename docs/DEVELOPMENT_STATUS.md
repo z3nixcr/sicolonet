@@ -305,4 +305,14 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 **Verificación.** La integridad SHA-512 del candidato coincide con la publicada por npm para la versión 4.3.3. El identificador Git del lockfile es `2a5ed1053761075fa4dcd7ca6c370ae0d20b0f02`. Comprobar instalación congelada, resolución efectiva, regresiones y auditorías antes de integrar. La migración institucional de M01-017 y la base persistente quedan fuera de esta corrección.
 
+**Integración.** La [PR #35](https://github.com/z3nixcr/sicolonet/pull/35) quedó integrada en `b450281`. En Windows el promotor verificó árbol, lockfile, instalación congelada, versiones, auditorías con código 0, tipos, lint, compilación y preparación institucional. La copia temporal usaba CRLF y se eliminó tras comprobar su contenido.
+
+## M01-017 · Migración institucional
+
+**1 de enero de 2027 · E01 / Acceso.** Base `main@b450281`. El esquema Prisma incorpora los seis modelos y `MembershipStatus`. La [migración](DATABASE.md#migración-institucional-de-m01-017) activa RLS sin concesiones directas a la aplicación. La primera migración permanece intacta. Las tablas y credenciales de prueba quedan en el ensayo.
+
+**Verificación prevista.** En la [CI](../.github/workflows/auth-probe.yml), revisar los mensajes `PASS M01-017` de reversión, actualización y privilegios, altas concurrentes y ambos órdenes de retirada del acceso. Repetir M01-015, M01-016 y las pruebas de autenticación. Evaluar aparte la integración de sesiones reales y la concurrencia de cambios de permisos.
+
+**Límites.** La aplicación a una base persistente y M01-018 requieren autorizaciones independientes.
+
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

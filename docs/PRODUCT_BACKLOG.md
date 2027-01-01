@@ -190,7 +190,7 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 
 ## M00-016 · Corregir js-yaml en la cadena de ESLint
 
-- **Módulo y prioridad** M00 · P1. **Estado** En validación aislada.
+- **Módulo y prioridad** M00 · P1. **Estado** Integrada en la [PR #35](https://github.com/z3nixcr/sicolonet/pull/35) y verificada en Windows.
 - **Riesgo** [GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j) describe un consumo excesivo de memoria y CPU al procesar determinados documentos YAML. La auditoría completa detectó `js-yaml@4.3.2` en la cadena de desarrollo de ESLint. La auditoría de producción terminó sin avisos.
 - **Alcance** Resolver `js-yaml@4.3.3` para `@eslint/eslintrc@3.3.7` en el lockfile. Conservar `argparse@2.0.1`, el manifiesto, las reglas de pnpm y las versiones de Prisma.
 - **Aceptación y pruebas** Verificar la integridad frente al registro, la instalación congelada, la resolución efectiva y las dos auditorías sin excepciones. Comprobar la configuración de PostgreSQL, las regresiones de autenticación y del modelo institucional, los tipos, lint y la compilación. Repetir M01-016 en PostgreSQL desechable en CI.
@@ -350,13 +350,20 @@ La selección del canal real y las pruebas externas requieren una decisión post
 - **Aceptación** Usar `sicolonet_app` y verificar el mismo PID tras confirmar y revertir. Denegar el acceso sin ámbito, con un selector falsificado, con permisos de otro centro o sobre una asignación ajena. Probar suspensión, revocación, nueva concesión sin roles y retirada de la sesión ficticia. Mantener intacto el historial de migraciones.
 - **Riesgo** Resolver la concurrencia y el coste del registro de ámbito antes de habilitar escrituras reales. La preparación de una migración exige autorización independiente.
 
+## M01-017 · Migración institucional
+
+- **Módulo y prioridad** M01 · P0. **Estado** En validación aislada.
+- **Dependencias** M01-015, M01-016 y [ADR 008](adr/008-identidad-institucion-membresia.md).
+- **Alcance** [Migración aditiva](DATABASE.md#migración-institucional-de-m01-017) y esquema Prisma único. Incorporar claves compuestas, índices y restricciones temporales. Mantener RLS cerrada y los objetos sintéticos fuera de la migración.
+- **Aceptación** Conservar la identidad existente, comprobar reversión antes de confirmar, reproducir el historial, verificar privilegios como aplicación y repetir las seis fases de M01-016. Observar bloqueos reales al competir dos altas y al retirar el acceso antes o después de una escritura.
+- **Límites** Mantener las rutas y la sesión real fuera de esta tarea. Aplicar a una base persistente exige autorización específica.
+
 ### Secuencia propuesta de M01
 
 Cada paso posterior requiere su propia autorización. La secuencia podrá ajustarse según los resultados.
 
 | Tarea | Resultado que permitirá avanzar |
 |---|---|
-| M01-017 · Migración institucional | Revisar el SQL, las restricciones, las políticas y los permisos en una base desechable. La aplicación persistente queda sujeta a aprobación separada. |
 | M01-018 · Contratos TypeScript | Distinguir identificadores y resultados, validar entradas y probar las transiciones de membresía. |
 | M01-001 · Resolución | Integrar sesión, membresía y roles locales. Ejecutar los casos de aceptación del ADR 008. |
 
