@@ -280,8 +280,9 @@ DATABASE_URL="postgresql://sicolonet_app:$app@$addr/sicolonet" \
   ACCESS_DATABASE_URL="postgresql://sicolonet_access:$access_password@$addr/sicolonet" \
   MIGRATION_DATABASE_URL="postgresql://sicolonet_migrator:$migrator@$addr/sicolonet" \
   node --conditions=react-server --import tsx "$institution/resolution.ts" "$tag" 2>/dev/null || {
-    echo "M01-001 failed during module loading or membership checks" >&2
+    echo "M01-001/M01-019 failed during module loading or membership checks" >&2
     exit 1
   }
 [[ $(migration_history) == "$first" ]]
 echo "PASS M01-001 - migration history unchanged"
+echo "PASS M01-019 - migration history unchanged"

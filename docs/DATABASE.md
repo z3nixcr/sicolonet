@@ -138,6 +138,25 @@ El recurso ficticio conserva la protección de M01-016 por transacción, centro,
 
 El registro `m16_scope` y los permisos `resource.read` y `resource.write` son exclusivos del ensayo. El registro genera una fila incluso al leer. No se debe trasladar este SQL a una base persistente. La separación de roles reduce los permisos de cada conexión, pero ambas credenciales residen en el mismo servidor. Antes de desplegar hay que acordar su provisión y rotación, evaluar la retención del ámbito y probar las carreras de sesión y roles. Las invitaciones, privilegios de plataforma y relaciones familiares aún no tienen modelos implementados. El ensayo cubre el rechazo de una cuenta sin vínculo y el alcance de un recurso sintético.
 
+## Revocación concurrente de M01-019
+
+El [ensayo](../scripts/auth-probe/institution/revocation.ts) se ejecuta dentro de M01-001 después de comprobar las tres conexiones del contenedor desechable. Better Auth emite las sesiones. El cliente de acceso ejecuta la operación de escritura normal. El controlador del ensayo modifica solo los datos ficticios. En el caso de sesión elimina por ID y cuenta la fila de una sesión recién emitida. El cierre mediante la API de Better Auth se comprueba por separado en M01-001.
+
+**Orden de decisión.** El orden depende de quién obtiene primero los bloqueos sobre las filas que justifican el permiso. El instante de llegada de la petición no decide el resultado. El servidor mantiene la autorización y la escritura en una misma transacción. Si la revocación ya bloqueó la fila, la consulta debe comprobar su vigencia tras la espera. Véanse [bloqueos por fila](https://www.postgresql.org/docs/17/explicit-locking.html#LOCKING-ROWS) y [Read Committed](https://www.postgresql.org/docs/17/transaction-iso.html#XACT-READ-COMMITTED).
+
+| Primer participante | Fin del primero | Escritura de A | Siguiente guardado en A |
+|---|---|---|---|
+| Operación ya autorizada | Confirma | Persiste antes de la revocación | Denegado |
+| Operación ya autorizada | Revierte | Se conserva el valor previo | Denegado |
+| Revocación | Confirma | Se deniega antes de ejecutar el cambio | Denegado |
+| Revocación | Revierte | Se permite y persiste | Permitido |
+
+El segundo participante intenta confirmar en todos los casos. La [barrera](../scripts/auth-probe/institution/lock-wait.ts) comprueba con [pg_blocking_pids](https://www.postgresql.org/docs/17/functions-info.html) que el proceso del primero bloquea al segundo. Una espera de tres segundos sin encontrar ese bloqueo o una finalización anticipada hacen fallar el caso. El controlador espera a que terminen ambas transacciones incluso cuando una falla.
+
+Se repiten los cuatro órdenes para cinco cambios. Revocar la membresía retira sus dos asignaciones de A. Retirar el rol de escritura, desactivarlo o retirar su permiso conserva la lectura en A. Los cuatro cambios locales conservan la lectura en B. Eliminar la sesión afecta a ambos centros solo para esa sesión. Se comprueban también la otra cuenta, el valor guardado y la ausencia de ámbito al reutilizar la conexión. El controlador repone explícitamente las asignaciones de ensayo entre casos. Nunca reconstruye una sesión eliminada.
+
+El contador de eventos de error de Prisma en los clientes de acceso y control permite detectar errores de consulta aunque el llamador reciba una denegación. El ensayo imprime únicamente identificadores de casos y resultados. No se mueve SQL al esquema permanente ni se modifica la política de acceso de la aplicación.
+
 ## De matrícula a asistencia
 
 ```mermaid
