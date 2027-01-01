@@ -311,8 +311,16 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 **1 de enero de 2027 · E01 / Acceso.** Base `main@b450281`. El esquema Prisma incorpora los seis modelos y `MembershipStatus`. La [migración](DATABASE.md#migración-institucional-de-m01-017) activa RLS sin concesiones directas a la aplicación. La primera migración permanece intacta. Las tablas y credenciales de prueba quedan en el ensayo.
 
-**Verificación prevista.** En la [CI](../.github/workflows/auth-probe.yml), revisar los mensajes `PASS M01-017` de reversión, actualización y privilegios, altas concurrentes y ambos órdenes de retirada del acceso. Repetir M01-015, M01-016 y las pruebas de autenticación. Evaluar aparte la integración de sesiones reales y la concurrencia de cambios de permisos.
+**Cierre.** La [PR #36](https://github.com/z3nixcr/sicolonet/pull/36) se integró en `0576f74`. La [CI](https://github.com/z3nixcr/sicolonet/actions/runs/53121717932) verificó en Node.js 24.22.3 y 26.14.0 la reversión del DDL, la actualización desde identidad, el aislamiento y la reutilización de la conexión. Pasaron las altas simultáneas y ambos órdenes de escritura y retirada del acceso.
 
-**Límites.** La aplicación a una base persistente y M01-018 requieren autorizaciones independientes.
+**Verificación local aportada por el promotor.** Se inspeccionó el destino en solo lectura, se verificó la copia con SHA-256 y se ensayó su restauración aislada. Tras autorización independiente, se aplicó únicamente `20270101000000_institution` en PostgreSQL 17.12. Coincidieron ambas sumas del historial, los datos anteriores y los permisos de identidad. Las seis tablas estaban vacías, con 15 restricciones validadas y RLS activa para la aplicación. Las seis lecturas directas fueron rechazadas. Pasaron el estado y la comparación de Prisma, las 17 pruebas de configuración, la conexión de ambos roles, tipos, lint y compilación. Se conservó el respaldo.
+
+## M01-018 · Contratos TypeScript
+
+**E01 / Acceso · Base `main@0576f74`.** Los [contratos](../src/modules/identity/index.ts) distinguen cuenta, centro, membresía y rol. El [dominio](../src/modules/identity/domain/membership.ts) calcula cambios y exige una nueva concesión explícita tras revocar. El plan conserva la clave de la membresía e indica el tratamiento de las asignaciones y los datos de auditoría.
+
+**Verificación.** Ejecutar `pnpm run test:identity` y `pnpm run typecheck`. El primer comando ejercita identificadores y transiciones. El segundo verifica también los ejemplos de uso que el compilador debe rechazar. La [CI](../.github/workflows/typecheck.yml) ejecuta ambos junto con lint y compilación.
+
+**Pendiente.** La resolución con sesión real en M01-001 requiere autorización independiente. Quedan pendientes la autorización y persistencia de cambios junto con su auditoría y la concurrencia de cambios de roles y permisos.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

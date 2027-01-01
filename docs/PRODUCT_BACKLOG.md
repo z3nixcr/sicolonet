@@ -200,7 +200,7 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Módulo y prioridad:** M01 · P0.
 - **Épica / feature / historia:** E01 / Acceso / Como usuario quiero cambiar de centro según mi membresía.
 - **Descripción y resultado:** Resolver la membresía activa para un centro seleccionado. La cuenta obtiene únicamente los roles vigentes del centro seleccionado. Una membresía ausente, suspendida o revocada impide el acceso.
-- **Dependencias:** F0-003, sesión validada, contrato de M01-014 ([ADR 008](adr/008-identidad-institucion-membresia.md)) y prerrequisitos de persistencia y tipado descritos en la secuencia propuesta de M01.
+- **Dependencias:** F0-003, sesión validada, contrato de M01-014 ([ADR 008](adr/008-identidad-institucion-membresia.md)), M01-017 y M01-018.
 - **Áreas previstas:** src/modules/identity/ y pruebas de integración.
 - **Pruebas o verificación:** Dos centros con roles distintos, varios roles en un centro, cuenta ajena y denegación tras suspensión o revocación con la pantalla abierta. Comprobar que la baja en A conserva B y que revocar la sesión impide seguir usándola en ambos centros.
 - **Riesgo:** Reutilizar roles de una sesión anterior.
@@ -352,11 +352,19 @@ La selección del canal real y las pruebas externas requieren una decisión post
 
 ## M01-017 · Migración institucional
 
-- **Módulo y prioridad** M01 · P0. **Estado** En validación aislada.
+- **Módulo y prioridad** M01 · P0. **Estado** Integrada en la [PR #36](https://github.com/z3nixcr/sicolonet/pull/36) y verificada en PostgreSQL local persistente con autorización específica.
 - **Dependencias** M01-015, M01-016 y [ADR 008](adr/008-identidad-institucion-membresia.md).
 - **Alcance** [Migración aditiva](DATABASE.md#migración-institucional-de-m01-017) y esquema Prisma único. Incorporar claves compuestas, índices y restricciones temporales. Mantener RLS cerrada y los objetos sintéticos fuera de la migración.
 - **Aceptación** Conservar la identidad existente, comprobar reversión antes de confirmar, reproducir el historial, verificar privilegios como aplicación y repetir las seis fases de M01-016. Observar bloqueos reales al competir dos altas y al retirar el acceso antes o después de una escritura.
 - **Límites** Mantener las rutas y la sesión real fuera de esta tarea. Aplicar a una base persistente exige autorización específica.
+
+## M01-018 · Contratos TypeScript
+
+- **Módulo y prioridad** M01 · P0. **Estado** En validación.
+- **Dependencias** M01-017 y [ADR 008](adr/008-identidad-institucion-membresia.md).
+- **Alcance** [Contratos de identidad](../src/modules/identity/index.ts) y reglas puras para planificar cambios sobre una membresía existente.
+- **Aceptación** Distinguir los identificadores al compilar. Validar el selector y rechazar valores ambiguos. Probar las doce combinaciones de estado y acción, la cronología y dos centros con el mismo identificador local. Revocar y volver a conceder requieren retirar las asignaciones previas. Solo una nueva concesión explícita permite salir de la revocación.
+- **Límites** El resultado describe el cambio y la auditoría necesaria. La autorización del actor, la escritura atómica y la resolución con sesión real quedan pendientes.
 
 ### Secuencia propuesta de M01
 
@@ -364,7 +372,6 @@ Cada paso posterior requiere su propia autorización. La secuencia podrá ajusta
 
 | Tarea | Resultado que permitirá avanzar |
 |---|---|
-| M01-018 · Contratos TypeScript | Distinguir identificadores y resultados, validar entradas y probar las transiciones de membresía. |
 | M01-001 · Resolución | Integrar sesión, membresía y roles locales. Ejecutar los casos de aceptación del ADR 008. |
 
 ## M03-001 · Formalizar una solicitud aprobada de forma idempotente
