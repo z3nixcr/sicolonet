@@ -42,7 +42,7 @@ unset DATABASE_URL MIGRATION_DATABASE_URL PRISMA_SHADOW_DATABASE BETTER_AUTH_SEC
   SICOLONET_AUTH_PROBE POSTGRES_PASSWORD PGPASSWORD PGUSER PGHOST PGPORT PGDATABASE
 export NEXT_TELEMETRY_DISABLED=1
 
-git archive HEAD -- app public src/lib/db src/lib/auth prisma/schema.prisma prisma/migrations prisma.config.ts \
+git archive HEAD -- app public src/lib/db src/lib/auth src/modules/identity prisma/schema.prisma prisma/migrations prisma.config.ts \
   next.config.ts tsconfig.json eslint.config.mjs package.json pnpm-lock.yaml \
   pnpm-workspace.yaml scripts/postgres/local-roles.sql scripts/postgres/local-shadow.sql scripts/auth-probe |
   tar -x -C "$work"
@@ -63,6 +63,7 @@ pnpm install --frozen-lockfile
 cmp expected-policy.yaml pnpm-workspace.yaml
 pnpm run db:validate
 pnpm run typecheck
+pnpm run test:identity
 node --conditions=react-server --import tsx --test "$fixtures/config.test.mjs" "$fixtures/mail.test.mjs" "$fixtures/recovery.test.mjs" \
   "$fixtures/institution/workspace.test.ts"
 pnpm run lint
@@ -262,3 +263,25 @@ institution_db -1 -c "DELETE FROM public.m16_session WHERE actor = 'm16-staff'"
 probe_access expired
 [[ $(migration_history) == "$first" ]]
 echo "PASS M01-016 - migration history unchanged"
+
+# M01-001: separate Better Auth's session privileges from school access.
+verify_target
+access_password=$(openssl rand -hex 32)
+printf '%s\n' "$access_password" "$access_password" |
+  PGPASSWORD="$admin" probe_psql -U postgres \
+    -c 'CREATE ROLE sicolonet_access LOGIN NOSUPERUSER NOBYPASSRLS NOINHERIT' \
+    -c '\password sicolonet_access' \
+    -c 'GRANT CONNECT ON DATABASE sicolonet TO sicolonet_access' \
+    -c 'GRANT USAGE ON SCHEMA public TO sicolonet_access'
+institution_db -1 -f - < "$institution/resolve.sql"
+
+# Only the disposable test driver provisions users and changes assignments.
+DATABASE_URL="postgresql://sicolonet_app:$app@$addr/sicolonet" \
+  ACCESS_DATABASE_URL="postgresql://sicolonet_access:$access_password@$addr/sicolonet" \
+  MIGRATION_DATABASE_URL="postgresql://sicolonet_migrator:$migrator@$addr/sicolonet" \
+  node --conditions=react-server --import tsx "$institution/resolution.ts" "$tag" 2>/dev/null || {
+    echo "M01-001 failed during module loading or membership checks" >&2
+    exit 1
+  }
+[[ $(migration_history) == "$first" ]]
+echo "PASS M01-001 - migration history unchanged"

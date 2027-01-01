@@ -1,4 +1,4 @@
-type DatabaseRole = "sicolonet_app" | "sicolonet_migrator";
+type DatabaseRole = "sicolonet_app" | "sicolonet_migrator" | "sicolonet_access";
 
 export function localDatabaseUrl(
   value: string | undefined,

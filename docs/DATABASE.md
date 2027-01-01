@@ -120,6 +120,24 @@ Cada fase abre su propio pool de una conexión como `sicolonet_app`. Comprueba e
 
 Los registros de ámbito confirmados quedan inertes hasta destruir el contenedor. Cada apertura aceptada escribe una fila, incluso para leer. Mantener ese registro exigiría medir el coste y definir su eliminación. M01-017 lo mantiene fuera del historial versionado. La auditoría de cambios, las invitaciones, los vínculos familiares y la integración de sesiones reales siguen pendientes según el [ADR 008](adr/008-identidad-institucion-membresia.md).
 
+## Resolución de membresía de M01-001
+
+El [ensayo](../scripts/auth-probe/institution/resolution.ts) se ejecuta al final de [run.sh](../scripts/auth-probe/run.sh), sobre el contenedor temporal de M01-004. Comprueba el puerto local alternativo, el identificador de clúster y el rol de cada conexión. Usa Better Auth con peticiones en memoria, dos cuentas ficticias verificadas y los centros de M01-016. No hay envío de correo ni ruta de aplicación.
+
+### Credenciales y lectura inicial
+
+- `sicolonet_app` sigue siendo el cliente de Better Auth. Puede leer sesiones, por lo que se le impide ejecutar la nueva función.
+- El rol de prueba `sicolonet_access` carece de lectura directa de las tablas de identidad e institución. El servidor le entrega la prueba de sesión mediante un parámetro SQL. Esta credencial es sensible. Evitar registrar parámetros, cabeceras o errores de base de datos sin filtrar.
+- El migrador instala la [función de consulta](../scripts/auth-probe/institution/resolve.sql) y el controlador de pruebas utiliza una conexión aparte para modificar las asignaciones ficticias. Ninguno de los dos clientes de ejecución recibe esa conexión.
+
+La función se ejecuta con derechos del propietario, referencias explícitas y un `search_path` fijo. Obtiene la cuenta de la sesión vigente y comprueba el correo verificado. Selecciona una membresía activa en el centro solicitado y une las asignaciones mediante claves compuestas. Bloquea en modo compartido las filas que sustentan la decisión y vuelve a comprobar el vencimiento antes de autorizar. Los permisos de otro centro o de roles desactivados no cuentan.
+
+### Criterios y límites del ensayo
+
+El recurso ficticio conserva la protección de M01-016 por transacción, centro, asignación y operación. El selector de PostgreSQL por sí solo no abre el acceso. Se comprueban una escritura autorizada, una reversión, la reutilización del mismo proceso de PostgreSQL, un recurso ajeno, el cambio de rol con una pantalla abierta, la suspensión, la revocación, la nueva concesión sin roles, la reasignación explícita, el cierre de sesión en ambos centros y la caducidad.
+
+El registro `m16_scope` y los permisos `resource.read` y `resource.write` son exclusivos del ensayo. El registro genera una fila incluso al leer. No se debe trasladar este SQL a una base persistente. La separación de roles reduce los permisos de cada conexión, pero ambas credenciales residen en el mismo servidor. Antes de desplegar hay que acordar su provisión y rotación, evaluar la retención del ámbito y probar las carreras de sesión y roles. Las invitaciones, privilegios de plataforma y relaciones familiares aún no tienen modelos implementados. El ensayo cubre el rechazo de una cuenta sin vínculo y el alcance de un recurso sintético.
+
 ## De matrícula a asistencia
 
 ```mermaid

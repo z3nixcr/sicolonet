@@ -15,7 +15,7 @@
 
 ## Acceso institucional
 
-El [ADR 008](adr/008-identidad-institucion-membresia.md) concreta los [límites de aislamiento](adr/002-aislamiento-institucional.md) y la [identidad de sesión](adr/006-autenticacion-del-piloto.md). M01-018 define los tipos y las reglas de transición. La resolución con sesión real sigue pendiente.
+El [ADR 008](adr/008-identidad-institucion-membresia.md) concreta los [límites de aislamiento](adr/002-aislamiento-institucional.md) y la [identidad de sesión](adr/006-autenticacion-del-piloto.md). M01-018 define los tipos y las reglas de transición. M01-001 conecta la sesión con la resolución por operación en un [ensayo aislado](DATABASE.md#resolución-de-membresía-de-m01-001).
 
 1. La ruta valida el selector de centro. El servidor obtiene la identidad de la sesión y el caso de uso determina el permiso necesario.
 2. El caso de uso abre una transacción y resuelve la membresía activa y los roles locales mediante una lectura restringida a esa identidad y ese centro. Si falta contexto válido o permiso, detiene la operación.
@@ -34,6 +34,10 @@ Las seis tablas institucionales tienen seguridad por filas (RLS) activa. Las ref
 | `infrastructure/` | Adaptar la sesión de Better Auth y las consultas de Prisma. Mantener los registros de persistencia dentro del módulo. |
 
 **Contratos de M01-018.** La [interfaz del módulo](../src/modules/identity/index.ts) expone los tipos y la función que valida el identificador del centro solicitado. Los UUID se reciben con guiones, variante estándar y versión 1 a 8, y se comparan en minúsculas. La cuenta tiene un identificador de texto opaco. Validar su formato no demuestra la identidad. La cuenta procede de la sesión del servidor. La resolución interna devuelve una denegación sin detalles o una membresía activa con la lista de roles locales vigentes. Esta lista puede estar vacía. Cada operación exige comprobar el permiso.
+
+**Resolución de M01-001.** La [entrada de servidor](../src/modules/identity/server.ts) vincula un permiso definido por el caso de uso con Better Auth y un cliente de acceso restringido. En cada llamada, el [caso de uso](../src/modules/identity/application/with-membership.ts) recibe las cabeceras de la petición y un único selector de centro. El [adaptador](../src/modules/identity/infrastructure/membership.ts) solicita una sesión actual y abre una transacción corta. La consulta SQL vuelve a comprobar la sesión y obtiene la membresía y los roles vigentes si el permiso corresponde al centro. Un resultado ambiguo, un fallo de lectura o un permiso ausente producen la misma denegación y no invocan la operación.
+
+Tras validar la respuesta se establece el centro con alcance de transacción. La operación recibe el cliente transaccional y la identidad resuelta, sin la credencial de sesión. Debe validar el recurso y devolver un DTO mínimo. El cliente y la identidad se usan únicamente durante esa llamada. Los errores de escritura o confirmación se propagan al caso de uso para evitar un reintento indebido. La interfaz de servidor permanece separada del punto de entrada de tipos y validación.
 
 **Cambios de membresía.** El [dominio](../src/modules/identity/domain/membership.ts) recibe el estado actual y el instante del servidor en milisegundos. Admite suspender una membresía activa, reanudar una suspendida y revocar cualquiera de las dos. Reanudar conserva las asignaciones y exige volver a evaluar los roles vigentes. Una membresía revocada solo admite una nueva concesión explícita. Tanto la revocación como la nueva concesión requieren retirar las asignaciones anteriores. El caso de uso futuro deberá autorizar al actor y guardar el cambio, las asignaciones y su auditoría en una misma transacción.
 

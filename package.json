@@ -12,7 +12,7 @@
     "db:generate": "prisma generate",
     "db:check": "node --env-file-if-exists=.env.local --conditions=react-server --import tsx scripts/postgres/check-app.ts",
     "db:check:migrator": "prisma db execute --file scripts/postgres/check-migrator.sql",
-    "test:identity": "node --import tsx --test src/modules/identity/contracts/identifiers.test.ts src/modules/identity/domain/membership.test.ts",
+    "test:identity": "node --import tsx --test src/modules/identity/contracts/identifiers.test.ts src/modules/identity/domain/membership.test.ts src/modules/identity/application/with-membership.test.ts",
     "test:db:config": "node --import tsx --test scripts/postgres/connection.test.ts",
     "test:db": "pnpm run db:validate && pnpm run db:generate && pnpm run test:db:config && pnpm run db:check && pnpm run db:check:migrator"
   },

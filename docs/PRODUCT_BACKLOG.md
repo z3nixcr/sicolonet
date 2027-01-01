@@ -203,8 +203,9 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Dependencias:** F0-003, sesión validada, contrato de M01-014 ([ADR 008](adr/008-identidad-institucion-membresia.md)), M01-017 y M01-018.
 - **Áreas previstas:** src/modules/identity/ y pruebas de integración.
 - **Pruebas o verificación:** Dos centros con roles distintos, varios roles en un centro, cuenta ajena y denegación tras suspensión o revocación con la pantalla abierta. Comprobar que la baja en A conserva B y que revocar la sesión impide seguir usándola en ambos centros.
-- **Riesgo:** Reutilizar roles de una sesión anterior.
-- **Estado:** Propuesta.
+- **Riesgo:** Reutilizar roles de una sesión anterior o permitir que quien enumera las sesiones consulte cualquier membresía.
+- **Estado:** En validación con Better Auth y dos centros en [PostgreSQL desechable](DATABASE.md#resolución-de-membresía-de-m01-001).
+- **Límites:** La separación de credenciales y el ámbito de la prueba requieren revisión antes de un despliegue persistente. Las rutas públicas, las invitaciones y los vínculos escolares concretos quedan fuera.
 - **Commit sugerido:** `feat(identity): resolve active school membership`.
 
 ## M01-002 · Validar RLS en una tabla institucional piloto
@@ -360,7 +361,7 @@ La selección del canal real y las pruebas externas requieren una decisión post
 
 ## M01-018 · Contratos TypeScript
 
-- **Módulo y prioridad** M01 · P0. **Estado** En validación.
+- **Módulo y prioridad** M01 · P0. **Estado** Integrada en la [PR #37](https://github.com/z3nixcr/sicolonet/pull/37) y verificada en CI y en Windows.
 - **Dependencias** M01-017 y [ADR 008](adr/008-identidad-institucion-membresia.md).
 - **Alcance** [Contratos de identidad](../src/modules/identity/index.ts) y reglas puras para planificar cambios sobre una membresía existente.
 - **Aceptación** Distinguir los identificadores al compilar. Validar el selector y rechazar valores ambiguos. Probar las doce combinaciones de estado y acción, la cronología y dos centros con el mismo identificador local. Revocar y volver a conceder requieren retirar las asignaciones previas. Solo una nueva concesión explícita permite salir de la revocación.
