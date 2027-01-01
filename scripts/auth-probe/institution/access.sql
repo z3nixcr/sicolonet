@@ -49,14 +49,24 @@ $$;
 -- Recheck grants in the database, including when called outside the TS helper.
 -- One grant per transaction. A committed row cannot authorize another transaction.
 CREATE FUNCTION public.m16_open(uuid, uuid, text) RETURNS boolean
-LANGUAGE sql VOLATILE STRICT SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
+LANGUAGE plpgsql VOLATILE STRICT SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
+BEGIN
+  -- Serialize against membership changes. Re-evaluate grants after any lock wait.
+  PERFORM 1 FROM public.m16_session s
+  JOIN public."Membership" m ON m."userId" = s.actor
+  WHERE s.ticket = $1 AND m."tenantId" = $2 AND m.status = 'ACTIVE'
+  FOR SHARE OF m;
+  IF NOT FOUND THEN RETURN false; END IF;
+
   INSERT INTO public.m16_scope (tx, tenant, member, operation)
   SELECT pg_current_xact_id(), g.tenant, g.member, $3
   FROM public.m16_resolve($1, $2) g
   WHERE $3 IN ('resource.read', 'resource.write')
   GROUP BY g.tenant, g.member
   HAVING bool_or(g.permission = 'resource.read') AND bool_or(g.permission = $3)
-  ON CONFLICT (tx) DO NOTHING RETURNING true
+  ON CONFLICT (tx) DO NOTHING;
+  RETURN FOUND;
+END;
 $$;
 
 CREATE FUNCTION public.m16_allowed(uuid, uuid, boolean) RETURNS boolean

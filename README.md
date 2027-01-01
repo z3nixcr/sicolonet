@@ -202,7 +202,7 @@ Para desactivar la opción, elimina la línea `PRISMA_SHADOW_DATABASE` de la fue
 
 ## Autenticación del piloto
 
-El [ADR 006](docs/adr/006-autenticacion-del-piloto.md) registra la elección de Better Auth. El proyecto incluye `better-auth@1.7.30` como dependencia directa. El [esquema Prisma](prisma/schema.prisma) define `User`, `Session`, `Account` y `Verification`. Tanto la aplicación como el ensayo generan el cliente desde ese archivo.
+El [ADR 006](docs/adr/006-autenticacion-del-piloto.md) registra la elección de Better Auth. El proyecto incluye `better-auth@1.7.30` como dependencia directa. El [esquema Prisma](prisma/schema.prisma) define `User`, `Session`, `Account` y `Verification`, además de los seis modelos institucionales. Tanto la aplicación como el ensayo generan el cliente desde ese archivo.
 
 La [primera migración](prisma/migrations/20261215000000_identity/migration.sql) crea las cuatro tablas y concede los permisos del [ADR 006](docs/adr/006-autenticacion-del-piloto.md). Requiere los dos roles locales y el esquema `public` existente. Tanto `pnpm run db:validate` como `pnpm run db:generate` conservan intacta la base de datos. Aplicar la migración a una base persistente es una operación independiente. Las rutas de autenticación siguen limitadas a la copia temporal.
 
@@ -210,7 +210,9 @@ La [configuración del servidor](src/lib/auth/server.ts) se inicializa al llamar
 
 Para compilar o ejecutar el ensayo puedes dejar las variables de autenticación sin definir. Cuando se habilite la integración, configura en el servidor un único `BETTER_AUTH_URL` con el origen HTTPS canónico, sin ruta, puerto predeterminado explícito ni parámetros. Solo en desarrollo y pruebas se admite HTTP con `localhost` o `127.0.0.1`. Usa un `BETTER_AUTH_SECRET` estable y distinto por entorno, generado con 32 bytes aleatorios en hexadecimal (`openssl rand -hex 32`). Guárdalo en el gestor de secretos o en `.env.local` para desarrollo. Evita incluirlo en registros, commits o variables públicas.
 
-Para revisar la PR, abre los trabajos de [GitHub Actions](.github/workflows/auth-probe.yml). En Node.js 24 y 26 busca `PASS M01-007`, `PASS M01-008`, `PASS 7.1-7.8`, `PASS 8.1-8.6` y `PASS M01-013`. El ensayo aplica el historial versionado en PostgreSQL desechable, comprueba la segunda ejecución y reproduce las migraciones en su propia base auxiliar.
+La [segunda migración](prisma/migrations/20270101000000_institution/migration.sql) incorpora las membresías, roles y permisos con acceso directo cerrado para la aplicación. La [validación de M01-017](docs/DATABASE.md#migración-institucional-de-m01-017) se hace solo en una base desechable. Sincronizar el código no aplica la migración a una base persistente. Su aplicación requiere autorización específica.
+
+Para revisar la PR, abre los trabajos de [GitHub Actions](.github/workflows/auth-probe.yml). En Node.js 24 y 26 busca `PASS M01-007`, `PASS M01-008`, `PASS 7.1-7.8`, `PASS 8.1-8.6`, `PASS M01-013`, `PASS M01-015`, `PASS M01-016` y `PASS M01-017`. El ensayo aplica el historial versionado en PostgreSQL desechable, comprueba la segunda ejecución y reproduce las migraciones en su propia base auxiliar.
 
 Para reproducir el ensayo desde la raíz en una terminal Bash de Linux o WSL con Git, Node.js, pnpm, OpenSSL y Docker disponibles, ejecuta `bash scripts/auth-probe/run.sh`. El script usa los archivos confirmados de `HEAD`, instala las dependencias en una copia temporal con `pnpm install --frozen-lockfile` y crea un contenedor PostgreSQL independiente. No requiere archivos de entorno ni levantar Compose. Al terminar retira el contenedor y la copia. El fallo provocado en la recuperación es intencional. Un código de salida distinto de cero indica que debe revisarse la ejecución.
 

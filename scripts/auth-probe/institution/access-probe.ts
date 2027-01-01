@@ -181,7 +181,7 @@ async function main() {
       await run("explicit reader reassignment", async tx => {
         assert.equal(await authorize(tx, staff, a, "resource.write"), null);
         assert.ok(await authorize(tx, staff, a, "resource.read"));
-        await visible(tx, ["saved"]);
+        await visible(tx, ["serialized"]);
       });
     } else {
       await checkDenied(run, staff, a, phase === "regranted");

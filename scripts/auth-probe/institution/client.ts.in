@@ -1,4 +1,4 @@
-// Compile against the candidate only. This function never opens a connection.
+// Compile against an isolated copy of the versioned schema. This function never opens a connection.
 import type { MembershipStatus, Prisma, PrismaClient } from "./generated/client.ts";
 
 export async function membershipShape(db: PrismaClient, tenantId: string, userId: string) {
