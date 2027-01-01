@@ -295,4 +295,14 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 **Límites.** Quedan pendientes la sesión real, el orden de operaciones concurrentes y el coste y ciclo de vida del registro de ámbito. M01-017 requiere autorización propia. El esquema principal, las migraciones, las rutas públicas y la base persistente quedan fuera del ensayo.
 
+**Integración.** El 1 de enero de 2027 el promotor confirmó la [PR #34](https://github.com/z3nixcr/sicolonet/pull/34) en Windows con el mismo árbol que pasó la [CI](https://github.com/z3nixcr/sicolonet/actions/runs/52779386431). En Linux, Node.js 24 y 26 superaron las seis fases con PostgreSQL desechable y conservaron el historial. En Windows pasaron las cuatro pruebas de limpieza, la preparación del modelo, los tipos, lint y la compilación.
+
+## M00-016 · Actualización selectiva de js-yaml
+
+**1 de enero de 2027 · E00 / Dependencias.** Base `main@07229af`. La auditoría de producción terminó con código 0. La completa devolvió 1 por [GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j), de gravedad alta. La PR #34 conservó el lockfile de M00-015. Las 27 rutas informadas llegan a la misma versión vulnerable.
+
+**Cambio propuesto.** Actualizar de 4.3.2 a 4.3.3 la resolución de `js-yaml` que consume `@eslint/eslintrc@3.3.7` dentro del rango `^4.3.2`. Se mantienen `argparse@2.0.1`, las demás versiones, el manifiesto y las políticas de instalación. El cambio se limita a cuatro líneas del lockfile y la documentación de seguimiento.
+
+**Verificación.** La integridad SHA-512 del candidato coincide con la publicada por npm para la versión 4.3.3. El identificador Git del lockfile es `2a5ed1053761075fa4dcd7ca6c370ae0d20b0f02`. Comprobar instalación congelada, resolución efectiva, regresiones y auditorías antes de integrar. La migración institucional de M01-017 y la base persistente quedan fuera de esta corrección.
+
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

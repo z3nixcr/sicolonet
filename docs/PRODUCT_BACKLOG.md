@@ -188,6 +188,13 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Riesgo** [GHSA-p9q2-3w37-w9wr](https://github.com/advisories/GHSA-p9q2-3w37-w9wr) puede provocar un consumo excesivo de CPU al compilar patrones con minimatch 11.0.0 a 11.0.24. Es un aviso distinto del atendido en M00-013.
 - **Aceptación y pruebas** Revisar el diff y la resolución efectiva. Verificar instalación congelada, ambas auditorías sin excepciones, tipos, lint, compilación y regresión de M01-015.
 
+## M00-016 · Corregir js-yaml en la cadena de ESLint
+
+- **Módulo y prioridad** M00 · P1. **Estado** En validación aislada.
+- **Riesgo** [GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j) describe un consumo excesivo de memoria y CPU al procesar determinados documentos YAML. La auditoría completa detectó `js-yaml@4.3.2` en la cadena de desarrollo de ESLint. La auditoría de producción terminó sin avisos.
+- **Alcance** Resolver `js-yaml@4.3.3` para `@eslint/eslintrc@3.3.7` en el lockfile. Conservar `argparse@2.0.1`, el manifiesto, las reglas de pnpm y las versiones de Prisma.
+- **Aceptación y pruebas** Verificar la integridad frente al registro, la instalación congelada, la resolución efectiva y las dos auditorías sin excepciones. Comprobar la configuración de PostgreSQL, las regresiones de autenticación y del modelo institucional, los tipos, lint y la compilación. Repetir M01-016 en PostgreSQL desechable en CI.
+
 ## M01-001 · Resolver la membresía activa para un centro seleccionado
 
 - **Módulo y prioridad:** M01 · P0.
@@ -337,7 +344,7 @@ La selección del canal real y las pruebas externas requieren una decisión post
 
 ## M01-016 · Ensayo de acceso institucional
 
-- **Módulo y prioridad** M01 · P0. **Estado** En validación aislada.
+- **Módulo y prioridad** M01 · P0. **Estado** Ensayo integrado en la [PR #34](https://github.com/z3nixcr/sicolonet/pull/34) y verificado en CI.
 - **Dependencias** M01-015 y [ADR 008](adr/008-identidad-institucion-membresia.md).
 - **Alcance** [Dos centros ficticios](DATABASE.md#ensayo-de-acceso-institucional-de-m01-016), credencial controlada por el servidor, consulta inicial restringida y autorización del recurso por operación con RLS.
 - **Aceptación** Usar `sicolonet_app` y verificar el mismo PID tras confirmar y revertir. Denegar el acceso sin ámbito, con un selector falsificado, con permisos de otro centro o sobre una asignación ajena. Probar suspensión, revocación, nueva concesión sin roles y retirada de la sesión ficticia. Mantener intacto el historial de migraciones.
