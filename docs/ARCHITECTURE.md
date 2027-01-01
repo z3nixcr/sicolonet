@@ -15,16 +15,16 @@
 
 ## Acceso institucional
 
-El [ADR 008](adr/008-identidad-institucion-membresia.md) concreta los [límites de aislamiento](adr/002-aislamiento-institucional.md) y la [identidad de sesión](adr/006-autenticacion-del-piloto.md). El contrato está aprobado y su implementación queda pendiente.
+El [ADR 008](adr/008-identidad-institucion-membresia.md) concreta los [límites de aislamiento](adr/002-aislamiento-institucional.md) y la [identidad de sesión](adr/006-autenticacion-del-piloto.md). M01-018 define los tipos y las reglas de transición. La resolución con sesión real sigue pendiente.
 
 1. La ruta valida el selector de centro. El servidor obtiene la identidad de la sesión y el caso de uso determina el permiso necesario.
 2. El caso de uso abre una transacción y resuelve la membresía activa y los roles locales mediante una lectura restringida a esa identidad y ese centro. Si falta contexto válido o permiso, detiene la operación.
 3. Solo entonces establece el contexto institucional local a la transacción. Comprueba las restricciones del recurso, como la asignación docente, usando el mismo cliente transaccional. La escritura y su auditoría crítica se confirman juntas.
 4. Al confirmar o revertir, la siguiente operación vuelve a establecer ambos contextos. Comprobar el aislamiento al reutilizar la conexión. Separar las credenciales de migración de las de ejecución.
 
-Las tablas institucionales usarán seguridad por filas (RLS) y claves foráneas compuestas para impedir referencias cruzadas. El rol de aplicación carecerá de propiedad sobre las tablas y de privilegios de superusuario o `BYPASSRLS`.
+Las seis tablas institucionales tienen seguridad por filas (RLS) activa. Las referencias locales compuestas impiden asociaciones entre centros. El rol de aplicación carece de propiedad sobre las tablas y de privilegios de superusuario o `BYPASSRLS`.
 
-### Responsabilidades previstas en `src/modules/identity/`
+### Responsabilidades en `src/modules/identity/`
 
 | Componente | Responsabilidad |
 |---|---|
@@ -32,6 +32,10 @@ Las tablas institucionales usarán seguridad por filas (RLS) y claves foráneas 
 | `application/` | Coordinar la resolución para una sola operación y respetar la transacción del caso de uso que la solicita. |
 | `domain/` | Expresar estados, transiciones y reglas de acceso independientes de Prisma y Next.js. |
 | `infrastructure/` | Adaptar la sesión de Better Auth y las consultas de Prisma. Mantener los registros de persistencia dentro del módulo. |
+
+**Contratos de M01-018.** La [interfaz del módulo](../src/modules/identity/index.ts) expone los tipos y la función que valida el identificador del centro solicitado. Los UUID se reciben con guiones, variante estándar y versión 1 a 8, y se comparan en minúsculas. La cuenta tiene un identificador de texto opaco. Validar su formato no demuestra la identidad. La cuenta procede de la sesión del servidor. La resolución interna devuelve una denegación sin detalles o una membresía activa con la lista de roles locales vigentes. Esta lista puede estar vacía. Cada operación exige comprobar el permiso.
+
+**Cambios de membresía.** El [dominio](../src/modules/identity/domain/membership.ts) recibe el estado actual y el instante del servidor en milisegundos. Admite suspender una membresía activa, reanudar una suspendida y revocar cualquiera de las dos. Reanudar conserva las asignaciones y exige volver a evaluar los roles vigentes. Una membresía revocada solo admite una nueva concesión explícita. Tanto la revocación como la nueva concesión requieren retirar las asignaciones anteriores. El caso de uso futuro deberá autorizar al actor y guardar el cambio, las asignaciones y su auditoría en una misma transacción.
 
 Crear cada componente cuando tenga una responsabilidad concreta. Validar las entradas externas en ejecución. El módulo propietario del recurso decide el alcance de la acción. Por ejemplo, M01 resuelve el vínculo y M06 verifica la asignación para la lista solicitada.
 
