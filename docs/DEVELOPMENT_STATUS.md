@@ -319,8 +319,14 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 **E01 / Acceso · Base `main@0576f74`.** Los [contratos](../src/modules/identity/index.ts) distinguen cuenta, centro, membresía y rol. El [dominio](../src/modules/identity/domain/membership.ts) calcula cambios y exige una nueva concesión explícita tras revocar. El plan conserva la clave de la membresía e indica el tratamiento de las asignaciones y los datos de auditoría.
 
-**Verificación.** Ejecutar `pnpm run test:identity` y `pnpm run typecheck`. El primer comando ejercita identificadores y transiciones. El segundo verifica también los ejemplos de uso que el compilador debe rechazar. La [CI](../.github/workflows/typecheck.yml) ejecuta ambos junto con lint y compilación.
+**Cierre.** La [PR #37](https://github.com/z3nixcr/sicolonet/pull/37) se integró en `50c1d5c`. Los siete trabajos de CI pasaron. En [TypeScript](https://github.com/z3nixcr/sicolonet/actions/runs/53150386967) y en Windows con Node.js 26.14.0 pasaron las 18 pruebas de identidad, la comprobación de tipos, lint y compilación. El promotor confirmó commit y árbol, instalación congelada, ambas auditorías sin avisos de vulnerabilidad y ausencia de cambios en Prisma.
 
-**Pendiente.** La resolución con sesión real en M01-001 requiere autorización independiente. Quedan pendientes la autorización y persistencia de cambios junto con su auditoría y la concurrencia de cambios de roles y permisos.
+## M01-001 · Resolución de membresía
+
+**1 de enero de 2027 · E01 / Acceso · Base `main@50c1d5c`.** Se prepara la resolución por operación siguiendo el [ADR 008](adr/008-identidad-institucion-membresia.md). El permiso lo elige el servidor. La sesión se valida con Better Auth y se comprueba de nuevo en la transacción de acceso. El [ensayo](DATABASE.md#resolución-de-membresía-de-m01-001) utiliza cuentas ficticias y separa la credencial de autenticación de la que ejecuta la consulta institucional.
+
+**Verificación prevista.** Ejecutar `pnpm run test:identity`, tipos, lint y compilación. En la [CI de autenticación](../.github/workflows/auth-probe.yml), comprobar los mensajes `PASS M01-001` en ambas versiones de Node.js, incluida la conservación del historial.
+
+**Límites.** La función y el rol solo se instalan en PostgreSQL desechable. Antes de habilitar operaciones reales quedan pendientes la revisión de credenciales, el ciclo de vida del ámbito, la concurrencia de cambios de sesión y permisos, la auditoría y las políticas de cada recurso. No se abre ninguna ruta ni se añade una migración.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

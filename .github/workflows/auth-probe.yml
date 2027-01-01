@@ -9,6 +9,7 @@ on:
       - scripts/postgres/local-shadow.sql
       - "src/lib/db/**"
       - "src/lib/auth/**"
+      - "src/modules/identity/**"
       - "app/**"
       - prisma/schema.prisma
       - "prisma/migrations/**"
