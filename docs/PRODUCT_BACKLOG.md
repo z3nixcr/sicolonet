@@ -369,12 +369,22 @@ La selección del canal real y las pruebas externas requieren una decisión post
 
 ## M01-019 · Revocación durante una operación
 
-- **Módulo y prioridad** M01 · P0. **Estado** En validación en PostgreSQL desechable.
+- **Módulo y prioridad** M01 · P0. **Estado** Integrada en la [PR #39](https://github.com/z3nixcr/sicolonet/pull/39) en `9114908`. Veinte casos superados por versión de Node.js en CI y regresión local verificada en Windows.
 - **Historia** Como responsable de un centro quiero que una revocación confirmada impida guardar con una autorización obsoleta.
 - **Dependencias** M01-001, M01-017 y [ADR 008](adr/008-identidad-institucion-membresia.md).
 - **Alcance** [Veinte casos concurrentes](DATABASE.md#revocación-concurrente-de-m01-019) con sesiones ficticias de Better Auth. Variar sesión, membresía, asignación de rol, estado de rol y permiso de escritura.
 - **Aceptación** Observar el bloqueo en ambos órdenes. Confirmar y revertir al primer participante en casos separados. Verificar la fila persistida, el siguiente intento, el segundo centro y la cuenta independiente. Comprobar la limpieza del ámbito y el historial.
 - **Límites** Solo datos sintéticos. Quedan pendientes las credenciales permanentes, la retención del ámbito, la auditoría y las políticas de recursos reales.
+
+## M01-020 · Diseñar el acceso institucional persistente
+
+- **Módulo y prioridad** M01 · P0. **Estado** Propuesta documental para revisión del promotor.
+- **Historia** Como responsable de un centro quiero que una sesión válida permita actuar únicamente dentro de la autorización vigente y que cada cambio crítico deje evidencia verificable.
+- **Dependencias** M01-001, M01-017, M01-019 y ADR 002, 006 y 008.
+- **Entrega** [ADR 009](adr/009-acceso-institucional-persistente.md), alternativas y [matriz de aceptación](DATABASE.md#pruebas-propuestas-para-m01-020). Documentar el cierre de M01-019.
+- **Aceptación documental** Revisar separación y rotación de credenciales, límites de la autorización transaccional, acceso por recurso y auditoría. Para cada decisión identificar riesgos, verificaciones observables y dependencias pendientes.
+- **Límites** Sin cambios de código, aprovisionamiento, migración ni acceso a la base persistente. La revisión documental no certifica la ejecución futura de P1 a P10.
+- **Commit sugerido** `docs(identity): propose persistent institutional access controls`.
 
 ### Secuencia propuesta de M01
 
@@ -382,7 +392,7 @@ Cada paso posterior requiere su propia autorización. La secuencia podrá ajusta
 
 | Tarea | Resultado que permitirá avanzar |
 |---|---|
-| M01-019 · Revocación concurrente | Confirmar el orden entre una revocación y una operación en curso con las dos versiones de Node.js de CI. |
+| M01-020 · Acceso persistente | Revisar el ADR 009, sus alternativas y los criterios de prueba. Con autorización posterior, ensayar primero los privilegios mínimos y el ciclo del ámbito en PostgreSQL desechable. |
 
 ## M03-001 · Formalizar una solicitud aprobada de forma idempotente
 

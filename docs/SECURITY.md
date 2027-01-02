@@ -27,6 +27,14 @@ Criterios de aceptación previos a la apertura de rutas públicas.
 - Acotar intentos y espera ante fallos transitorios. Evitar duplicados y detener los reintentos al caducar el enlace. Ante un resultado incierto, comprobar el estado antes de reenviar. Si el canal carece de esa capacidad y de deduplicación, evitar el reenvío automático.
 - Registrar solo identificadores de operación independientes del token, resultado y tiempos. Excluir direcciones, enlaces, tokens, credenciales, cuerpos y respuestas sin filtrar del proveedor. Revisar también los registros de acceso y las trazas de errores.
 
+## Revisión del acceso institucional
+
+El [ADR 009](adr/009-acceso-institucional-persistente.md) sigue en propuesta. Para revisar la separación de roles y la auditoría, aplicar la [matriz P1 a P10](DATABASE.md#pruebas-propuestas-para-m01-020). Registrar los resultados sin copiar secretos ni datos personales.
+
+- **Operación.** Identificar quién puede aprovisionar cada credencial y quién puede solicitar su retirada. Revisar permisos efectivos con conexiones nuevas y comprobar qué ocurre con las ya abiertas. El control de salud del contenedor no demuestra que un cliente pueda autenticarse.
+- **Observabilidad.** Revisar las trazas de consultas lentas y errores, incluidos los [parámetros de PostgreSQL](https://www.postgresql.org/docs/17/runtime-config-logging.html) `log_parameter_max_length` y `log_parameter_max_length_on_error`. Una prueba solo pasa si los marcadores sintéticos quedan fuera de todos los destinos de registro.
+- **Responsabilidad.** Separar la autorización de una operación, la evidencia duradera del cambio confirmado y el diagnóstico técnico. Restringir quién consulta cada registro. La limpieza del ámbito temporal nunca debe eliminar el historial de auditoría.
+
 ## Referencias
 
 El [ADR 002](adr/002-aislamiento-institucional.md) recoge la decisión de aislamiento aprobada para el diseño inicial y las verificaciones pendientes de lectura, escritura, reutilización de conexión y recuperación selectiva.
