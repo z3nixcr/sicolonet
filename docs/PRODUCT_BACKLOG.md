@@ -388,7 +388,7 @@ La selección del canal real y las pruebas externas requieren una decisión post
 
 ## M01-021 · Separación de credenciales y privilegios mínimos
 
-- **Módulo y prioridad** M01 · P0. **Estado** En validación con PostgreSQL desechable.
+- **Módulo y prioridad** M01 · P0. **Estado** Verificada en PostgreSQL desechable y en Windows tras la [PR #41](https://github.com/z3nixcr/sicolonet/pull/41) en `de1e882`. Revisar el permiso sobre marcas temporales de identidad antes de desplegar.
 - **Historia** Como responsable del centro quiero que la autenticación y la consulta institucional usen permisos distintos y que una contraseña retirada deje de funcionar en nuevas conexiones.
 - **Dependencias** M01-001, M01-019 y [ADR 009](adr/009-acceso-institucional-persistente.md) aceptado para ensayos.
 - **Alcance** [P1 y P2](DATABASE.md#credenciales-y-privilegios-de-m01-021) con roles temporales y dos propietarios internos sin inicio de sesión. Retirar permisos experimentales anteriores antes de habilitar la nueva fase.
@@ -396,13 +396,23 @@ La selección del canal real y las pruebas externas requieren una decisión post
 - **Límites** Sin credenciales reales, rutas, migraciones, acceso persistente ni despliegue. La limpieza del ámbito requiere otra etapa.
 - **Commit sugerido** `test(identity): isolate resolver privileges and rotate disposable credentials`.
 
+## M01-022 · Duración y limpieza del ámbito
+
+- **Módulo y prioridad** M01 · P0. **Estado** En validación.
+- **Historia** Como docente quiero que otra operación en la misma conexión nunca herede mi acceso y que el mantenimiento respete el trabajo en curso.
+- **Dependencias** M01-001, M01-019, M01-021 y [ADR 009](adr/009-acceso-institucional-persistente.md).
+- **Alcance** [P3 y P5](DATABASE.md#ciclo-del-ámbito-de-m01-022) en PostgreSQL desechable con dos centros, una sesión ficticia y una conexión de mantenimiento independiente.
+- **Aceptación** Verificar el mismo PID, cambio de selector, segunda apertura, punto de guardado, confirmación, reversión y cancelación. Reanudar lotes interrumpidos sin alterar permisos activos, recursos ni el marcador de auditoría. Comprobar el historial de migraciones.
+- **Límites** Adaptador de ensayo, un solo trabajador y datos sintéticos. Sin credenciales reales, rutas, migraciones, despliegue ni actuación sobre la base persistente.
+- **Commit sugerido** `test(identity): verify transaction scope lifetime and resumable cleanup`.
+
 ### Secuencia propuesta de M01
 
 Cada paso posterior requiere su propia autorización. La secuencia podrá ajustarse según los resultados.
 
 | Tarea | Resultado que permitirá avanzar |
 |---|---|
-| M01-021 · Privilegios y rotación | Comprobar P1 y P2 en PostgreSQL desechable. Revisar el riesgo residual antes de ensayar el ciclo del ámbito con autorización independiente. |
+| M01-022 · Duración y limpieza | Verificar P3 y P5 y revisar los límites del adaptador antes de proponer la medición de coste de P6. |
 
 ## M03-001 · Formalizar una solicitud aprobada de forma idempotente
 

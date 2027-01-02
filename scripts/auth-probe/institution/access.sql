@@ -15,6 +15,8 @@ CREATE TABLE public.m16_session (
 
 CREATE TABLE public.m16_scope (
   tx xid8 PRIMARY KEY,
+  principal name NOT NULL DEFAULT session_user,
+  actor text NOT NULL,
   tenant uuid NOT NULL,
   member uuid NOT NULL,
   operation text NOT NULL CHECK (operation IN ('resource.read', 'resource.write')),
@@ -58,11 +60,11 @@ BEGIN
   FOR SHARE OF m;
   IF NOT FOUND THEN RETURN false; END IF;
 
-  INSERT INTO public.m16_scope (tx, tenant, member, operation)
-  SELECT pg_current_xact_id(), g.tenant, g.member, $3
+  INSERT INTO public.m16_scope (tx, actor, tenant, member, operation)
+  SELECT pg_current_xact_id(), g.actor, g.tenant, g.member, $3
   FROM public.m16_resolve($1, $2) g
   WHERE $3 IN ('resource.read', 'resource.write')
-  GROUP BY g.tenant, g.member
+  GROUP BY g.actor, g.tenant, g.member
   HAVING bool_or(g.permission = 'resource.read') AND bool_or(g.permission = $3)
   ON CONFLICT (tx) DO NOTHING;
   RETURN FOUND;
@@ -73,7 +75,7 @@ CREATE FUNCTION public.m16_allowed(uuid, uuid, boolean) RETURNS boolean
 LANGUAGE sql STABLE STRICT SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
   SELECT EXISTS (
     SELECT FROM public.m16_scope s
-    WHERE s.tx = pg_current_xact_id_if_assigned()
+    WHERE s.tx = pg_current_xact_id_if_assigned() AND s.principal = session_user
       AND s.tenant = $1 AND s.member = $2
       AND s.tenant::text = current_setting('sicolonet.tenant_id', true)
       AND (s.operation = 'resource.write' OR (NOT $3 AND s.operation = 'resource.read'))

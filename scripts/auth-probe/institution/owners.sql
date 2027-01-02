@@ -50,8 +50,8 @@ END $policies$;
 
 -- INSERT ... ON CONFLICT (tx) reads the conflict key. The RLS predicate
 -- lives in a different function which can only inspect the synthetic scope.
-GRANT INSERT (tx, tenant, member, operation), SELECT (tx) ON public.m16_scope TO sicolonet_resolver;
-GRANT SELECT (tx, tenant, member, operation) ON public.m16_scope TO sicolonet_scope_reader;
+GRANT INSERT (tx, actor, tenant, member, operation), SELECT (tx) ON public.m16_scope TO sicolonet_resolver;
+GRANT SELECT (tx, principal, tenant, member, operation) ON public.m16_scope TO sicolonet_scope_reader;
 
 ALTER FUNCTION public.resolve_membership(text, uuid, text) OWNER TO sicolonet_resolver;
 ALTER FUNCTION public.m16_allowed(uuid, uuid, boolean) OWNER TO sicolonet_scope_reader;

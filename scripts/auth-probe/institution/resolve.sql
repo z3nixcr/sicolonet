@@ -52,10 +52,14 @@ BEGIN
 
   -- Disposable resource policy only. A write also needs read permission in this probe.
   IF NOT readable OR required_code NOT IN ('resource.read','resource.write') THEN RETURN; END IF;
-  INSERT INTO public.m16_scope (tx, tenant, member, operation)
-    VALUES (pg_current_xact_id(), center, member, required_code)
+  -- A second grant aborts the transaction. The adapter also guards savepoint rollback.
+  INSERT INTO public.m16_scope (tx, actor, tenant, member, operation)
+    VALUES (pg_current_xact_id(), actor, center, member, required_code)
     ON CONFLICT (tx) DO NOTHING;
-  IF FOUND THEN RETURN NEXT; END IF;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Scope already opened' USING ERRCODE = 'P2201';
+  END IF;
+  RETURN NEXT;
 END $resolve$;
 
 REVOKE ALL ON FUNCTION public.resolve_membership(text, uuid, text) FROM PUBLIC, sicolonet_app;
