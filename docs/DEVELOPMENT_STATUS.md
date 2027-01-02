@@ -329,4 +329,12 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 
 **Límites.** La función y el rol solo se instalan en PostgreSQL desechable. Antes de habilitar operaciones reales quedan pendientes la revisión de credenciales, el ciclo de vida del ámbito, la concurrencia de cambios de sesión y permisos, la auditoría y las políticas de cada recurso. No se abre ninguna ruta ni se añade una migración.
 
+**Cierre de M01-001 · 2 de enero de 2027.** La [PR #38](https://github.com/z3nixcr/sicolonet/pull/38) se integró en `b599078`. Pasaron los siete trabajos de CI. El [ensayo de autenticación](https://github.com/z3nixcr/sicolonet/actions/runs/53154024980) verificó la resolución con Node.js 24.22.3 y 26.14.0 en PostgreSQL desechable. En Windows con Node.js 26.14.0 el promotor confirmó commit y árbol, instalación congelada, 24 pruebas de identidad y 17 de configuración. Pasaron tipos, lint y compilación. Ambas auditorías terminaron sin vulnerabilidades conocidas. Prisma y el lockfile quedaron sin cambios. El rol de acceso y la función de prueba permanecen fuera de la base persistente.
+
+## M01-019 · Revocación durante una operación
+
+**2 de enero de 2027 · E01 / Acceso · Base `main@b599078`.** El [ADR 008](adr/008-identidad-institucion-membresia.md) requiere definir el orden de una revocación concurrente antes de habilitar escrituras. El ensayo de M01-017 utilizaba un comprobante sintético. El [nuevo ensayo](DATABASE.md#revocación-concurrente-de-m01-019) usa la operación de M01-001 con sesiones emitidas por Better Auth.
+
+**Verificación prevista.** Revisar los veinte casos de M01-019 en cada versión de Node.js del flujo de Better Auth, los errores de consulta y la comparación del historial de migraciones. Conservar las comprobaciones de M01-001. Este ensayo no habilita rutas, concesiones permanentes ni operaciones escolares reales.
+
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

@@ -9,6 +9,7 @@ import { localDatabaseUrl } from "../../../src/lib/db/connection";
 import { getPrisma } from "../../../src/lib/db/prisma";
 import { createMembershipOperation } from "../../../src/modules/identity/server";
 import type { Tx } from "./access";
+import { exerciseRevocations } from "./revocation";
 
 const a = "00000000-0000-4000-8000-00000000000a";
 const b = "00000000-0000-4000-8000-00000000000b";
@@ -25,8 +26,19 @@ function connection(value: string | undefined, role: Parameters<typeof localData
   return url.href;
 }
 
+// A query error can look like a legitimate denial to the caller. Count errors
+// without retaining messages, SQL parameters or session credentials.
+let queryErrors = 0;
 function pool(connectionString: string) {
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString, max: 1, connectionTimeoutMillis: 5000 }) });
+  const client = new PrismaClient({
+    log: [{ level: "error", emit: "event" }],
+    adapter: new PrismaPg({
+      connectionString, max: 1, connectionTimeoutMillis: 5000, lock_timeout: 6000, statement_timeout: 8000,
+    }),
+    transactionOptions: { timeout: 12000 },
+  });
+  client.$on("error", () => { queryErrors += 1; });
+  return client;
 }
 
 async function verify(db: PrismaClient, role: string) {
@@ -51,7 +63,7 @@ async function closed(tx: Tx) {
   return state.pid;
 }
 
-async function login(auth: ReturnType<typeof createAuth>, db: PrismaClient, id: string) {
+async function provision(auth: ReturnType<typeof createAuth>, db: PrismaClient, id: string) {
   const password = secret();
   const user = await db.user.update({
     where: { id }, data: { emailVerified: true }, select: { email: true },
@@ -60,9 +72,13 @@ async function login(auth: ReturnType<typeof createAuth>, db: PrismaClient, id: 
     id: randomUUID(), accountId: id, userId: id, providerId: "credential",
     password: await hashPassword(password),
   } });
+  return () => signIn(auth, user.email, password);
+}
+
+async function signIn(auth: ReturnType<typeof createAuth>, email: string, password: string) {
   const response = await auth.handler(new Request(origin + "/api/auth/sign-in/email", {
     method: "POST", headers: { origin, "content-type": "application/json" },
-    body: JSON.stringify({ email: user.email, password }),
+    body: JSON.stringify({ email, password }),
   }));
   assert.equal(response.status, 200);
   const cookie = response.headers.getSetCookie().find(
@@ -88,8 +104,10 @@ async function exercise(db: PrismaClient, access: PrismaClient, admin: PrismaCli
 
   stage = "Better Auth sign-in";
   const auth = createAuth(async () => { throw new Error("No mail expected"); });
-  const staff = await login(auth, db, "m16-staff");
-  const peer = await login(auth, db, "m16-peer");
+  const staffLogin = await provision(auth, db, "m16-staff");
+  const peerLogin = await provision(auth, db, "m16-peer");
+  const staff = await staffLogin();
+  const peer = await peerLogin();
   const read = createMembershipOperation(auth, access, "resource.read");
   const write = createMembershipOperation(auth, access, "resource.write");
   const unreachable = async () => { throw new Error("Unexpected operation"); };
@@ -138,6 +156,16 @@ async function exercise(db: PrismaClient, access: PrismaClient, admin: PrismaCli
   await visible(peer, a, "m16-peer", "peer", 1);
   await visible(staff, b, "m16-staff", "B", 1);
   console.log("PASS M01-001 - assigned resource only, commit and rollback");
+
+  stage = "M01-019 setup";
+  const before = queryErrors;
+  await exerciseRevocations({
+    auth, access, admin, staff, peer, signIn: staffLogin, a, b, member, pid, closed,
+    stage: name => { stage = "M01-019 " + name; },
+  });
+
+  assert.equal(queryErrors, before);
+  console.log("PASS M01-019 - no hidden query errors");
 
   stage = "role and membership changes across requests";
   assert.equal(await admin.$executeRaw`
@@ -226,6 +254,6 @@ async function main() {
 }
 
 main().catch(() => {
-  console.log("FAIL M01-001 -", stage);
+  console.log(stage.startsWith("M01-019 ") ? "FAIL " + stage : "FAIL M01-001 - " + stage);
   process.exitCode = 1;
 });

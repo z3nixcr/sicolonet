@@ -204,7 +204,7 @@ Secuencia de gestión: fase → módulo → feature → historia → tarea → p
 - **Áreas previstas:** src/modules/identity/ y pruebas de integración.
 - **Pruebas o verificación:** Dos centros con roles distintos, varios roles en un centro, cuenta ajena y denegación tras suspensión o revocación con la pantalla abierta. Comprobar que la baja en A conserva B y que revocar la sesión impide seguir usándola en ambos centros.
 - **Riesgo:** Reutilizar roles de una sesión anterior o permitir que quien enumera las sesiones consulte cualquier membresía.
-- **Estado:** En validación con Better Auth y dos centros en [PostgreSQL desechable](DATABASE.md#resolución-de-membresía-de-m01-001).
+- **Estado:** Integrada mediante la [PR #38](https://github.com/z3nixcr/sicolonet/pull/38) en `b599078`. Se verificó en Windows y en CI con Better Auth y dos centros en [PostgreSQL desechable](DATABASE.md#resolución-de-membresía-de-m01-001).
 - **Límites:** La separación de credenciales y el ámbito de la prueba requieren revisión antes de un despliegue persistente. Las rutas públicas, las invitaciones y los vínculos escolares concretos quedan fuera.
 - **Commit sugerido:** `feat(identity): resolve active school membership`.
 
@@ -330,7 +330,7 @@ La selección del canal real y las pruebas externas requieren una decisión post
 - **Módulo y prioridad** M01 · P0. **Estado** Diseño aprobado e integrado mediante la [PR #30](https://github.com/z3nixcr/sicolonet/pull/30) en `1a3513d`.
 - **Historia** Como miembro de dos centros quiero que cada operación respete exclusivamente las funciones vigentes en el centro solicitado.
 - **Dependencias** F0-003, M01-002 y [ADR 006](adr/006-autenticacion-del-piloto.md).
-- **Resultado** El [ADR 008](adr/008-identidad-institucion-membresia.md) define el acceso inicial por identidad y el ámbito institucional posterior. La implementación de M01-001 queda pendiente.
+- **Resultado** El [ADR 008](adr/008-identidad-institucion-membresia.md) define el acceso inicial por identidad y el ámbito institucional posterior. M01-001 integró la resolución por operación en la PR #38.
 - **Aceptación** Concordancia entre el ADR, el registro de decisiones, la arquitectura, el modelo lógico y el estado del proyecto. Definir casos verificables de aislamiento, múltiples roles, baja local, revocación de sesión y reutilización de conexión.
 - **Riesgo** Dar acceso a filas escolares antes de establecer la membresía. El ensayo de M01-002 parte de un centro ya seleccionado.
 
@@ -367,13 +367,22 @@ La selección del canal real y las pruebas externas requieren una decisión post
 - **Aceptación** Distinguir los identificadores al compilar. Validar el selector y rechazar valores ambiguos. Probar las doce combinaciones de estado y acción, la cronología y dos centros con el mismo identificador local. Revocar y volver a conceder requieren retirar las asignaciones previas. Solo una nueva concesión explícita permite salir de la revocación.
 - **Límites** El resultado describe el cambio y la auditoría necesaria. La autorización del actor, la escritura atómica y la resolución con sesión real quedan pendientes.
 
+## M01-019 · Revocación durante una operación
+
+- **Módulo y prioridad** M01 · P0. **Estado** En validación en PostgreSQL desechable.
+- **Historia** Como responsable de un centro quiero que una revocación confirmada impida guardar con una autorización obsoleta.
+- **Dependencias** M01-001, M01-017 y [ADR 008](adr/008-identidad-institucion-membresia.md).
+- **Alcance** [Veinte casos concurrentes](DATABASE.md#revocación-concurrente-de-m01-019) con sesiones ficticias de Better Auth. Variar sesión, membresía, asignación de rol, estado de rol y permiso de escritura.
+- **Aceptación** Observar el bloqueo en ambos órdenes. Confirmar y revertir al primer participante en casos separados. Verificar la fila persistida, el siguiente intento, el segundo centro y la cuenta independiente. Comprobar la limpieza del ámbito y el historial.
+- **Límites** Solo datos sintéticos. Quedan pendientes las credenciales permanentes, la retención del ámbito, la auditoría y las políticas de recursos reales.
+
 ### Secuencia propuesta de M01
 
 Cada paso posterior requiere su propia autorización. La secuencia podrá ajustarse según los resultados.
 
 | Tarea | Resultado que permitirá avanzar |
 |---|---|
-| M01-001 · Resolución | Integrar sesión, membresía y roles locales. Ejecutar los casos de aceptación del ADR 008. |
+| M01-019 · Revocación concurrente | Confirmar el orden entre una revocación y una operación en curso con las dos versiones de Node.js de CI. |
 
 ## M03-001 · Formalizar una solicitud aprobada de forma idempotente
 
