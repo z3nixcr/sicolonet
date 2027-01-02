@@ -157,6 +157,37 @@ Se repiten los cuatro órdenes para cinco cambios. Revocar la membresía retira 
 
 El contador de eventos de error de Prisma en los clientes de acceso y control permite detectar errores de consulta aunque el llamador reciba una denegación. El ensayo imprime únicamente identificadores de casos y resultados. No se mueve SQL al esquema permanente ni se modifica la política de acceso de la aplicación.
 
+## Pruebas propuestas para M01-020
+
+El [ADR 009](adr/009-acceso-institucional-persistente.md) propone separar el acceso institucional de Better Auth y del migrador. Lo siguiente es un plan de pruebas. M01-019 verificó el comportamiento concurrente del recurso sintético con el propietario de función del ensayo. Falta repetirlo con las restricciones propuestas.
+
+### Privilegios que condicionan el ensayo
+
+La [función experimental](../scripts/auth-probe/institution/resolve.sql) se instala como migrador. Al separarla de ese propietario, comprobar que su rol interno sin inicio de sesión dispone de las lecturas estrictamente necesarias. PostgreSQL 17 requiere además [permiso de actualización sobre al menos una columna](https://www.postgresql.org/docs/17/sql-select.html) de cada tabla bloqueada con `FOR SHARE`. Revisar `Session`, `User`, `Membership`, `MembershipRole`, `TenantRole`, `RolePermission` y `Permission`. Documentar la columna elegida y el riesgo residual por tabla. Estos permisos internos no se extienden a los dos clientes de ejecución.
+
+En las tablas con RLS, [las políticas de actualización](https://www.postgresql.org/docs/17/sql-createpolicy.html) también intervienen en esa lectura con bloqueo. Ensayar para el rol interno una política de selección y una de actualización que permita localizar las filas necesarias y rechace la escritura de valores nuevos mediante `WITH CHECK`. Verificar el resultado efectivo de todas las políticas juntas. En las tablas de identidad sin RLS, la protección depende de los permisos, el aislamiento del propietario y el código fijo de la función. Rechazar el diseño si los permisos residuales resultan inaceptables.
+
+Para cada función con derechos del propietario, usar referencias calificadas, ruta de búsqueda fija con esquemas de confianza y `pg_temp` al final. Revocar ejecución de `PUBLIC` y concederla por firma al llamador previsto en la misma transacción de creación. Comprobar la identidad de conexión al entrar y distinguirla de la identidad efectiva dentro de la función. Evitar que el rol de ejecución pueda crear objetos de confianza, modificar las funciones o asumir su propietario.
+
+### Matriz de aceptación futura
+
+Trabajar en un clúster desechable con credenciales independientes, datos sintéticos de A y B e identificadores locales repetidos. Usar la versión de PostgreSQL del proyecto, Prisma y los clientes reales de cada rol. Registrar versiones, caso, resultado y mediciones sin valores sensibles.
+
+| Caso | Prueba | Evidencia exigida |
+|---|---|---|
+| P1 · Credenciales | Intercambiar clientes, omitir un secreto, comprobar permisos efectivos y rotar cada credencial por separado | Fallo cerrado, sin recurrir al migrador. Se rechaza el secreto anterior en una conexión nueva y se comprueba el cierre de las conexiones anteriores. |
+| P2 · Función | Probar una sesión válida y otra revocada, una firma no concedida y una modificación directa desde cada cliente | Solo el cliente de acceso con prueba vigente obtiene el vínculo solicitado. La aplicación carece de acceso directo a las seis tablas institucionales. El rol de acceso tampoco enumera sesiones. |
+| P3 · Contexto | Alternar A, B y ausencia de ámbito con el mismo PID. Cambiar solo el selector, repetir la apertura, probar confirmación, reversión y cancelación | Un único ámbito por transacción. El adaptador rechaza tanto la segunda apertura como el intento de reabrir tras un punto de guardado. El selector por sí solo y los registros anteriores permiten cero lecturas y cero escrituras. |
+| P4 · Concurrencia | Repetir los [veinte casos](#revocación-concurrente-de-m01-019) y añadir la retirada de una asignación docente mientras se guarda | Identificar al proceso bloqueante, verificar la fila final y el siguiente intento. Comprobar también caducidad durante la espera, reversión y ausencia de efectos en B. |
+| P5 · Limpieza | Mantener abierta una operación, confirmar otra y revertir una tercera. Interrumpir y reanudar la limpieza desde una conexión independiente | La operación activa conserva su autorización, la confirmada queda inerte y se elimina, la revertida no deja fila. Un segundo barrido no altera recursos ni auditoría. |
+| P6 · Coste | Comparar con la misma carga de lectura y escritura sin registro en una referencia aislada. Medir latencia p50 y p95, esperas, filas por operación, bytes, antigüedad máxima y recuperación tras una pausa | Definir con el responsable del piloto los umbrales y la respuesta ante acumulación. Si no se recupera la capacidad, comparar la alternativa sin registro antes de migrar. |
+| P7 · Recursos | Asignación válida, asignatura ajena, vínculo familiar vencido, referencias cruzadas, cambio de centro en una fila, totales y exportación | Solo se observan filas y totales autorizados. Verificar estado anterior y propuesto, ausencia de escrituras parciales y nueva autorización al descargar. |
+| P8 · Auditoría | Forzar fallo del evento, reintentar tras confirmación incierta y consultar el historial desde B | Cambio y evento se confirman juntos o se revierten. Al conciliar queda a lo sumo un éxito por operación. Sin acceso cruzado ni alteración del historial por el cliente. |
+| P9 · Recuperación | Restaurar una copia sintética fuera del origen y reconstruir A conforme al ADR 002 | Ámbitos vacíos antes de abrir tráfico. Comprobar que sesiones revocadas no recobran vigencia y que B, la identidad compartida y la auditoría se conservan. |
+| P10 · Registros | Provocar errores con marcadores ficticios reconocibles en parámetros, cookies y credenciales | Ausencia de marcadores en aplicación, cliente, PostgreSQL y CI. Se distinguen una denegación y un fallo técnico mediante categorías internas. |
+
+P1 a P5 admiten un primer ensayo sobre recursos ficticios. Las pruebas de negocio de P4 y P7 requieren las relaciones de los módulos implicados. P8 y P9 necesitan el diseño de eventos y recuperación. Registrar expresamente los casos bloqueados por dependencias y verificar P10 desde el primer ensayo.
+
 ## De matrícula a asistencia
 
 ```mermaid

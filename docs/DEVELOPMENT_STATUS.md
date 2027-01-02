@@ -1,4 +1,4 @@
-# Estado de desarrollo · 28 de diciembre de 2026
+# Estado de desarrollo · 2 de enero de 2027
 
 ## F0-001 · Inventario de la base existente
 
@@ -336,5 +336,15 @@ La instancia desechable de CI contiene dos centros con el código `EST-001`. El 
 **2 de enero de 2027 · E01 / Acceso · Base `main@b599078`.** El [ADR 008](adr/008-identidad-institucion-membresia.md) requiere definir el orden de una revocación concurrente antes de habilitar escrituras. El ensayo de M01-017 utilizaba un comprobante sintético. El [nuevo ensayo](DATABASE.md#revocación-concurrente-de-m01-019) usa la operación de M01-001 con sesiones emitidas por Better Auth.
 
 **Verificación prevista.** Revisar los veinte casos de M01-019 en cada versión de Node.js del flujo de Better Auth, los errores de consulta y la comparación del historial de migraciones. Conservar las comprobaciones de M01-001. Este ensayo no habilita rutas, concesiones permanentes ni operaciones escolares reales.
+
+**Cierre de M01-019 · 2 de enero de 2027.** La [PR #39](https://github.com/z3nixcr/sicolonet/pull/39) se integró en `9114908`. Pasaron los cuatro trabajos de CI. En el [ensayo de Better Auth](https://github.com/z3nixcr/sicolonet/actions/runs/53167127908) pasaron los mismos veinte casos con Node.js 24.22.3 y 26.14.0. El contador de errores de consulta permaneció estable, se conservaron los cinco resultados de M01-001 y el historial de migraciones quedó intacto. También pasó el [flujo de TypeScript](https://github.com/z3nixcr/sicolonet/actions/runs/53167127878).
+
+En Windows con Node.js 26.14.0 el promotor confirmó commit y árbol, instalación congelada y 45 pruebas locales (24 de identidad, 17 de configuración y 4 del directorio temporal). Pasaron la preparación aislada del modelo, tipos, lint, compilación y ambas auditorías. No quedaron directorios temporales del ensayo ni cambios en Prisma o el lockfile. La prueba concurrente utilizó PostgreSQL desechable en CI.
+
+## M01-020 · Diseño del acceso institucional persistente
+
+**2 de enero de 2027 · E01 / Acceso · Base `main@9114908`.** El [ADR 009](adr/009-acceso-institucional-persistente.md) propone cómo separar credenciales, acotar la autorización por operación, exigir políticas por recurso y conservar una auditoría de cambios críticos. La [matriz P1 a P10](DATABASE.md#pruebas-propuestas-para-m01-020) recoge las verificaciones futuras.
+
+**Revisión pendiente.** Decidir si se acepta el diseño para ensayarlo. Quedan por medir el coste y la limpieza de los registros de ámbito, verificar los privilegios internos y acordar con el piloto la disponibilidad, el acceso a la auditoría y la retención. Esta etapa solo modifica documentación. Los ensayos de implementación y cualquier actuación sobre la base persistente requieren autorizaciones independientes.
 
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.
