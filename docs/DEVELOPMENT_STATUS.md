@@ -355,4 +355,12 @@ En Windows con Node.js 26.14.0 el promotor confirmó commit y árbol, instalaci�
 
 **Verificación prevista.** Revisar los resultados de M01-021, M01-001 y M01-019 en Node.js 24 y 26. Confirmar que no cambia el historial de migraciones. El permiso sobre marcas temporales de identidad y la pausa sin tráfico real quedan documentados para revisión. La limpieza y el coste de los registros de ámbito, los recursos reales y la auditoría requieren pasos posteriores.
 
+**Cierre de M01-021 · 2 de enero de 2027.** La [PR #41](https://github.com/z3nixcr/sicolonet/pull/41) se integró en `de1e882`. Pasaron la [CI de acceso](https://github.com/z3nixcr/sicolonet/actions/runs/53276046010) en Node.js 24 y 26, la comprobación de Windows y el [flujo de TypeScript](https://github.com/z3nixcr/sicolonet/actions/runs/53276046009). La verificación local confirmó el commit y el árbol, la instalación congelada, la sintaxis del controlador, 45 pruebas, la preparación aislada, tipos, lint, compilación y ambas auditorías sin hallazgos. La comparación de aplicación, Prisma y dependencias quedó vacía. El rol interno conserva permiso técnico sobre `User.updatedAt` y `Session.updatedAt`. Se mantiene limitado al ensayo y requiere revisión antes de desplegar.
+
+## M01-022 · Duración y limpieza del ámbito
+
+**2 de enero de 2027 · E01 / Acceso · Base `main@de1e882`.** El promotor autorizó preparar y validar [P3 y P5](DATABASE.md#ciclo-del-ámbito-de-m01-022) en PostgreSQL desechable. Se ensayan el control de una sola apertura, la cancelación y la reutilización de conexión entre centros. Un trabajador independiente elimina filas confirmadas mientras otra operación conserva su permiso. El ensayo interrumpe y reanuda la limpieza.
+
+**Verificación prevista.** Revisar en ambas versiones de Node.js los seis casos del adaptador, los seis mensajes de M01-022, las regresiones de permisos, sesiones y revocación y la conservación del historial de Prisma. La protección ante puntos de guardado reside en el adaptador de prueba. El marcador de auditoría es sintético. La medición de coste y cualquier incorporación a la aplicación requieren autorización posterior.
+
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.

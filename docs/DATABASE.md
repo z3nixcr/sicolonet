@@ -199,7 +199,7 @@ El [ejecutor](../scripts/auth-probe/run.sh) ensaya P1 y P2 después de M01-016 e
 | `sicolonet_app` | Mantiene el acceso de Better Auth. No puede resolver membresías ni usar el recurso sintético. |
 | `sicolonet_access` | Ejecuta la firma autorizada y usa la política del recurso ficticio. Solo puede modificar su columna de prueba `note` dentro del ámbito concedido. |
 | `sicolonet_resolver` | Comprueba la sesión y los permisos con las columnas declaradas. Inserta el ámbito y puede leer la clave de conflicto `tx`. |
-| `sicolonet_scope_reader` | Es propietario de la función booleana de RLS y lee las cuatro columnas del ámbito sintético. No recibe acceso a sesiones ni al recurso. |
+| `sicolonet_scope_reader` | Es propietario de la función booleana de RLS y lee la clave, el principal, el centro, la membresía y la operación. Carece de lectura del actor, de las sesiones y del recurso. |
 
 **Permiso residual.** Para bloquear filas se concede al propietario de la resolución una sola columna actualizable por tabla. Se usa `updatedAt` en `Session`, `User` y `Membership`, `roleId` en `MembershipRole`, `name` en `TenantRole`, `permissionId` en `RolePermission` e `id` en `Permission`. En las cinco tablas institucionales implicadas se prueba la denegación efectiva del cambio mediante RLS. La selección interna abarca las filas necesarias de todos los centros y la función restringe identidad y centro. Las tablas de identidad carecen de RLS. El propietario interno conserva capacidad técnica de cambiar esas dos marcas temporales. Revisar este riesgo antes de considerar un despliegue. La función utiliza SQL fijo y ningún cliente puede asumir al propietario.
 
@@ -231,3 +231,30 @@ erDiagram
 **Ampliaciones.** M07 AssessmentPolicyVersion, Assessment, Score, PublishedReport. M08 SchoolInvoice, SchoolInvoiceLine, SchoolPayment y PaymentAllocation para pagos parciales. Guardar importe decimal exacto y moneda; las asignaciones deben respetar saldo, centro y moneda. M16 SaaSPlan, Subscription, Entitlement y SaaSInvoice tienen libro, permisos y numeración propios. La institución es cliente en M16 y emisor escolar en M08. Un informe financiero escolar solo agrega movimientos M08.
 
 **Documentos y migraciones.** Cuando se incorporen adjuntos, registrar propietario, centro, tipo, clasificación, tamaño y referencia privada al objeto. Conservar acceso controlado y revocable. Inventariar historial Prisma y diferencias reales antes de construir una línea base. Revisar SQL, crear estructura aditiva, rellenar por lotes, verificar conteos e integridad, activar restricciones y retirar campos antiguos únicamente tras aprobación y prueba de restauración. Ensayar contra una copia anonimizada o datos sintéticos representativos; nunca ejecutar migraciones desde una petición web.
+
+## Ciclo del ámbito de M01-022
+
+El [ensayo de P3 y P5](../scripts/auth-probe/institution/scope-probe.ts) se ejecuta después de los veinte casos de M01-019. Reutiliza la sesión ficticia validada por Better Auth. El [controlador](../scripts/auth-probe/institution/scope-clients.ts) comprueba nombre de clúster, puerto alternativo, base, principal y PID. Ejecutar únicamente el flujo completo con el contenedor desechable. Las dos migraciones permanecen intactas.
+
+### P3 · Apertura y cierre
+
+El registro sintético vincula la transacción superior con el principal de la conexión, el actor resuelto, el centro, la membresía y la operación. El principal se toma de `session_user`. La función de resolución carece de permiso para elegirlo. La política contrasta el principal y el selector local con la fila de la transacción y verifica la asignación del recurso. Ninguna prueba de sesión se guarda en esa fila.
+
+| Caso en una conexión de acceso | Comprobación exigida |
+|---|---|
+| Sin ámbito, lectura de A, lectura de B y vuelta al estado inicial | El PID se mantiene. Al cambiar solo el selector o iniciar otra transacción se observan cero filas y se modifican cero notas. Las filas confirmadas siguen visibles para el controlador de pruebas. |
+| Segundo permiso válido en el mismo centro o en otro | La función emite `P2201`. Se revierte la primera escritura junto con el ámbito. |
+| Reversión hasta un punto anterior al permiso | Se mantiene el [identificador superior](https://www.postgresql.org/docs/17/functions-info.html#FUNCTIONS-PG-SNAPSHOT) y se pierde el ámbito. El [adaptador experimental](../scripts/auth-probe/institution/scope.ts) recuerda el intento fuera de SQL y exige la reversión completa aunque el llamador capture el error de reapertura. |
+| Cancelación tras escribir | Se exige `57014` al agotar el tiempo de una sentencia controlada. La nota y los registros confirmados se conservan. El siguiente uso del mismo PID comienza sin autorización. |
+
+**Límite.** El adaptador pertenece al ensayo. Un [retorno al punto de guardado](https://www.postgresql.org/docs/17/sql-rollback-to.html) deshace la inserción. La unicidad de la clave deja entonces de impedir otra inserción directa. Antes de desplegar se requiere que el adaptador controle la transacción completa y que los casos de uso carezcan de acceso arbitrario a SQL y al comprobante de sesión.
+
+### P5 · Limpieza independiente
+
+El [operador](../scripts/auth-probe/institution/sweep.sql) limita `sicolonet_maintenance` a ejecutar la función de limpieza en el esquema de pruebas. Su propietario `sicolonet_sweeper` carece de inicio de sesión y solo recibe lectura de la clave y borrado del registro. La función comprueba el principal, tiene ruta de búsqueda fija y elimina como máximo ocho filas visibles por llamada. Se prueba la denegación a ambos clientes de ejecución. El tamaño del lote es un parámetro de ensayo.
+
+1. Mantener abierto un permiso de escritura en A mientras Prisma confirma una lectura en B y revierte otra escritura en A. Comparar las claves visibles con las esperadas.
+2. Confirmar un lote, revertir el siguiente y comprobar que las claves pendientes son idénticas. Reanudar desde otra transacción de mantenimiento hasta vaciar las filas visibles. Se prueba un solo trabajador con [lectura confirmada](https://www.postgresql.org/docs/17/transaction-iso.html#XACT-READ-COMMITTED).
+3. Verificar lectura y escritura en la operación que sigue activa. Tras confirmarla, comprobar que solo queda su fila, que ya es inerte y que el siguiente lote la elimina. Repetir con resultado cero. Comparar los recursos y el marcador privado `m22_audit_fixture`. Este marcador detecta cambios accidentales en una tabla independiente. La auditoría funcional sigue pendiente de P8.
+
+**Revisión de CI.** En cada versión de Node.js se esperan seis pruebas nuevas del adaptador y seis mensajes `PASS M01-022` sobre reutilización, segunda apertura, cancelación, visibilidad, reanudación y cierre de conexiones con historial intacto. Comprobar las regresiones de M01-001, M01-019 y M01-021. Los mensajes de la prueba emplean etapas fijas. No imprimir argumentos, credenciales o filas. Las operaciones de regresión posteriores pueden crear más registros, que se descartan con el contenedor. Quedan pendientes la medición de P6 y la recuperación de P9.

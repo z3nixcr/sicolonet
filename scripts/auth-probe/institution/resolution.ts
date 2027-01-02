@@ -10,6 +10,8 @@ import { getPrisma } from "../../../src/lib/db/prisma";
 import { createMembershipOperation } from "../../../src/modules/identity/server";
 import type { Tx } from "./access";
 import { exerciseRevocations } from "./revocation";
+import { scopeClients } from "./scope-clients";
+import { exerciseScopes } from "./scope-probe";
 
 const a = "00000000-0000-4000-8000-00000000000a";
 const b = "00000000-0000-4000-8000-00000000000b";
@@ -88,7 +90,9 @@ async function signIn(auth: ReturnType<typeof createAuth>, email: string, passwo
   return new Headers({ cookie: cookie.split(";")[0], origin });
 }
 
-async function exercise(db: PrismaClient, access: PrismaClient, admin: PrismaClient) {
+async function exercise(
+  db: PrismaClient, access: PrismaClient, admin: PrismaClient, clients: ReturnType<typeof scopeClients>,
+) {
   stage = "separate privileges";
   const [rights] = await access.$queryRaw<{ limited: boolean }[]>`
     SELECT count(*) = 11 AND bool_and(
@@ -167,6 +171,13 @@ async function exercise(db: PrismaClient, access: PrismaClient, admin: PrismaCli
   assert.equal(queryErrors, before);
   console.log("PASS M01-019 - no hidden query errors");
 
+  await exerciseScopes({
+    clients, auth, staff, access, admin, a, b, member,
+    stage: name => { stage = "M01-022 " + name; },
+  });
+  assert.equal(queryErrors, before);
+  assert.equal(await access.$transaction(closed), pid);
+
   stage = "role and membership changes across requests";
   assert.equal(await admin.$executeRaw`
     UPDATE public."TenantRole" SET "isActive" = false WHERE "tenantId" = ${a}::uuid AND code = 'writer'`, 1);
@@ -236,7 +247,10 @@ async function exercise(db: PrismaClient, access: PrismaClient, admin: PrismaCli
 async function main() {
   assert.match(tag, /^m01004_[0-9a-f]{16}$/);
   connection(process.env.DATABASE_URL, "sicolonet_app");
-  const access = pool(connection(process.env.ACCESS_DATABASE_URL, "sicolonet_access"));
+  const accessUrl = connection(process.env.ACCESS_DATABASE_URL, "sicolonet_access");
+  const clients = scopeClients(tag, accessUrl, process.env.M22_MAINTENANCE);
+  delete process.env.M22_MAINTENANCE;
+  const access = pool(accessUrl);
   const admin = pool(connection(process.env.MIGRATION_DATABASE_URL, "sicolonet_migrator"));
   delete process.env.MIGRATION_DATABASE_URL;
   delete process.env.ACCESS_DATABASE_URL;
@@ -247,13 +261,13 @@ async function main() {
     await verify(db, "sicolonet_app");
     await verify(access, "sicolonet_access");
     await verify(admin, "sicolonet_migrator");
-    await exercise(db, access, admin);
+    await exercise(db, access, admin, clients);
   } finally {
     await Promise.all([db.$disconnect(), access.$disconnect(), admin.$disconnect()]);
   }
 }
 
 main().catch(() => {
-  console.log(stage.startsWith("M01-019 ") ? "FAIL " + stage : "FAIL M01-001 - " + stage);
+  console.log(/^M01-0(19|22) /.test(stage) ? "FAIL " + stage : "FAIL M01-001 - " + stage);
   process.exitCode = 1;
 });

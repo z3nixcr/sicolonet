@@ -41,6 +41,7 @@ async function verify(config) {
     const denied = sql => assert.rejects(pool.query(sql), { code: "42501" });
     await denied('SELECT id FROM public."Membership" LIMIT 0');
     await denied('UPDATE public."Membership" SET status = \'ACTIVE\' WHERE false');
+    await denied("SELECT public.m22_sweep()");
     await denied("SELECT tx FROM public.m16_scope LIMIT 0");
     await denied("SELECT public.m16_open(gen_random_uuid(), gen_random_uuid(), 'resource.read')");
     await denied("SELECT * FROM public.m16_resolve(gen_random_uuid(), gen_random_uuid())");

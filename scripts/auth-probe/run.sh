@@ -39,7 +39,7 @@ trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 unset BETTER_AUTH_URL BETTER_AUTH_SECRETS BETTER_AUTH_TRUSTED_ORIGINS
-unset DATABASE_URL ACCESS_DATABASE_URL RETIRED_PASSWORD MIGRATION_DATABASE_URL PRISMA_SHADOW_DATABASE BETTER_AUTH_SECRET \
+unset M22_MAINTENANCE DATABASE_URL ACCESS_DATABASE_URL RETIRED_PASSWORD MIGRATION_DATABASE_URL PRISMA_SHADOW_DATABASE BETTER_AUTH_SECRET \
   SICOLONET_AUTH_PROBE POSTGRES_PASSWORD PGPASSWORD PGUSER PGHOST PGPORT PGDATABASE
 export NEXT_TELEMETRY_DISABLED=1
 
@@ -66,7 +66,7 @@ pnpm run db:validate
 pnpm run typecheck
 pnpm run test:identity
 node --conditions=react-server --import tsx --test "$fixtures/config.test.mjs" "$fixtures/mail.test.mjs" "$fixtures/recovery.test.mjs" \
-  "$fixtures/institution/workspace.test.ts"
+  "$fixtures/institution/workspace.test.ts" "$fixtures/institution/scope.test.ts"
 pnpm run lint
 pnpm run build
 
@@ -282,13 +282,21 @@ cat "$institution/owners.sql" "$institution/owner-checks.sql" |
   PGPASSWORD="$admin" probe_psql -U postgres -v cluster_tag="$tag" -1 -f -
 echo "PASS M01-021 - internal owners, lock columns and rejected updates"
 
+# M01-022: fixed batch, separate connection, no maintenance secret in either application URL.
+verify_target
+maintenance=$(openssl rand -hex 32)
+[[ $maintenance != "$app" && $maintenance != "$access_password" && $maintenance != "$migrator" ]]
+PGPASSWORD="$admin" probe_psql -U postgres -v cluster_tag="$tag" -1 -f - < "$institution/sweep.sql"
+printf '%s\n' "$maintenance" "$maintenance" |
+  PGPASSWORD="$admin" probe_psql -U postgres -c '\password sicolonet_maintenance'
+
 # Pause between phases. No rotation while a runtime connection remains.
 runtime_drained() {
   local count
   for _ in {1..40}; do
     count=$(PGPASSWORD="$admin" probe_psql -U postgres -Atc \
       "SELECT count(*) FROM pg_stat_activity
-       WHERE usename IN ('sicolonet_app','sicolonet_access')")
+       WHERE usename IN ('sicolonet_app','sicolonet_access','sicolonet_maintenance')")
     if [[ $count == 0 ]]; then return 0; fi
     sleep 0.1
   done
@@ -328,11 +336,13 @@ rotate_client sicolonet_access
 echo "PASS M01-021 - both runtime credentials rotated and pools drained"
 
 # Only the disposable test driver provisions users and changes assignments.
-DATABASE_URL="postgresql://sicolonet_app:$app@$addr/sicolonet" \
+verify_target
+M22_MAINTENANCE="$maintenance" \
+  DATABASE_URL="postgresql://sicolonet_app:$app@$addr/sicolonet" \
   ACCESS_DATABASE_URL="postgresql://sicolonet_access:$access_password@$addr/sicolonet" \
   MIGRATION_DATABASE_URL="postgresql://sicolonet_migrator:$migrator@$addr/sicolonet" \
   node --conditions=react-server --import tsx "$institution/resolution.ts" "$tag" 2>/dev/null || {
-    echo "M01-001/M01-019 failed during module loading or membership checks" >&2
+    echo "M01-001/M01-019/M01-022 failed during module loading or membership checks" >&2
     exit 1
   }
 [[ $(migration_history) == "$first" ]]
@@ -340,3 +350,4 @@ runtime_drained
 echo "PASS M01-021 - session and revocation regression with rotated credentials, unchanged history"
 echo "PASS M01-001 - migration history unchanged"
 echo "PASS M01-019 - migration history unchanged"
+echo "PASS M01-022 - clients drained and migration history unchanged"
