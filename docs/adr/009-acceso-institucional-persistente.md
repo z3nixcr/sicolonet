@@ -1,6 +1,6 @@
 # ADR 009 · Acceso institucional persistente
 
-**Estado propuesto para revisión · M01-020 · 2 de enero de 2027.** El responsable de SicoloNet decidirá si acepta el diseño. La revisión de ingeniería debe comprobar los permisos y las pruebas. Con el centro piloto quedan por acordar el aislamiento, los responsables de auditoría y la conservación de datos. Esta propuesta documental deja pendientes la implementación y el despliegue.
+**Aceptado para ensayos · M01-020 · 2 de enero de 2027.** El promotor de SicoloNet confirmó la aceptación tras revisar la [PR #40](https://github.com/z3nixcr/sicolonet/pull/40), verificar la integración en `80480d0` y autorizar el primer ensayo M01-021. El diseño se limita a pruebas en PostgreSQL desechable. Con el centro piloto quedan por acordar el aislamiento, los responsables de auditoría y la conservación de datos.
 
 ## Problema y evidencia
 
@@ -71,7 +71,7 @@ Restringir la consulta del historial por centro y permiso específico. Auditar s
 
 La [matriz de ensayos](../DATABASE.md#pruebas-propuestas-para-m01-020) define resultados observables. Si una credencial permite asumir el otro rol, falta trazabilidad, se conserva acceso tras cambiar de transacción o la limpieza interfiere con operaciones activas, detener el avance y revisar esta propuesta. La verificación de M01-019 sigue siendo la referencia para concurrencia.
 
-Aprobar el diseño dejaría pendientes ensayos desechables, permisos por recurso, recuperación selectiva y revisión del centro piloto. Cada implementación, publicación y actuación sobre la base persistente requiere autorización independiente. Registrar aquí la fecha, el responsable y la evidencia de una eventual aceptación.
+El [primer ensayo](../DATABASE.md#credenciales-y-privilegios-de-m01-021) cubre P1 y P2. El resto de la matriz, las políticas de recursos reales, la recuperación selectiva y la revisión del centro piloto siguen pendientes. Cada implementación, publicación y actuación sobre la base persistente requiere autorización independiente.
 
 ## Referencias técnicas
 

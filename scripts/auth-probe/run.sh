@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set +x
 set -euo pipefail
 
 # Run from the repository root. Read only the committed snapshot.
@@ -38,7 +39,7 @@ trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 unset BETTER_AUTH_URL BETTER_AUTH_SECRETS BETTER_AUTH_TRUSTED_ORIGINS
-unset DATABASE_URL MIGRATION_DATABASE_URL PRISMA_SHADOW_DATABASE BETTER_AUTH_SECRET \
+unset DATABASE_URL ACCESS_DATABASE_URL RETIRED_PASSWORD MIGRATION_DATABASE_URL PRISMA_SHADOW_DATABASE BETTER_AUTH_SECRET \
   SICOLONET_AUTH_PROBE POSTGRES_PASSWORD PGPASSWORD PGUSER PGHOST PGPORT PGDATABASE
 export NEXT_TELEMETRY_DISABLED=1
 
@@ -275,6 +276,57 @@ printf '%s\n' "$access_password" "$access_password" |
     -c 'GRANT USAGE ON SCHEMA public TO sicolonet_access'
 institution_db -1 -f - < "$institution/resolve.sql"
 
+# M01-021: retire the older fixture permissions before granting access.
+verify_target
+cat "$institution/owners.sql" "$institution/owner-checks.sql" |
+  PGPASSWORD="$admin" probe_psql -U postgres -v cluster_tag="$tag" -1 -f -
+echo "PASS M01-021 - internal owners, lock columns and rejected updates"
+
+# Pause between phases. No rotation while a runtime connection remains.
+runtime_drained() {
+  local count
+  for _ in {1..40}; do
+    count=$(PGPASSWORD="$admin" probe_psql -U postgres -Atc \
+      "SELECT count(*) FROM pg_stat_activity
+       WHERE usename IN ('sicolonet_app','sicolonet_access')")
+    if [[ $count == 0 ]]; then return 0; fi
+    sleep 0.1
+  done
+  echo "M01-021 runtime connections still open" >&2
+  return 1
+}
+
+check_clients() {
+  verify_target
+  DATABASE_URL="postgresql://sicolonet_app:$app@$addr/sicolonet" \
+    ACCESS_DATABASE_URL="postgresql://sicolonet_access:$access_password@$addr/sicolonet" \
+    RETIRED_PASSWORD="$2" \
+    node --import tsx "$institution/credentials.mjs" "$tag" "$1"
+  runtime_drained
+}
+
+rotate_client() {
+  local role="$1" old replacement
+  case "$role" in
+    sicolonet_app) old=$app ;;
+    sicolonet_access) old=$access_password ;;
+    *) return 1 ;;
+  esac
+  verify_target
+  runtime_drained
+  replacement=$(openssl rand -hex 32)
+  [[ $replacement =~ ^[0-9a-f]{64}$ && $replacement != "$old" ]]
+  printf '%s\n' "$replacement" "$replacement" |
+    PGPASSWORD="$admin" probe_psql -U postgres -c "\\password $role"
+  if [[ $role == sicolonet_app ]]; then app=$replacement; else access_password=$replacement; fi
+  check_clients "$role" "$old"
+}
+
+check_clients initial ""
+rotate_client sicolonet_app
+rotate_client sicolonet_access
+echo "PASS M01-021 - both runtime credentials rotated and pools drained"
+
 # Only the disposable test driver provisions users and changes assignments.
 DATABASE_URL="postgresql://sicolonet_app:$app@$addr/sicolonet" \
   ACCESS_DATABASE_URL="postgresql://sicolonet_access:$access_password@$addr/sicolonet" \
@@ -284,5 +336,7 @@ DATABASE_URL="postgresql://sicolonet_app:$app@$addr/sicolonet" \
     exit 1
   }
 [[ $(migration_history) == "$first" ]]
+runtime_drained
+echo "PASS M01-021 - session and revocation regression with rotated credentials, unchanged history"
 echo "PASS M01-001 - migration history unchanged"
 echo "PASS M01-019 - migration history unchanged"

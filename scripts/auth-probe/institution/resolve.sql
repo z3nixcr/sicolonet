@@ -59,11 +59,12 @@ BEGIN
 END $resolve$;
 
 REVOKE ALL ON FUNCTION public.resolve_membership(text, uuid, text) FROM PUBLIC, sicolonet_app;
-GRANT EXECUTE ON FUNCTION public.resolve_membership(text, uuid, text),
-  public.m16_allowed(uuid, uuid, boolean) TO sicolonet_access;
-ALTER POLICY m16_read ON public.m16_resource TO sicolonet_app, sicolonet_access;
-ALTER POLICY m16_write ON public.m16_resource TO sicolonet_app, sicolonet_access;
-GRANT SELECT, UPDATE (note) ON public.m16_resource TO sicolonet_access;
+-- The operator grants execution only after separating the function owners.
+REVOKE ALL ON FUNCTION public.m16_open(uuid, uuid, text), public.m16_resolve(uuid, uuid),
+  public.m16_allowed(uuid, uuid, boolean) FROM sicolonet_app;
+REVOKE ALL ON public.m16_resource FROM sicolonet_app;
+ALTER POLICY m16_read ON public.m16_resource TO sicolonet_access;
+ALTER POLICY m16_write ON public.m16_resource TO sicolonet_access;
 
 -- Re-establish the initial assignments after the M01-016 revocation scenarios.
 INSERT INTO public."MembershipRole" ("tenantId", "membershipId", "roleId")

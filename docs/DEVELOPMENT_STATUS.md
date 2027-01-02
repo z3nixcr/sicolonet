@@ -347,4 +347,12 @@ En Windows con Node.js 26.14.0 el promotor confirmó commit y árbol, instalaci�
 
 **Revisión pendiente.** Decidir si se acepta el diseño para ensayarlo. Quedan por medir el coste y la limpieza de los registros de ámbito, verificar los privilegios internos y acordar con el piloto la disponibilidad, el acceso a la auditoría y la retención. Esta etapa solo modifica documentación. Los ensayos de implementación y cualquier actuación sobre la base persistente requieren autorizaciones independientes.
 
+**Cierre de M01-020 · 2 de enero de 2027.** La [PR #40](https://github.com/z3nixcr/sicolonet/pull/40) se integró en `80480d0`. Pasó el [flujo de TypeScript](https://github.com/z3nixcr/sicolonet/actions/runs/53273669537), incluidas 24 pruebas de identidad, lint y compilación. En Windows el promotor verificó commit, árbol y siete cambios Markdown. Pasaron `git diff --check` y la comparación de código, scripts, Prisma y dependencias. Tras esa revisión aceptó el ADR 009 como diseño para ensayos. La conservación, la disponibilidad y las condiciones del centro piloto siguen abiertas.
+
+## M01-021 · Credenciales y privilegios mínimos
+
+**2 de enero de 2027 · E01 / Acceso · Base `main@80480d0`.** El promotor autorizó preparar y validar [P1 y P2](DATABASE.md#credenciales-y-privilegios-de-m01-021) en PostgreSQL desechable. El operador separa la propiedad de las funciones, comprueba los permisos y rota las dos credenciales de ejecución por separado. El ensayo reutiliza la prueba de sesiones de Better Auth y los veinte casos de revocación concurrente.
+
+**Verificación prevista.** Revisar los resultados de M01-021, M01-001 y M01-019 en Node.js 24 y 26. Confirmar que no cambia el historial de migraciones. El permiso sobre marcas temporales de identidad y la pausa sin tráfico real quedan documentados para revisión. La limpieza y el coste de los registros de ámbito, los recursos reales y la auditoría requieren pasos posteriores.
+
 **Registro para próximas sesiones.** Fecha, módulo e historia, tarea activa, rama y SHA, cambios reales, verificaciones y resultados, bloqueo o riesgo, ADR aplicable y siguiente acción autorizada.
