@@ -43,9 +43,9 @@ Tras validar la respuesta se establece el centro con alcance de transacción. La
 
 Crear cada componente cuando tenga una responsabilidad concreta. Validar las entradas externas en ejecución. El módulo propietario del recurso decide el alcance de la acción. Por ejemplo, M01 resuelve el vínculo y M06 verifica la asignación para la lista solicitada.
 
-### Propuesta de acceso persistente
+### Diseño de acceso persistente aceptado para ensayos
 
-El [ADR 009](adr/009-acceso-institucional-persistente.md) propone conservar la interfaz de servidor de M01-001 y separar las credenciales de autenticación y de acceso escolar. M01 resolvería una sola autorización por transacción. El módulo dueño del recurso comprobaría su alcance y coordinaría el cambio y el evento de auditoría con el mismo cliente. El ámbito de la transacción termina al confirmar o revertir.
+El [ADR 009](adr/009-acceso-institucional-persistente.md) define para los ensayos cómo conservar la interfaz de servidor de M01-001 y separar las credenciales de autenticación y de acceso escolar. M01 resolvería una sola autorización por transacción. El módulo dueño del recurso comprobaría su alcance y coordinaría el cambio y el evento de auditoría con el mismo cliente. El ámbito de la transacción termina al confirmar o revertir.
 
 Por ejemplo, M01 comprobaría que la docente tiene permiso de corrección en A. M05 aportaría el vínculo vigente con materia y grupo. M06 verificaría la sesión lectiva, la matrícula y la versión de la marca antes de confirmar la corrección. La [matriz de verificación](DATABASE.md#pruebas-propuestas-para-m01-020) distingue las comprobaciones posibles en un ensayo aislado de las que requieren esos módulos.
 

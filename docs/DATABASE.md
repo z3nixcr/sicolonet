@@ -128,7 +128,7 @@ El [ensayo](../scripts/auth-probe/institution/resolution.ts) se ejecuta al final
 
 - `sicolonet_app` sigue siendo el cliente de Better Auth. Puede leer sesiones, por lo que se le impide ejecutar la nueva función.
 - El rol de prueba `sicolonet_access` carece de lectura directa de las tablas de identidad e institución. El servidor le entrega la prueba de sesión mediante un parámetro SQL. Esta credencial es sensible. Evitar registrar parámetros, cabeceras o errores de base de datos sin filtrar.
-- El migrador instala la [función de consulta](../scripts/auth-probe/institution/resolve.sql) y el controlador de pruebas utiliza una conexión aparte para modificar las asignaciones ficticias. Ninguno de los dos clientes de ejecución recibe esa conexión.
+- El migrador crea la [función de consulta](../scripts/auth-probe/institution/resolve.sql). Desde M01-021 el operador transfiere su propiedad a un rol interno. El controlador de pruebas utiliza una conexión aparte para modificar las asignaciones ficticias. Ninguno de los dos clientes de ejecución recibe esa conexión.
 
 La función se ejecuta con derechos del propietario, referencias explícitas y un `search_path` fijo. Obtiene la cuenta de la sesión vigente y comprueba el correo verificado. Selecciona una membresía activa en el centro solicitado y une las asignaciones mediante claves compuestas. Bloquea en modo compartido las filas que sustentan la decisión y vuelve a comprobar el vencimiento antes de autorizar. Los permisos de otro centro o de roles desactivados no cuentan.
 
@@ -187,6 +187,25 @@ Trabajar en un clúster desechable con credenciales independientes, datos sinté
 | P10 · Registros | Provocar errores con marcadores ficticios reconocibles en parámetros, cookies y credenciales | Ausencia de marcadores en aplicación, cliente, PostgreSQL y CI. Se distinguen una denegación y un fallo técnico mediante categorías internas. |
 
 P1 a P5 admiten un primer ensayo sobre recursos ficticios. Las pruebas de negocio de P4 y P7 requieren las relaciones de los módulos implicados. P8 y P9 necesitan el diseño de eventos y recuperación. Registrar expresamente los casos bloqueados por dependencias y verificar P10 desde el primer ensayo.
+
+## Credenciales y privilegios de M01-021
+
+El [ejecutor](../scripts/auth-probe/run.sh) ensaya P1 y P2 después de M01-016 en el contenedor efímero. No ejecutar los fragmentos sueltos. El administrador del contenedor solo interviene para aprovisionar los roles, comprobar conexiones y rotar secretos sintéticos. La prueba utiliza el identificador de contenedor recién creado, el nombre aleatorio de clúster, la base `sicolonet` y el puerto alternativo publicado en la interfaz local.
+
+**Cambio de fase.** El migrador retira a `sicolonet_app` los permisos sobre el recurso y las funciones del ensayo anterior. Crea la función de resolución sin conceder todavía su ejecución al cliente escolar. El operador [separa los propietarios](../scripts/auth-probe/institution/owners.sql) y [comprueba los permisos](../scripts/auth-probe/institution/owner-checks.sql) en una sola transacción. Ambos propietarios internos carecen de inicio de sesión, propiedad de tablas y privilegios para omitir RLS.
+
+| Rol | Alcance durante el ensayo |
+|---|---|
+| `sicolonet_app` | Mantiene el acceso de Better Auth. No puede resolver membresías ni usar el recurso sintético. |
+| `sicolonet_access` | Ejecuta la firma autorizada y usa la política del recurso ficticio. Solo puede modificar su columna de prueba `note` dentro del ámbito concedido. |
+| `sicolonet_resolver` | Comprueba la sesión y los permisos con las columnas declaradas. Inserta el ámbito y puede leer la clave de conflicto `tx`. |
+| `sicolonet_scope_reader` | Es propietario de la función booleana de RLS y lee las cuatro columnas del ámbito sintético. No recibe acceso a sesiones ni al recurso. |
+
+**Permiso residual.** Para bloquear filas se concede al propietario de la resolución una sola columna actualizable por tabla. Se usa `updatedAt` en `Session`, `User` y `Membership`, `roleId` en `MembershipRole`, `name` en `TenantRole`, `permissionId` en `RolePermission` e `id` en `Permission`. En las cinco tablas institucionales implicadas se prueba la denegación efectiva del cambio mediante RLS. La selección interna abarca las filas necesarias de todos los centros y la función restringe identidad y centro. Las tablas de identidad carecen de RLS. El propietario interno conserva capacidad técnica de cambiar esas dos marcas temporales. Revisar este riesgo antes de considerar un despliegue. La función utiliza SQL fijo y ningún cliente puede asumir al propietario.
+
+**Rotación.** El [controlador de clientes](../scripts/auth-probe/institution/credentials.mjs) comprueba las configuraciones ausentes e intercambiadas y abre dos pools de prueba. Tras cerrar ambos, el operador verifica la ausencia de conexiones de ejecución y rota primero la contraseña de autenticación y después la de acceso. Cada ciclo prueba ambos roles en conexiones nuevas. La contraseña retirada debe producir `28P01` y las consultas sin permiso deben devolver `42501`. Un fallo de red o de consulta distinto hace fallar la fase. El ensayo simula la pausa sin tráfico de usuarios. Quedan pendientes el gestor de secretos y el drenaje de tráfico en un servicio real.
+
+**Revisión de CI.** En cada versión de Node.js buscar seis mensajes `PASS M01-021` correspondientes a propietarios, conexión inicial, dos rotaciones, cierre de pools y regresión final. Revisar también los resultados de M01-001 con sesión válida y revocada, los veinte casos de M01-019 y el historial de migraciones. Los clientes de rotación no reciben la credencial del migrador. El controlador de datos ficticios de M01-001 conserva su conexión de preparación separada. La limpieza de registros de ámbito y la auditoría de recursos reales quedan fuera de esta tarea.
 
 ## De matrícula a asistencia
 

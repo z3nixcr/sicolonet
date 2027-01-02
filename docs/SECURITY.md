@@ -29,7 +29,7 @@ Criterios de aceptación previos a la apertura de rutas públicas.
 
 ## Revisión del acceso institucional
 
-El [ADR 009](adr/009-acceso-institucional-persistente.md) sigue en propuesta. Para revisar la separación de roles y la auditoría, aplicar la [matriz P1 a P10](DATABASE.md#pruebas-propuestas-para-m01-020). Registrar los resultados sin copiar secretos ni datos personales.
+El [ADR 009](adr/009-acceso-institucional-persistente.md) se aceptó para ensayos en PostgreSQL desechable. Para revisar la separación de roles y la auditoría, aplicar la [matriz P1 a P10](DATABASE.md#pruebas-propuestas-para-m01-020). Registrar los resultados sin copiar secretos ni datos personales.
 
 - **Operación.** Identificar quién puede aprovisionar cada credencial y quién puede solicitar su retirada. Revisar permisos efectivos con conexiones nuevas y comprobar qué ocurre con las ya abiertas. El control de salud del contenedor no demuestra que un cliente pueda autenticarse.
 - **Observabilidad.** Revisar las trazas de consultas lentas y errores, incluidos los [parámetros de PostgreSQL](https://www.postgresql.org/docs/17/runtime-config-logging.html) `log_parameter_max_length` y `log_parameter_max_length_on_error`. Una prueba solo pasa si los marcadores sintéticos quedan fuera de todos los destinos de registro.

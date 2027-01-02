@@ -378,7 +378,7 @@ La selección del canal real y las pruebas externas requieren una decisión post
 
 ## M01-020 · Diseñar el acceso institucional persistente
 
-- **Módulo y prioridad** M01 · P0. **Estado** Propuesta documental para revisión del promotor.
+- **Módulo y prioridad** M01 · P0. **Estado** Diseño aceptado para ensayos tras la [PR #40](https://github.com/z3nixcr/sicolonet/pull/40) en `80480d0`.
 - **Historia** Como responsable de un centro quiero que una sesión válida permita actuar únicamente dentro de la autorización vigente y que cada cambio crítico deje evidencia verificable.
 - **Dependencias** M01-001, M01-017, M01-019 y ADR 002, 006 y 008.
 - **Entrega** [ADR 009](adr/009-acceso-institucional-persistente.md), alternativas y [matriz de aceptación](DATABASE.md#pruebas-propuestas-para-m01-020). Documentar el cierre de M01-019.
@@ -386,13 +386,23 @@ La selección del canal real y las pruebas externas requieren una decisión post
 - **Límites** Sin cambios de código, aprovisionamiento, migración ni acceso a la base persistente. La revisión documental no certifica la ejecución futura de P1 a P10.
 - **Commit sugerido** `docs(identity): propose persistent institutional access controls`.
 
+## M01-021 · Separación de credenciales y privilegios mínimos
+
+- **Módulo y prioridad** M01 · P0. **Estado** En validación con PostgreSQL desechable.
+- **Historia** Como responsable del centro quiero que la autenticación y la consulta institucional usen permisos distintos y que una contraseña retirada deje de funcionar en nuevas conexiones.
+- **Dependencias** M01-001, M01-019 y [ADR 009](adr/009-acceso-institucional-persistente.md) aceptado para ensayos.
+- **Alcance** [P1 y P2](DATABASE.md#credenciales-y-privilegios-de-m01-021) con roles temporales y dos propietarios internos sin inicio de sesión. Retirar permisos experimentales anteriores antes de habilitar la nueva fase.
+- **Aceptación** Comprobar configuración, destino, separación efectiva de roles, rotación independiente, cierre de pools y rechazo de secretos retirados. Verificar firmas, columnas de bloqueo, denegación de cambios directos y regresión con sesiones y revocación concurrente.
+- **Límites** Sin credenciales reales, rutas, migraciones, acceso persistente ni despliegue. La limpieza del ámbito requiere otra etapa.
+- **Commit sugerido** `test(identity): isolate resolver privileges and rotate disposable credentials`.
+
 ### Secuencia propuesta de M01
 
 Cada paso posterior requiere su propia autorización. La secuencia podrá ajustarse según los resultados.
 
 | Tarea | Resultado que permitirá avanzar |
 |---|---|
-| M01-020 · Acceso persistente | Revisar el ADR 009, sus alternativas y los criterios de prueba. Con autorización posterior, ensayar primero los privilegios mínimos y el ciclo del ámbito en PostgreSQL desechable. |
+| M01-021 · Privilegios y rotación | Comprobar P1 y P2 en PostgreSQL desechable. Revisar el riesgo residual antes de ensayar el ciclo del ámbito con autorización independiente. |
 
 ## M03-001 · Formalizar una solicitud aprobada de forma idempotente
 
